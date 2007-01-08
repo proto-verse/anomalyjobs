@@ -9,3 +9,4 @@ Verion 5.1
 - Added updated +myjob command. Fixes buffer limitation.
 - Added Version and Credit information.
 - Added updated +job/sumset comment. Corrected so checks are in the correct order.
+- Udpated +job/set in jhelp.txt &commands2
