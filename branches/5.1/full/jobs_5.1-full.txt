@@ -993,7 +993,7 @@
 @wait 8=@tel jd=jgo
 @wait 9=@tel Job Tracker=jgo
 @wait 9=@tel Job Parent Object <JPO>=jgo
-@wait 9={@pemit %#=[ansi(hc,ANOMALY JOBS:)] Restarting the game.;@restart}
+@wait 15={@pemit %#=[ansi(hc,ANOMALY JOBS:)] Restarting the game in 15 seconds.;@restart}
 &JOBSH me=
 &JOBSB me=
 &LAST_CONN me=
