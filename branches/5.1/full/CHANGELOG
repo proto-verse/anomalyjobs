@@ -10,3 +10,4 @@ Version 5.1
 - Fixed bracket matching and missed get() in +myjob/add command attribute.
 - Changed +myjob view command to use @dolist instead of iter(). This stop the command from hitting buffer limits.
 - Made sure that flag setting on PUB occurred befor teleportation of the PUB object into storage.
+- Updated the Version and Credits information.

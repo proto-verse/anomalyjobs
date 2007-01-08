@@ -463,10 +463,10 @@
 @@
 @@ -------------------------------------------------------------------
 &CREDITS Job Database <JD>=Starfleet@Anomaly (eye1movies@aol.com)
-&LICENSE Job Database <JD>=Contributors: Firestorm@Ephemera, Grey@Anomaly, Ian@MUX%r%rYou may port this code to any game provided that these credits remain intact. Please report any and all bugs, feedback or whatnot to the email address provided above. The most recent version of this code can be found at Anomaly's web page: http://anomaly.mushpark.com
+&LICENSE Job Database <JD>=Contributors: Firestorm@Ephemera, Grey@Anomaly, Ian@MUX%r%rYou may port this code to any game provided that these credits remain intact. Please report any and all bugs, feedback or whatnot to the email address provided above. The most recent version of this code can be found at project's home: http://code.google.com/p/anomalyjobs/
 &RELEASE Job Database <JD>=Jan 31, 2006
-&VERSION Job Database <JD>=v5.0
-&VERSION Job Parent Object <JPO>=v5.0
+&VERSION Job Database <JD>=v5.1
+&VERSION Job Parent Object <JPO>=v5.1
 @@
 @@ -------------------------------------------------------------------
 @@ Job Tracker
