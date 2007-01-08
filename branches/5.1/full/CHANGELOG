@@ -12,3 +12,4 @@ Version 5.1
 - Made sure that flag setting on PUB occurred befor teleportation of the PUB object into storage.
 - Updated the Version and Credits information.
 - Corrected @wait on final restart so it runs after final @pemit.
+- Fixed +job/sumset so that checks are in the correct order.
