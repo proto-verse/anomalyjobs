@@ -15,3 +15,4 @@ Version 5.1
 - Fixed +job/sumset so that checks are in the correct order.
 - Udpated +job/set in jhelp.txt &commands2
 - Updated +myjob/view with missing @pemit.
+- More fixes and updates to +job/sumset. 

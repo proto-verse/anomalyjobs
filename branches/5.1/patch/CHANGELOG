@@ -12,3 +12,4 @@ Verion 5.1
 - Udpated +job/set in jhelp.txt &commands2
 - Updated script to work as patch. Now teleports user into the JGO and runs there.
 - Updated +myjob/view with missing @pemit for footer.
+- More fixes and updates to the +job/sumset command. 
