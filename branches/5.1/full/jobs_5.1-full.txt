@@ -3,12 +3,12 @@
 @@ 
 @@ Anomaly Jobs
 @@ Superior Task Tracking Technology
-@@ Version 5.0 31Jan2006
+@@ Version 5.1 09Jan2007
 @@
-@@   Written by: Starfleet @ Anomaly (eye1movies@aol.com)
-@@ Contributors: Firestorm @ Ephemera (+myjobs, /tags)
-@@               Grey @ Anomaly (Summaries)
-@@               Ian @ MUX (Pies)
+@@    Written by: Starfleet @ Anomaly (eye1movies@aol.com)
+@@ Maintained by: Halmar@Gamma One (grey419@gmail.com)
+@@  Contributors: Firestorm @ Ephemera (+myjobs, /tags)
+@@                Ian @ MUX (Pies)
 @@
 @@ Platforms supported: MUX 2.x, MUSH 3
 @@ Requirements: Myrddin's BBS, @mail system.
@@ -189,7 +189,7 @@
 &CMD_JOBS Job Global Object <JGO>=$+jobs:@switch [u(%va/HAS_ACCESS,%#)]=0*,{@pemit %#=Permission denied.},{@pemit %#=[u(%va/FN_JOBSHEADER,%#)];@dolist revwords(lcon(%va))={@pemit %#=[ifelse(u(%va/FN_MONITORCHECK,parent(##),%#),[u(%va/FN_JOBLIST,##,%#)],)]};@wait me={@pemit %#=[u(%va/FN_FOOTER,[ansi(hr,*)] [ansi(hy,Denotes New Activity)])]};@notify me}
 &CMD_JOBS/ALL Job Global Object <JGO>=$+jobs/all:@switch [u(%va/HAS_ACCESS,%#)][ucstr(secure(first(%0)))]=0*,{@pemit %#=Permission denied.},{@pemit %#=[u(%va/FN_JOBSHEADER,%#)];@dolist filter(%va/FIL_GOING,revwords(lcon(%va)))=@pemit %#=[ifelse(u(%va/FN_ACCESSCHECK,[parent(##)],%#),u(%va/FN_JOBLIST,##,%#),)];@wait me={@pemit %#=[u(%va/FN_FOOTER)]};@wait 0=@notify me}
 &CMD_JOBS/COMPRESS Job Global Object <JGO>=$+jobs/compress:@switch [u(%va/FN_WIZONLY,%#)]=0*,{@pemit %#=Permission denied.},{@dolist lnum(1,words(lcon(%va)))={@name [extract(revwords(lcon(%va)),##,1)]=Job ##};&JOBS_NUM %va=[words(lcon(%va))];@pemit %#=Compressed. The next job number will be [inc(get(%va/JOBS_NUM))].}
-&CMD_JOBS/CREDITS Job Global Object <JGO>=$+jobs/credits:@pemit %#=[u(%va/FN_HEADER,Anomaly Jobs)]%r%rVersion: [u(%va/VERSION)][space(5)]Release: [u(%va/RELEASE)]%r%rAuthor: [u(%va/CREDITS)]%r%r[u(%va/LICENSE)]%r%r[u(%va/FN_FOOTER)]
+&CMD_JOBS/CREDITS Job Global Object <JGO>=$+jobs/credits:@pemit %#=[u(%va/FN_HEADER,Anomaly Jobs)]%r%rVersion: [u(%va/VERSION)][space(5)]Release: [u(%va/RELEASE)]%r%rAuthor: [u(%va/CREDITS)]%r%rMaintainer: [u(%va/MAINTAINER)]%r%r[u(%va/LICENSE)]%r%r[u(%va/FN_FOOTER)]
 &CMD_JOBS/DATE Job Global Object <JGO>=$+jobs/date:@wait me=@switch [u(%va/HAS_ACCESS,%#)]=0*,{@pemit %#=Permission denied.;@wait 0=@notify me},{@pemit %#=[u(%va/FN_JOBSHEADER,%#)];@dolist sortby(%va/SORTBY_DATE,lcon(%va))={@pemit %#=[ifelse(u(%va/FN_MONITORCHECK,parent(##),%#),[u(%va/FN_JOBLIST,##,%#)],)]};@wait .1=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];@wait 0=@notify me}
 &CMD_JOBS/LIST Job Global Object <JGO>=$+jobs/list *:@switch [setq(0,locate(%vc,%0,i))][u(%va/FN_ACCESSCHECK,%q0,%#)][isdbref(%q0)]=0*,{@pemit %#=Permission denied.},10*,{@pemit %#=That is not a valid bucket. Type '[ansi(h,+buckets)]' for a list of valid buckets.},{@pemit %#=[u(%va/FN_JOBSHEADER,%#)];@dolist [munge(%va/SORTBY_JOB,iter(children(%q0),rest(name(##))),children(%q0))]={@pemit %#=[u(%va/FN_JOBLIST,##,%#)]};@wait me={@pemit %#=[u(%va/FN_FOOTER)]};@wait 0=@notify me}
 &CMD_JOBS/MINE Job Global Object <JGO>=$+jobs/mine:@switch [u(%va/HAS_ACCESS,%#)]=0*,{@pemit %#=Permission denied.},{@pemit %#=[u(%va/FN_JOBSHEADER,%#)];@dolist filter(%va/FIL_MINE,revwords(lcon(%va)))={@pemit %#=[u(%va/FN_JOBLIST,##,%#)]};@wait me={@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)]};@wait 0=@notify me}
@@ -463,8 +463,9 @@
 @@
 @@ -------------------------------------------------------------------
 &CREDITS Job Database <JD>=Starfleet@Anomaly (eye1movies@aol.com)
+&MAINTAINER Job Database <JD>=Halmar@Gamma One (grey419@gmail.com)
 &LICENSE Job Database <JD>=Contributors: Firestorm@Ephemera, Grey@Anomaly, Ian@MUX%r%rYou may port this code to any game provided that these credits remain intact. Please report any and all bugs, feedback or whatnot to the email address provided above. The most recent version of this code can be found at project's home: http://code.google.com/p/anomalyjobs/
-&RELEASE Job Database <JD>=Jan 31, 2006
+&RELEASE Job Database <JD>=Jan 9, 2007
 &VERSION Job Database <JD>=v5.1
 &VERSION Job Parent Object <JPO>=v5.1
 @@
@@ -993,7 +994,7 @@
 @wait 8=@tel jd=jgo
 @wait 9=@tel Job Tracker=jgo
 @wait 9=@tel Job Parent Object <JPO>=jgo
-@wait 15={@pemit %#=[ansi(hc,ANOMALY JOBS:)] Restarting the game in 15 seconds.;@restart}
+@wait 25={@pemit %#=[ansi(hc,ANOMALY JOBS:)] Restarting the game in 25 seconds.;@restart}
 &JOBSH me=
 &JOBSB me=
 &LAST_CONN me=
