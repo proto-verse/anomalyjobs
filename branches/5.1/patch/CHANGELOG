@@ -13,3 +13,4 @@ Verion 5.1
 - Updated script to work as patch. Now teleports user into the JGO and runs there.
 - Updated +myjob/view with missing @pemit for footer.
 - More fixes and updates to the +job/sumset command. 
+- Pulled out the tagged_for check on +myjob/add for two reason. First, the intent is unclear consider the code is buggy. Two, removing it makes sure the job is only locked by +job/lock, making +myjob/add work like +job/add.
