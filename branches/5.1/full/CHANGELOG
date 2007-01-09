@@ -14,3 +14,4 @@ Version 5.1
 - Corrected @wait on final restart so it runs after final @pemit.
 - Fixed +job/sumset so that checks are in the correct order.
 - Udpated +job/set in jhelp.txt &commands2
+- Updated +myjob/view with missing @pemit.
