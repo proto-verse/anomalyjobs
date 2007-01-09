@@ -1,0 +1,38 @@
+#Milestone Targets for Anomaly Jobs.
+
+= Milestones =
+
+The following miletones are planned for the Anomaly Jobs package.
+
+== 5.1 ==
+  * General bug fixes only. This will be a maintenance release.
+
+== 5.2 ==
+  * Rhost compatibility.
+  * The release should be fully working with Rhost, along with MUX and TinyMUSH.
+  * Removal of pie charts will be required.
+
+== 5.3 ==
+  * General bug fixes only. 
+  * Maintenance release for bugs introduced in the porting of the code to Rhost.
+
+== 5.4 ==
+  * PennMUSH compatibility.
+  * The release should be fully working with Penn, Rhost, MUX and TinyMUX.
+
+== 5.5 ==
+  * Maintenance release.
+
+== 5.6 ==
+  * New features from Google Code Issues list.
+
+
+
+
+
+
+
+
+
+
+
