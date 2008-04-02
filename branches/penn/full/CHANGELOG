@@ -20,6 +20,12 @@ Version 5.1
 - Added Maintainer line to +job/credits.
 
 Version 5.2
+- The Job Parent Object is now parented to the Job Database. This solves
+  important security issues on PennMUSH, but requires additional care
+  when get'ing attributes from jobs, buckets, or the job parent object
+  that also exist on the Job Database -- you may need to use
+  FN_HASATTR to make sure the attribute exists where you think it
+  does. This currently only applies to LIST_STATS.
 - Modified destruction behavior for Rhost compatibility and consistency across all code-bases; Jobs will now remain GOING for one minute after closure in which they may be saved by +job/trans.
 - Various other changes for Rhost compatibility.
 - Changed 5.0 to 5.2 in the jhelp.txt file. 
