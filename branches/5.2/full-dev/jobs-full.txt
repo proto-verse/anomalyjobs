@@ -155,7 +155,11 @@ $+bucket/delete *:
 			@pemit %#=You have deleted the bucket named [ucstr(%0)].;
 			@destroy/instant %q0;
 			@dolist 
-				search(type=player)
+				[switch(
+					version(),
+					PennMUSH,lsearch(all,type,player),
+					search(type=player)
+				)]
 				={
 					&JOBSH ##=[remove(get(##/JOBSH),%q0)];
 					&JOBSB ##=[remove(get(##/JOBSB),%q0)]
@@ -5358,7 +5362,11 @@ Job Tracker Setup
 
 
 @switch 
-	[setq(0,search(object=bbpocket))]
+	[setq(0,switch(
+	  first(version()),
+	  PennMUSH,lsearch(all,eobjects,\[strmatch(name(##),bbpocket)\]),
+	  search(object=bbpocket)
+	))]
 	[isdbref(%q0)]
 	=
 	0,{@pemit %#=[ansi(hc,ANOMALY JOBS:)] Couldn't find Myrddin's BBS. Installation is not complete.},
