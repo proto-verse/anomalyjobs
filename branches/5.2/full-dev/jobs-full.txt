@@ -3401,6 +3401,7 @@ $+typo *:
 		[first(version())]
 		=
 		RhostMUSH,{@log/file %0=%1},
+		PennMUSH,{@log/cmd %1},
 		{@log %0=%1}
 -
 
