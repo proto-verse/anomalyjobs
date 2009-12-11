@@ -23,13 +23,13 @@
 }
 -
 
-@Desc Job Global Object <JGO>=%r[columns(sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
+@Desc Job Global Object <JGO>=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
 -
 
-@Desc Job Database <JD>=%r[columns(sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
+@Desc Job Database <JD>=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
 -
 
-@Desc Job Parent Object <JPO>=%r[columns(sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
+@Desc Job Parent Object <JPO>=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
 -
 
 
@@ -1784,7 +1784,7 @@ $+typo *:
 @Startup Job Database <JD>=@drain me;@notify me
 -
 
-@Desc Job Database <JD>=%r[columns(sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
+@Desc Job Database <JD>=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
 -
 
 &BUCKET_HEADER Job Database <JD>=[repeat(=,79)]%r[ansi(hc,[ljust(Bucket,8)]Description)]%r[repeat(-,79)]
@@ -2026,7 +2026,7 @@ $+typo *:
 	)]%r
 	[rjust(ansi(h,Post Data:),20)] 
 	%(Job system will post to these boards%)%r
-	[columns(
+	[u(%va/fn_columns,
 		Complete: [u(%q0/POST_COMPLETE)]|
 			Approve: [u(%q0/POST_APPROVE)]|
 			Deny: [u(%q0/POST_DENY)],
@@ -2071,7 +2071,7 @@ $+typo *:
 			0
 		),
 			%r[rjust(ansi(h,Provides:),20)] %(Attributes provided to jobs in the bucket%)%r
-			[columns(%qx,16,,21)],
+			[u(%va/fn_columns,%qx,16,,21)],
 	)]
 	[ifelse(
 		gt(
@@ -2079,7 +2079,7 @@ $+typo *:
 			0
 		),
 			%r[rjust(ansi(h,Settings:),20)] %(+job/sumset settings%)%r
-			[columns(
+			[u(%va/fn_columns,
 				map(MAP_SETTINGS,
 					lattr(%q0/PROCESS_*)
 				),
@@ -2090,7 +2090,7 @@ $+typo *:
 
 &DISPLAY_BUCKET2 Job Database <JD>=
 	[rjust(ansi(h,Players:),20)] %(Connected players with access to this bucket)%r
-	[columns(
+	[u(%va/fn_columns,
 		[trim(
 			squish(
 				iter(
@@ -2368,6 +2368,14 @@ $+typo *:
 	)
 -
 
+&FN_COLUMNS Job Database <JD>=
+  [localize(switch([setr(0,[columns(%0,%1,%2,%3)])],#-1*,[setq(0,div(78,%1))]
+  [setq(1,switch(mod(words(%0,%2),%q0),0,div(words(%0,%2),%q0),add(div(words(%0,%2),%q0),1)))]
+  [iter(lnum(%q1),[space(if(%3,%3,0))]
+  [iter(extract(%0,add(mul(%i0,%q0),1),%q0,%2),ljust(mid(%i0,0,sub(%1,1)),%1),%2)],,%r
+  )],%q0))]
+-
+
 &FN_CUTPIE Job Database <JD>=
 	setq(0,inc(%2))
 	[setq(1,fdiv(%1,%2))]
@@ -2551,7 +2559,7 @@ $+typo *:
 -
 
 &FN_STRTRUNC Job Database <JD>=
-  [localize(switch([setr(0,[u(%va/fn_strtrunc,%0,%1)])],#-1*,left(%0,%1),%q0))]
+  [localize(switch([setr(0,[strtrunc(%0,%1)])],#-1*,left(%0,%1),%q0))]
 -
 
 &FN_SUMMARY Job Database <JD>=[u(FN_SKIN,SUMMARY,%0,%1,%2,%3)]
@@ -3077,7 +3085,7 @@ $+typo *:
 &REPORT_CODES Job Database <JD>=
 	[center(List of Action Codes:,79)]%r%r
 	[setq(0,sort(get(%va/LIST_ACTIONS),b,|,|))]
-	[columns(%q0,25,|,2)]%r
+	[u(%va/fn_columns,%q0,25,|,2)]%r
 -
 
 &REPORT_ESC Job Database <JD>=
@@ -3825,7 +3833,7 @@ $+typo *:
 				),,|
 			)
 		)]
-		[columns(%qy,20,|,11)]
+		[u(%va/fn_columns,%qy,20,|,11)]
 		[ifelse(
 			hasattr(%0,LIST_READERS),
 			%r[rjust(ansi(hc,Readers:),10)]%b
@@ -3836,15 +3844,15 @@ $+typo *:
 					first(##,|)
 				)
 			)]
-			[columns(map(%va/MAP_NAME,%qz,%b,|),20,|,11)],
+			[u(%va/fn_columns,map(%va/MAP_NAME,%qz,%b,|),20,|,11)],
 		)]
 		[ifelse(
 			hasattr(%0,TAGGED_FOR),
 			%r[rjust(ansi(hc,Tags:),10)]%b
 				%(Players this job has been tagged for%)%r
-				[columns(map(%va/MAP_NAME,get(%0/TAGGED_FOR),%b,|),20,|,11)],)]%r
+				[u(%va/fn_columns,map(%va/MAP_NAME,get(%0/TAGGED_FOR),%b,|),20,|,11)],)]%r
 				[rjust(ansi(hc,Stats:),10)]%r
-				[columns(
+				[u(%va/fn_columns,
 					iter(
 						ifelse(
 							hasattr(%0,LIST_STATS),
@@ -4214,20 +4222,20 @@ $+typo *:
         %b,|
       ),,|
     ))]
-    [columns(%qy,20,|,11)]
+    [u(%va/fn_columns,%qy,20,|,11)]
     [ifelse(
       hasattr(%0,LIST_READERS),
       %r[rjust(ansi(c,Readers:),10)] %(Players who have read this job in the past%)%r
       [setq(z,iter(get(%0/LIST_READERS),first(##,|)))]
-      [columns(map(%va/MAP_NAME,%qz,%b,|),20,|,11)],
+      [u(%va/fn_columns,map(%va/MAP_NAME,%qz,%b,|),20,|,11)],
     )]
     [ifelse(
       hasattr(%0,TAGGED_FOR),
       %r[rjust(ansi(c,Tags:),10)] %(Players this job has been tagged for%)%r
-      [columns(map(%va/MAP_NAME,get(%0/TAGGED_FOR),%b,|),20,|,11)],
+      [u(%va/fn_columns,map(%va/MAP_NAME,get(%0/TAGGED_FOR),%b,|),20,|,11)],
     )]%r
     [rjust(ansi(c,Stats:),10)]%r
-    [columns(iter(
+    [u(%va/fn_columns,iter(
       ifelse(
         hasattr(%0,LIST_STATS),
         sort(get(%0/LIST_STATS)),
@@ -4303,7 +4311,7 @@ $+typo *:
 #
 Job Tracker Setup
 
-@desc Job Tracker=%r[columns(sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
+@desc Job Tracker=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
 -
 
 @switch 
