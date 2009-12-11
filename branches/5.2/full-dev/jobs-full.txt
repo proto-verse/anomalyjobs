@@ -5205,7 +5205,7 @@ Job Tracker Setup
 @set Job Global Object <JGO>=INHERIT
 -
 
-@set Job Global Object <JGO>=COMMANDS
+@switch [first(version())]=TinyMUSH,{@set Job Global Object <JGO>=COMMANDS},{@set Job Global Object <JGO>=!NO_COMMAND}
 -
 
 @set Job Global Object <JGO>=!HALTED
@@ -5226,7 +5226,7 @@ Job Tracker Setup
 @set Job Database <JD>=UNFINDABLE
 -
 
-@set Job Database <JD>=COMMANDS
+@switch [first(version())]=TinyMUSH,{@set Job Database <JD>=COMMANDS},{@set Job Database <JD>=!NO_COMMAND}
 -
 
 @set Job Database <JD>=!HALTED
@@ -5241,7 +5241,7 @@ Job Tracker Setup
 @set Job Tracker=UNFINDABLE
 -
 
-@set Job Tracker=!COMMANDS
+@switch [first(version())]=TinyMUSH,{@set Job Tracker=!COMMANDS},{@set Job Tracker=NO_COMMAND}
 -
 
 @set Job Tracker=!HALTED
@@ -5259,7 +5259,7 @@ Job Tracker Setup
 @set Job Parent Object <JPO>=UNFINDABLE
 -
 
-@set Job Parent Object <JPO>=COMMANDS
+@switch [first(version())]=TinyMUSH,{@set Job Parent Object <JPO>=COMMANDS},{@set Job Parent Object <JPO>=!NO_COMMAND}
 -
 
 @set Job Parent Object <JPO>=!HALTED
@@ -5271,7 +5271,10 @@ Job Tracker Setup
 @dolist 
 	lcon(Job Parent Object <JPO>)
 	={
-		@set ##=!HALTED;@set ##=COMMANDS;@set ##=UNFINDABLE;@set ##=INHERIT
+		@set ##=!HALTED;
+		@set ##=UNFINDABLE;
+		@set ##=INHERIT;
+		@switch [first(version())]=TinyMUSH,{@set ##=COMMANDS},{@set ##=!NO_COMMAND}
 	 }
 -
 
