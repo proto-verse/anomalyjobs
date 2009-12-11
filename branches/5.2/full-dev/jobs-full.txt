@@ -2236,20 +2236,29 @@ $+typo *:
 &FN_ADDSTAT_ART Job Database <JD>=
 	[set(%0,
 		STAT_ART:[add(
-			first(get(%0/STAT_ART)),
+			first(default(%0/STAT_ART,0 0)),
 			sub(
 				secs(),
 				get(%1/OPENED_ON)
 			)
 		)] 
-		[inc(last(get(%0/STAT_ART)))]
+		[inc(last(default(%0/STAT_ART,0 0)))]
 	)]
 -
 
 &FN_ANSIFY Job Database <JD>=foreach(map_ansify,%0)
 -
 
-&FN_ART Job Database <JD>=u(FN_TIME,fdiv(first(get(%0/STAT_ART)),rest(get(%0/STAT_ART))))
+&FN_ART Job Database <JD>=
+	u(FN_TIME,
+		round(
+			fdiv(
+				first(default(%0/STAT_ART,0 0)),
+				rest(default(%0/STAT_ART,0 1))
+			),
+			0
+		)
+	)
 -
 
 &FN_ASSEMBLEPIE Job Database <JD>=
@@ -2265,7 +2274,7 @@ $+typo *:
 
 &FN_BARGRAPH Job Database <JD>=
 	localize(
-		[setq(4,ifelse(%5,%5, ))]
+		[setq(4,ifelse(%5,%5,%B))]
 		[setq(5,ifelse(%2,%2,2))]
 		[setq(6,ifelse(%3,ifelse(gt(%3,16),16,%3),1))]
 		[setq(7,switch(%4,,#,%4))]
@@ -2945,7 +2954,13 @@ $+typo *:
 	)]%R
 	[rjust(
 		u(%va/FN_TIME,
-			fdiv(first(get(%vc/STAT_ART)),rest(get(%vc/STAT_ART)))
+			round(
+				fdiv(
+					first(default(%vc/STAT_ART,0 0)),
+					rest(default(%vc/STAT_ART,0 1))
+				)
+				,0
+			)
 		),
 		11
 	)]%b
@@ -3627,12 +3642,15 @@ $+typo *:
 			[rjust(
 				[ifelse(
 					hasattr(%0,STAT_ART),
-					[div(
+					[round(
 						fdiv(
-							first(get(%0/STAT_ART)),
-							rest(get(%0/STAT_ART))
+							fdiv(
+								first(get(%0/STAT_ART)),
+								rest(get(%0/STAT_ART))
+							),
+							86400
 						),
-						86400
+						0
 					)]d,
 					-
 				)],
