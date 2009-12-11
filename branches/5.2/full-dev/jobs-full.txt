@@ -129,6 +129,15 @@ $+bucket/create *=*:
 		 }
 -
 
+@switch [first(version())]
+	=PennMUSH,{
+		@edit Job Global Object <JGO>/CMD_BUCKET/CREATE=inherit !safe !halted,wizard !safe !halt
+	},
+	TinyMUSH,{
+		@edit Job Global Object <JGO>/CMD_BUCKET/CREATE=!no_command,commands
+	};
+-
+
 &CMD_BUCKET/DELETE Job Global Object <JGO>=
 $+bucket/delete *:
 	@switch 
@@ -5202,7 +5211,7 @@ Job Tracker Setup
 @pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting flags.
 -
 
-@set Job Global Object <JGO>=INHERIT
+@switch [first(version())]=PennMUSH,{@set Job Global Object <JGO>=WIZARD},{@set Job Global Object <JGO>=INHERIT}
 -
 
 @switch [first(version())]=TinyMUSH,{@set Job Global Object <JGO>=COMMANDS},{@set Job Global Object <JGO>=!NO_COMMAND}
@@ -5220,7 +5229,7 @@ Job Tracker Setup
 @set Job Global Object <JGO>=SIDEFX
 -
 
-@set Job Database <JD>=INHERIT
+@switch [first(version())]=PennMUSH,{@set Job Database <JD>=WIZARD},{@set Job Database <JD>=INHERIT}
 -
 
 @set Job Database <JD>=UNFINDABLE
@@ -5250,7 +5259,7 @@ Job Tracker Setup
 @set Job Tracker=SAFE
 -
 
-@set Job Parent Object <JPO>=INHERIT
+@switch [first(version())]=PennMUSH,{@set Job Parent Object <JPO>=WIZARD},{@set Job Parent Object <JPO>=INHERIT}
 -
 
 @set Job Parent Object <JPO>=SAFE
@@ -5274,7 +5283,7 @@ Job Tracker Setup
 		@switch [first(version())]=PennMUSH,{@set ##=!HALT},{@set ##=!HALTED};
 		@switch [first(version())]=TinyMUSH,{@set ##=COMMANDS},{@set ##=!NO_COMMAND};
 		@set ##=UNFINDABLE;
-		@set ##=INHERIT;
+		@switch [first(version())]=PennMUSH,{@set ##=WIZARD},{@set ##=INHERIT};
 	 }
 -
 
