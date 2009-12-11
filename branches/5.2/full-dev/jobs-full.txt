@@ -54,7 +54,7 @@ $+bucket/access *=*:
 	@switch 
 		[u(%va/GIVE_ACCESS,%#)]
 		[setq(0,num(*%0))]
-		[setq(1,locate(%vc,%1,i))]
+		[setq(1,u(%va/FN_FIND-BUCKET,%1))]
 		[isdbref(%q0)]
 		[isdbref(%q1)]
 		[u(%va/FN_ACCESSCHECK,%q1,%q0)]
@@ -110,7 +110,7 @@ $+bucket/check *:
 &CMD_BUCKET/CREATE Job Global Object <JGO>=
 $+bucket/create *=*:
 	@switch 
-		[setq(0,locate(%vc,%0,i))]
+		[setq(0,u(%va/FN_FIND-BUCKET,%0))]
 		[u(%va/FN_WIZONLY,%#)]
 		[not(isdbref(%q0))]
 		[not(gt(strlen(%0),5))]
@@ -133,7 +133,7 @@ $+bucket/create *=*:
 $+bucket/delete *:
 	@switch 
 		[u(%va/FN_WIZONLY,%#)]
-		[setq(0,locate(%vc,%0,i))]
+		[setq(0,u(%va/FN_FIND-BUCKET,%0))]
 		[isdbref(%q0)]
 		[eq(words(children(%q0)),0)]
 		[not(hasflag(%q0,SAFE))]
@@ -157,7 +157,7 @@ $+bucket/delete *:
 &CMD_BUCKET/HELP Job Global Object <JGO>=
 $+bucket/help *:
 	@switch 
-		[setq(0,locate(%vc,%0,i))]
+		[setq(0,u(%va/FN_FIND-BUCKET,%0))]
 		[u(%va/FN_ACCESSCHECK,%q0,%#)]
 		[isdbref(%q0)]
 		=
@@ -174,7 +174,7 @@ $+bucket/help *:
 $+bucket/info *:
 	@switch 
 		[u(%va/FN_STAFFALL,%#)]
-		[setq(0,locate(%vc,%0,i))]
+		[setq(0,u(%va/FN_FIND-BUCKET,%0))]
 		[isdbref(%q0)]
 		=
 		0*,{@pemit %#=Permission denied.},
@@ -192,7 +192,7 @@ $+bucket/info *:
 $+bucket/monitor *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
-		[setq(0,locate(%vc,%0,i))]
+		[setq(0,u(%va/FN_FIND-BUCKET,%0))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,%q0,%#)]
 		[u(%va/FN_MONITORCHECK,%q0,%#)]
@@ -224,7 +224,7 @@ $+bucket/monitor *:
 &CMD_BUCKET/SET Job Global Object <JGO>=
 $+bucket/set */*=*:
 	@switch 
-		[setq(0,locate(%vc,%0,i))]
+		[setq(0,u(%va/FN_FIND-BUCKET,%0))]
 		[and(
 			u(%va/HAS_ACCESS,%#),
 			u(%va/CONFIG_ACCESS,%#),
@@ -282,7 +282,7 @@ $+bug *=*:
 $+job/act *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[or(
 			u(%va/FN_STAFFALL,%#),
@@ -315,7 +315,7 @@ $+job/act *:
 $+job/add *=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[not(u(%va/IS_LOCKED,%q0))]
@@ -336,7 +336,7 @@ $+job/add *=*:
 $+job/all *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		=0*,{@pemit %#=Permission denied.},
@@ -364,7 +364,7 @@ $+job/all *:
 &CMD_JOB/APPROVE Job Global Object <JGO>=
 $+job/approve *=*:
 	@switch 
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[u(%va/HAS_ACCESS,%#)]
 		[u(%va/APPROVE_ACCESS,%#)]
@@ -393,7 +393,7 @@ $+job/assign *=*:
 		[setq(1,num(*%1))]
 		[setq(2,switch(ucstr(%1),NONE,1,0))]
 		[or(isdbref(%q1),%q2)]
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[not(u(%va/IS_LOCKED,%q0))]
@@ -426,7 +426,7 @@ $+job/assign *=*:
 $+job/clone *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		=
@@ -448,7 +448,7 @@ $+job/clone *:
 $+job/complete *=*:
 	@switch 
 		[u(%va/COMPLETE_ACCESS,%#)]
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[not(u(%va/IS_LOCKED,%q0))]
@@ -470,9 +470,9 @@ $+job/complete *=*:
 $+job/create */*=*:
 	@switch 
 		[u(%va/CREATE_ACCESS,%#)]
-		[setq(0,locate(%vc,ucstr(%0),i))]
+		[setq(0,u(%va/FN_FIND-BUCKET,%0))]
 		[u(%va/FN_ACCESSCHECK,%q0,%#)]
-		[isdbref(locate(%vc,%0,i))]
+		[isdbref(%q0)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=You cannot access that bucket.},
@@ -494,7 +494,7 @@ $+job/delete *:
 				%va,1,
 				0)
 		)]
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[not(u(%va/IS_LOCKED,%q0))]
 		=
@@ -516,7 +516,7 @@ $+job/deny *=*:
 			u(%va/DENY_ACCESS,%#),
 			u(%va/FN_STAFFALL,%#)
 		)]
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[not(u(%va/IS_LOCKED,%q0))]
@@ -540,7 +540,7 @@ $+job/due *=*:
 	@switch 
 		[not(eq(words(%1,/),3))]
 		[u(%va/HAS_ACCESS,%#)]
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[switch(
@@ -579,7 +579,7 @@ $+job/due *=*:
 $+job/due *=*/*/*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
-		[isdbref(setr(0,locate(%va,Job %0,i)))]
+		[isdbref(setr(0,u(%va/FN_FIND-JOB,%0)))]
 		[setq(1,convtime(XXX 
 			[switch(
 				[rjust(%1,2,0)],
@@ -615,7 +615,7 @@ $+job/due *=*/*/*:
 $+job/edit */*=*/*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[u(%va/EDIT_ACCESS,%#)]
 		[isdbref(%q0)]
 		[setq(1,get(%q0/COMMENT_%1))]
@@ -654,7 +654,7 @@ $+job:
 $+job/esc *=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[setq(1,match(green yellow red,%1*))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
@@ -678,7 +678,7 @@ $+job/esc *=*:
 $+job/last *=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		=
@@ -714,7 +714,7 @@ $+job/last *=*:
 $+job/lock *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[not(hasattr(%q0,LOCKED))]
@@ -739,7 +739,7 @@ $+job/log *:
 			u(%va/HAS_ACCESS,%#),
 			u(%va/LOG_ACCESS,%#)
 		)]
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[or(
 			u(%va/FN_STAFFALL,%#),
@@ -758,7 +758,7 @@ $+job/log *:
 &CMD_JOB/MAIL Job Global Object <JGO>=
 $+job/mail *=*:
 	@switch 
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[u(%va/HAS_ACCESS,%#)]
 		[u(%va/MAIL_ACCESS,%#)]
@@ -779,8 +779,8 @@ $+job/mail *=*:
 $+job/merge *=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
-		[setq(0,locate(%va,Job %1,i))]
-		[setq(1,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%1))]
+		[setq(1,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q1)]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
@@ -821,7 +821,7 @@ $+job/merge *=*:
 $+job/name *=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[not(u(%va/IS_LOCKED,%q0))]
@@ -841,7 +841,7 @@ $+job/name *=*:
 $+job/new *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[setq(1,default(%#/LAST_CONN,0))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
@@ -880,7 +880,7 @@ $+job/new *:
 $+job/publish *:
 	@switch 
 		[eq(words(%0,=),1)]
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[u(%va/HAS_ACCESS,%#)]
 		[isdbref(%q0)][u(%q0/ACCESS,%#)]
 		[hasattrp(%q0,PUBLIC)]
@@ -911,7 +911,7 @@ $+job/publish *:
 &CMD_JOB/PUBLISH2 Job Global Object <JGO>=
 $+job/publish *=*:
 	@switch 
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[and(
 			u(%va/HAS_ACCESS,%#),
 			u(%va/EDIT_ACCESS,%#)
@@ -969,7 +969,7 @@ $+job/query */*=*:
 $+job/set *=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[setq(2,dec(member(setr(a,HOLD NEW UNDERWAY 25 50 75 100),ucstr(%1))))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
@@ -992,7 +992,7 @@ $+job/set *=*:
 &CMD_JOB/SOURCE Job Global Object <JGO>=
 $+job/source *=*:
 	@switch 
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[u(%va/HAS_ACCESS,%#)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
@@ -1018,7 +1018,7 @@ $+job/source *=*:
 $+job/summary *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		=
@@ -1049,7 +1049,7 @@ $+job/summary *:
 $+job/sumset */*=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
-		[isdbref(setr(0,locate(%va,Job %0,i)))]
+		[isdbref(setr(0,u(%va/FN_FIND-JOB,%0)))]
 		[hasattrp(%q0,ACCESS_%1)]
 		[and(u(%va/CONFIG_ACCESS,%#),u(%q0/ACCESS_%1,%#))]
 		[not(u(%va/IS_LOCKED,%q0))]
@@ -1098,7 +1098,7 @@ $+job/tag *:
 			)
 		)]
 		[u(%va/HAS_ACCESS,%#)]
-		[setq(0,locate(%va,Job %q8,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%q8))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[not(u(%va/IS_LOCKED,%q0))]
@@ -1131,10 +1131,10 @@ $+job/tag *:
 $+job/trans *=*:
 	@switch 
 	[u(%va/HAS_ACCESS,%#)]
-	[setq(0,locate(%va,Job %0,i))]
+	[setq(0,u(%va/FN_FIND-JOB,%0))]
 	[isdbref(%q0)]
 	[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
-	[isdbref(setr(1,locate(%vc,%1,i)))]
+	[isdbref(setr(1,u(%va/FN_FIND-BUCKET,%1)))]
 	[not(u(%va/IS_LOCKED,%q0))]
 	=
 	0*,{@pemit %#=Permission denied.},
@@ -1156,7 +1156,7 @@ $+job/trans *=*:
 $+job/unlock *:
 	@switch 
 	[u(%va/HAS_ACCESS,%#)]
-	[setq(0,locate(%va,Job %0,i))]
+	[setq(0,u(%va/FN_FIND-JOB,%0))]
 	[isdbref(%q0)]
 	[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 	[u(%va/IS_LOCKED,%q0)]
@@ -1197,7 +1197,7 @@ $+job/untag *:
 		)
 	)]
 	[u(%va/HAS_ACCESS,%#)]
-	[setq(0,locate(%va,Job %q8,i))]
+	[setq(0,u(%va/FN_FIND-JOB,%q8))]
 	[isdbref(%q0)]
 	[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 	[not(u(%va/FN_ISLOCKED,%q0))]
@@ -1230,7 +1230,7 @@ $+job/untag *:
 $+job *:
 	@switch 
 	[u(%va/HAS_ACCESS,%#)]
-	[setq(0,locate(%va,Job %0,i))]
+	[setq(0,u(%va/FN_FIND-JOB,%0))]
 	[isdbref(%q0)]
 	[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 	=
@@ -1360,7 +1360,7 @@ $+jobs/date:
 &CMD_JOBS/LIST Job Global Object <JGO>=
 $+jobs/list *:
 	@switch 
-	[setq(0,locate(%vc,%0,i))]
+	[setq(0,u(%va/FN_FIND-BUCKET,%0))]
 	[u(%va/FN_ACCESSCHECK,%q0,%#)]
 	[isdbref(%q0)]
 	=
@@ -1616,7 +1616,7 @@ $+jobs/who:
 $+myjob/add *=*:
 	@switch 
 	[not(haspower(%#,guest))]
-	[setq(0,locate(%va,Job %0,i))]
+	[setq(0,u(%va/FN_FIND-JOB,%0))]
 	[isdbref(%q0)]
 	[and(
 		u(%va/IS_PUBLIC,%q0),
@@ -1642,7 +1642,7 @@ $+myjob/add *=*:
 $+myjob *:
 	@switch 
 	[not(haspower(%#,guest))]
-	[setq(0,locate(%va,Job %0,i))]
+	[setq(0,u(%va/FN_FIND-JOB,%0))]
 	[isdbref(%q0)]
 	[or(
 		gt(
@@ -2370,6 +2370,22 @@ $+typo *:
 	[map(map_equalizepie2,%0,%1)]
 -
 
+&FN_FIND-BUCKET Job Database <JD>=
+  [localize(ifelse(
+    strmatch(setr(0,locate(%vc,%0,i)),%0),
+    %q0,
+    #-1
+  ))]
+-
+
+&FN_FIND-JOB Job Database <JD>=
+  [localize(ifelse(
+    strmatch(setr(0,locate(%va,Job %0,i)),Job %0),
+    %q0,
+    #-1
+  ))]
+-
+
 &FN_FLAG Job Database <JD>=[ansi(h,%[)][ansi(switch(%1,,hy,%1),%0)][ansi(h,%])]
 -
 
@@ -2950,7 +2966,7 @@ $+typo *:
 	[switch(
 		%0,
 		,This report requires you to supply a bucket name.%r%rUse: '+jobs/reports BACT=<bucket name>' to specify a bucket.%r,
-		[setq(0,locate(%vc,%0,i))]
+		[setq(0,u(%va/FN_FIND-BUCKET,%0))]
 		[ifelse(
 			isdbref(%q0),
 			[localize(
@@ -3049,7 +3065,7 @@ $+typo *:
 	[switch(
 		%0,
 		,This report requires you to supply a job.%r%rUse: +jobs/reports JACT=<#>%r,
-		[setq(0,locate(%va,Job %0,i))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[ifelse(
 			isdbref(%q0),
 			[localize(
@@ -3272,7 +3288,7 @@ $+typo *:
 			&MODIFIED_ON %q1=[secs()];
 			&STATUS %q1=1;
 			&TITLE %q1=%3;
-			@parent %q1=[locate(%vc,%1,i)];
+			@parent %q1=[u(%va/FN_FIND-BUCKET,%1)];
 			&NUM_COMMENT %q1=2;
 			&PRIORITY %q1=%2;
 			&COMMENT_1 %q1=CRE|[secs()]|%0|[name(%0)]|[ifelse(hasattrp(%q0,ALETTER_%qy),strtrunc(u(%q0/ALETTER_%qy,%q1,%0,edit(%4,|,@@PIPE@@)),get(%va/BUFFER)),strtrunc(edit(%4,|,@@PIPE@@),get(%va/BUFFER)))];
