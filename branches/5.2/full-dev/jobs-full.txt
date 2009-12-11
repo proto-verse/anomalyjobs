@@ -5227,6 +5227,7 @@ Job Tracker Setup
 	first(version())
 	=
 	RhostMUSH,{&FN_STAFFALL Job Database <JD>=%[gte%(bittype%(%%0%),2%)%]},
+	PennMUSH,{&FN_STAFFALL Job Database <JD>=%[orflags%(%%0,Wr%)%]},
 	{&FN_STAFFALL Job Database <JD>=%[orflags%(%%0,WZ%)%]}
 -
 
