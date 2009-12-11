@@ -5208,7 +5208,7 @@ Job Tracker Setup
 @switch [first(version())]=TinyMUSH,{@set Job Global Object <JGO>=COMMANDS},{@set Job Global Object <JGO>=!NO_COMMAND}
 -
 
-@set Job Global Object <JGO>=!HALTED
+@switch [first(version())]=PennMUSH,{@set Job Global Object <JGO>=!HALT},{@set Job Global Object <JGO>=!HALTED}
 -
 
 @set Job Global Object <JGO>=UNFINDABLE
@@ -5229,7 +5229,7 @@ Job Tracker Setup
 @switch [first(version())]=TinyMUSH,{@set Job Database <JD>=COMMANDS},{@set Job Database <JD>=!NO_COMMAND}
 -
 
-@set Job Database <JD>=!HALTED
+@switch [first(version())]=PennMUSH,{@set Job Database <JD>=!HALT},{@set Job Database <JD>=!HALTED}
 -
 
 @set Job Database <JD>=SAFE
@@ -5244,7 +5244,7 @@ Job Tracker Setup
 @switch [first(version())]=TinyMUSH,{@set Job Tracker=!COMMANDS},{@set Job Tracker=NO_COMMAND}
 -
 
-@set Job Tracker=!HALTED
+@switch [first(version())]=PennMUSH,{@set Job Tracker=!HALT},{@set Job Tracker=!HALTED}
 -
 
 @set Job Tracker=SAFE
@@ -5262,7 +5262,7 @@ Job Tracker Setup
 @switch [first(version())]=TinyMUSH,{@set Job Parent Object <JPO>=COMMANDS},{@set Job Parent Object <JPO>=!NO_COMMAND}
 -
 
-@set Job Parent Object <JPO>=!HALTED
+@switch [first(version())]=PennMUSH,{@set Job Parent Object <JPO>=!HALT},{@set Job Parent Object <JPO>=!HALTED}
 -
 
 @set Job Parent Object <JPO>=SIDEFX
@@ -5271,10 +5271,10 @@ Job Tracker Setup
 @dolist 
 	lcon(Job Parent Object <JPO>)
 	={
-		@set ##=!HALTED;
+		@switch [first(version())]=PennMUSH,{@set ##=!HALT},{@set ##=!HALTED};
+		@switch [first(version())]=TinyMUSH,{@set ##=COMMANDS},{@set ##=!NO_COMMAND};
 		@set ##=UNFINDABLE;
 		@set ##=INHERIT;
-		@switch [first(version())]=TinyMUSH,{@set ##=COMMANDS},{@set ##=!NO_COMMAND}
 	 }
 -
 
