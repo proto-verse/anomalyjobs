@@ -4270,12 +4270,13 @@ $+typo *:
 Job Tracker Setup
 
 @desc Job Tracker=%r[columns(sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
-0
+-
 
-@swich 
+@switch 
 	first(version())
 	=
 	RhostMUSH,{&TRIG_MAIL Job Tracker=mail %[remove%(%%0,owner%(me%)%)%]=%%1//%%2},
+	PennMUSH,{&TRIG_MAIL Job Tracker=mail %[remove%(%%0,owner%(me%)%)%]=%%1//%%2},
 	{&TRIG_MAIL Job Tracker=@mail/quick %[remove%(%%0,owner%(me%)%)%]/%%1=%%2}
 -
 
