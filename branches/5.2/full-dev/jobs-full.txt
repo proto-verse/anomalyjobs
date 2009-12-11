@@ -4444,7 +4444,7 @@ Job Tracker Setup
 @Desc ADMIN=For game administrative issues.
 -
 
-@lock/SpeechLock ADMIN=ACCESS/1
+@lock/Speech ADMIN=ACCESS/1
 -
 
 &ACCESS ADMIN=[u(%va/FN_STAFFALL,%#)]
@@ -4464,7 +4464,7 @@ Job Tracker Setup
 @Desc APPS=Character applications submitted for review.
 -
 
-@lock/SpeechLock APPS=ACCESS/1
+@lock/Speech APPS=ACCESS/1
 -
 
 &ALETTER_OTH APPS=Application for approval submitted by [name(%1)].
@@ -4497,7 +4497,7 @@ Job Tracker Setup
 @Desc BUILD=For building issues and typo reports.
 -
 
-@lock/SpeechLock BUILD=ACCESS/1
+@lock/Speech BUILD=ACCESS/1
 -
 
 &PUBLIC BUILD=1
@@ -4523,7 +4523,7 @@ Job Tracker Setup
 @Desc CGEN=For character generation problems and updates.
 -
 
-@lock/SpeechLock CGEN=ACCESS/1
+@lock/Speech CGEN=ACCESS/1
 -
 
 &ACCESS CGEN=[u(%va/FN_STAFFALL,%#)]
@@ -4544,7 +4544,7 @@ Job Tracker Setup
 @Desc CODE=For bugs and code enhancements.
 -
 
-@lock/SpeechLock CODE=ACCESS/1
+@lock/Speech CODE=ACCESS/1
 -
 
 &PUBLIC CODE=1
@@ -4571,7 +4571,7 @@ Job Tracker Setup
 @Desc FEEP=Storage for unimplemented game ideas.
 -
 
-@lock/SpeechLock FEEP=ACCESS/1
+@lock/Speech FEEP=ACCESS/1
 -
 
 &HIDDEN FEEP=1
@@ -4595,7 +4595,7 @@ Job Tracker Setup
 @Desc FORUM=Tabled discussion jobs. Feedback needed.
 -
 
-@lock/SpeechLock FORUM=ACCESS/1
+@lock/Speech FORUM=ACCESS/1
 -
 
 &ACCESS FORUM=[u(%va/FN_STAFFALL,%#)]
@@ -4616,7 +4616,7 @@ Job Tracker Setup
 @Desc PITCH=Pitched plots and stories.
 -
 
-@lock/SpeechLock PITCH=ACCESS/1
+@lock/Speech PITCH=ACCESS/1
 -
 
 &ACCESS PITCH=[u(%va/FN_STAFFALL,%#)]
@@ -4643,7 +4643,7 @@ Job Tracker Setup
 @Desc PUB=Public jobs. Everyone has +myjobs access.
 -
 
-@lock/SpeechLock PUB=ACCESS/1
+@lock/Speech PUB=ACCESS/1
 -
 
 &ACCESS PUB=[u(%va/FN_STAFFALL,%#)]
@@ -4677,7 +4677,7 @@ Job Tracker Setup
 @Desc QUERY=Query bucket.
 -
 
-@lock/SpeechLock QUERY=ACCESS/1
+@lock/Speech QUERY=ACCESS/1
 -
 
 &PRIORITY QUERY=2
@@ -4716,7 +4716,7 @@ Job Tracker Setup
 @Desc REQ=Player requests.
 -
 
-@lock/SpeechLock REQ=ACCESS/1
+@lock/Speech REQ=ACCESS/1
 -
 
 &PUBLIC REQ=1
@@ -4754,7 +4754,7 @@ Job Tracker Setup
 @Desc RP=For storing potential plots.
 -
 
-@lock/SpeechLock RP=ACCESS/1
+@lock/Speech RP=ACCESS/1
 -
 
 &ACCESS RP=[u(%va/FN_STAFFALL,%#)]
@@ -4926,7 +4926,7 @@ Job Tracker Setup
 @Desc TECH=Technology issues - weapon objects, etc.
 -
 
-@lock/SpeechLock TECH=ACCESS/1
+@lock/Speech TECH=ACCESS/1
 -
 
 &ACCESS TECH=[u(%va/FN_STAFFALL,%#)]
@@ -4947,7 +4947,7 @@ Job Tracker Setup
 @Desc THEME=Thematic issues and discussion.
 -
 
-@lock/SpeechLock THEME=ACCESS/1
+@lock/Speech THEME=ACCESS/1
 -
 
 &ACCESS THEME=[u(%va/FN_STAFFALL,%#)]
@@ -4967,7 +4967,7 @@ Job Tracker Setup
 @Desc TPS=Actively running tiny plots.
 -
 
-@lock/SpeechLock TPS=ACCESS/1
+@lock/Speech TPS=ACCESS/1
 -
 
 &SUMMARY TPS=
