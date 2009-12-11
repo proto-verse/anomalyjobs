@@ -311,7 +311,7 @@ $+job/act *:
 				[ulocal(%va/FN_BANNER,%q0)]%r
 				[u(%va/FN_BREAK)];
 			@dolist 
-				lattr(%q0/COMMENT_*)
+				sortby(%va/SORTBY_COMMENTS,lattr(%q0/COMMENT_*))
 				={
 					@pemit %#=
 						[rest(convsecs(extract(get(%q0/##),2,1,|)))]%b
@@ -365,7 +365,7 @@ $+job/all *:
 					[ulocal(%va/FN_SUMMARY,%q0,%#)],
 				)];
 			@dolist 
-				[lattr(%q0/COMMENT_*)]
+				[sortby(%va/SORTBY_COMMENTS,lattr(%q0/COMMENT_*))]
 				={
 					@pemit %#=[u(%va/FN_READJOB,##,%q0)]
 				 };
@@ -705,7 +705,7 @@ $+job/last *=*:
 					setr(1,
 						filter(
 							%va/FIL_COMMENTS,
-							lattr(%q0/COMMENT_*)
+							sortby(%va/SORTBY_COMMENTS,lattr(%q0/COMMENT_*))
 						)
 					),
 					ifelse(
@@ -819,7 +819,7 @@ $+job/merge *=*:
 			@wait me=
 			{
 				@dolist 
-					[lattr(%q1/COMMENT_*)]
+					[sortby(%va/SORTBY_COMMENTS,lattr(%q1/COMMENT_*))]
 					={
 						@cpattr %q1/##=%q0/COMMENT_[get(%q0/NUM_COMMENT)];
 						&NUM_COMMENT %q0=[inc(get(%q0/NUM_COMMENT))]
@@ -873,7 +873,7 @@ $+job/new *:
 			@dolist 
 				[filter(
 					%va/FIL_NEWCOMMENTS[default(%#/JOBSN,0)],
-					lattr(%q0/COMMENT_*)
+					sortby(%va/SORTBY_COMMENTS,lattr(%q0/COMMENT_*))
 				)]
 				=
 				{
@@ -1257,7 +1257,7 @@ $+job *:
 			[ulocal(%va/FN_BANNER,%q0,%#)]
 			[ifelse(hasattrp(%q0,SUMMARY),[ulocal(%va/FN_SUMMARY,%q0,%#)],)];
 		@dolist 
-			[filter(%va/FIL_COMMENTS,lattr(%q0/COMMENT_*))]
+			[filter(%va/FIL_COMMENTS,sortby(%va/SORTBY_COMMENTS,lattr(%q0/COMMENT_*)))]
 		={
 			@pemit %#=[u(%va/FN_READJOB,##,%q0)]
 		};
@@ -1680,7 +1680,7 @@ $+myjob *:
 			[trim(
 				squish(
 					iter(
-						filter(%va/FIL_COMMENTS,lattr(%q0/COMMENT_*)),
+						filter(%va/FIL_COMMENTS,sortby(%va/SORTBY_COMMENTS,lattr(%q0/COMMENT_*))),
 						switch(
 							or(
 								u(%q0/PUBLISH),
@@ -3210,6 +3210,9 @@ $+typo *:
 &RTITLE_STATUS Job Database <JD>=PIE|Job Status Settings
 -
 
+&SORTBY_COMMENTS Job Database <JD>=[sub(after(%0,_),after(%1,_))]
+-
+
 &SORTBY_DATE Job Database <JD>=[comp(get(%0/MODIFIED_ON),get(%1/MODIFIED_ON))]
 -
 
@@ -3386,7 +3389,7 @@ $+typo *:
 			@trigger %va/TRIG_LOG_WRITE=
 				[u(%q1/LOGFILE)],
 				[rjust(ansi(hc,Opened By:),10)] %qx;
-			@dolist lattr(%q0/COMMENT_*)=
+			@dolist sortby(%va/SORTBY_COMMENTS,lattr(%q0/COMMENT_*))=
 			{
 				@trigger %va/TRIG_LOG_WRITE=[u(%q1/LOGFILE)],[repeat(-,79)];
 				@trigger %va/TRIG_LOG_WRITE=
@@ -4364,7 +4367,7 @@ Job Tracker Setup
 -
 
 
-&HOOK_MAI Job Parent Object <JPO>=@set %0/[last(lattr(%0/COMMENT_*))]=no_inherit
+&HOOK_MAI Job Parent Object <JPO>=@set %0/[last(sortby(%va/SORTBY_COMMENTS,lattr(%0/COMMENT_*)))]=no_inherit
 -
 
 
