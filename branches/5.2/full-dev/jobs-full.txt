@@ -264,9 +264,10 @@ $+buckets:
 			@pemit %#=[u(%va/FN_BUCKETHEADER)];
 			think [setq(x,sortby(%va/SORTBY_NAME,lcon(%vc)))];
 			@pemit %#=
-				[list(
+				[iter(
 					filter(%va/FIL_ACCESS,%qx),
-					u(%va/FN_BUCKETLIST,##)
+					u(%va/FN_BUCKETLIST,##),
+					%B,%R
 				)];
 			@pemit %#=
 				[u(%va/FN_FOOTER,
@@ -1518,13 +1519,14 @@ $+jobs/reports:
 			[ansi(hc,[ljust(Name,10)][ljust(Description,59)][rjust(Type,10)])]%r
 			[u(%va/FN_BREAK)];
 		@pemit %#=
-			[list(
+			[iter(
 				sort(
 					ucstr(
 						map(%va/MAP_REPORTS,lattr(%va/REPORT_*))
 					)
 				),
-					[ljust(##,10)][ljust(rest(get(%va/RTITLE_##),|),59)][rjust(first(get(%va/RTITLE_##),|),10)]
+				[ljust(##,10)][ljust(rest(get(%va/RTITLE_##),|),59)][rjust(first(get(%va/RTITLE_##),|),10)],
+				%B,%R
 			)];
 		@pemit %#=[u(%va/FN_FOOTER,[ansi(h,+jobs/reports <report>)])]
 	}
@@ -2272,7 +2274,7 @@ $+typo *:
 		[setq(0,last(sort(%0,n,%q4,%q4),%q4))]
 		[setq(3,fdiv(%q1,%q0))]
 		[setq(x,
-			list(
+			iter(
 				lnum(%q1),
 				[setq(9,0)]
 				[switch(
@@ -2286,9 +2288,10 @@ $+typo *:
 					[space(3)]
 				)]|
 				[map(MAP_GRAPH,%0,%q4,%b)]
-				[setq(2,sub(%q2,1))]
+				[setq(2,sub(%q2,1))],
+				%B,%R
 			)
-		)]%qx
+		)]%qx%R
 		[space(2)]0+
 		[repeat(-,dec(add(mul(words(%0,%q4),%q5),words(%0,%q4))))]
 	)
@@ -2925,7 +2928,7 @@ $+typo *:
 -
 
 &REPORT_ARTS Job Database <JD>=
-	[list(
+	[iter(
 		sortby(
 			%va/SORTBY_NAME,
 			lcon(%vc)
@@ -2937,8 +2940,9 @@ $+typo *:
 			),
 			[rjust(-,11)]
 		)]%b
-		[ljust(ansi(hc,[name(##)]),20)]
-	)]
+		[ljust(ansi(hc,[name(##)]),20)],
+		%B,%R
+	)]%R
 	[rjust(
 		u(%va/FN_TIME,
 			fdiv(first(get(%vc/STAT_ART)),rest(get(%vc/STAT_ART)))
