@@ -4297,8 +4297,9 @@ Job Tracker Setup
 
 @pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 -
-
-@daily Job Parent Object <JPO>=
+# This will accomplish the same thing as @daily
+# Penn users will need to add to a CRON
+&daily Job Parent Object <JPO>=
 	@dolist 
 		lcon(me)
 		={
@@ -4307,7 +4308,14 @@ Job Tracker Setup
 				=1,{@trigger ##/HOOK_AUT=[trim(## [children(##)],b)],[owner(%va)]}
 		 }
 -
-
+@switch 
+	first(version())
+	=
+	PennMUSH,{
+		@pemit %#=[ansi(hc,ANOMALY JOBS:)] PennMUSH does not have @daily.%B
+		Add a daily trigger to [num(Job Parent Object <JPO>)]/DAILY to your CRON object.
+	}
+-
 
 &ACCESS Job Parent Object <JPO>=[u(%va/FN_STAFFALL,%#)]
 -
