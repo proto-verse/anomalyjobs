@@ -2479,6 +2479,13 @@ $+typo *:
 &FN_NEW_JOBS Job Database <JD>=[setdiff(map(%va/MAP_NEW,lcon(%va)),u(%0/JOBSR))]
 -
 
+&FN_PACK Job Database <JD>=
+	[localize(switch([setr(0,pack(%0,%1))],#-1*,[setq(0,if(lt(%0,0),sub(0,%0),%0))]
+	[setq(r,edit(iter(revwords(iter(iter(lnum(0,32),power(if(%1,%1,64),%i0)),switch([div(%i0,%q0)]:[eq(%i0,%q0)],0:*,%i0,*:1,%i0))),[extract(0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z a b c d e f g h i j k l m n o p q r s t u v w x y z @ $,add(div(%q0,%i0),1),1)]
+	[setq(0,sub(%q0,mul(%i0,div(%q0,%i0))))]),%b,))]
+	[if(lt(%0,0),-%qr,%qr)],%q0))]
+-
+
 &FN_PCT Job Database <JD>=%([mul(round(fdiv(%0,words(lcon(%va))),2),100)]%%%)
 -
 
@@ -2818,7 +2825,7 @@ $+typo *:
 &MAP_NAME2 Job Database <JD>=[name(*%0)]
 -
 
-&MAP_NEW Job Database <JD>=[pack(after(%0,#))]:[pack(u(%0/NUM_COMMENT))]
+&MAP_NEW Job Database <JD>=[u(fn_pack,after(%0,#))]:[u(fn_pack,u(%0/NUM_COMMENT))]
 -
 
 &MAP_PARAMS Job Database <JD>=[lcstr(rest(%0,_))]
