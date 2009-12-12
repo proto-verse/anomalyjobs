@@ -2343,11 +2343,11 @@ $+typo *:
 -
 
 &FN_COLUMNS Job Database <JD>=
-  [localize(switch([setr(0,[columns(%0,%1,%2,%3)])],#-1*,[setq(0,div(78,%1))]
-  [setq(1,switch(mod(words(%0,%2),%q0),0,div(words(%0,%2),%q0),add(div(words(%0,%2),%q0),1)))]
-  [iter(lnum(%q1),[space(if(%3,%3,0))]
-  [iter(extract(%0,add(mul(%i0,%q0),1),%q0,%2),ljust(mid(%i0,0,sub(%1,1)),%1),%2)],,%r
-  )],%q0))]
+  [localize(switch(
+  	[setr(0,[columns(%0,%1,%2,%3)])],
+  	#-1*,[align([ifelse(%3,dec(%3),0)] [sub(78,ifelse(%3,dec(%3),0))],%B,[table(%0,%1,sub(78,ifelse(%3,dec(%3),0)),%2)])],
+  	%q0
+  ))]
 -
 
 &FN_CUTPIE Job Database <JD>=
