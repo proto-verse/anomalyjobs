@@ -2012,9 +2012,13 @@ $+typo *:
 			[get(%q0/TURNAROUND)] hours 
 			%([div(get(%q0/TURNAROUND),24)] days%),
 	)]
-	[ifelse(
-		u(%va/fn_hasattrp,%q0,LOGFILE),
-			%r[rjust(ansi(h,Logfile:),20)] M-[u(%q0/LOGFILE)].log,
+	[switch(
+		first(version()),
+		PennMUSH,%r[rjust(ansi(h,Logfile:),20)] command.log,
+		ifelse(
+			u(%va/fn_hasattrp,%q0,LOGFILE),
+				%r[rjust(ansi(h,Logfile:),20)] M-[u(%q0/LOGFILE)].log,
+		)
 	)]%r
 	[rjust(ansi(h,Hidden Status:),20)] 
 	[switch(
@@ -2971,7 +2975,7 @@ $+typo *:
 		[ifelse(
 			u(%va/fn_hasattr,##,STAT_ART),
 			u(%va/FN_TIME,
-				fdiv(first(get(##/STAT_ART)),rest(get(##/STAT_ART)))
+				round(fdiv(first(get(##/STAT_ART)),rest(get(##/STAT_ART))),0)
 			),
 			[rjust(-,11)]
 		)]%b
@@ -3001,10 +3005,10 @@ $+typo *:
 			ifelse(
 				u(%va/fn_hasattr,##,STAT_ART),
 				[div(
-					fdiv(
+					round(fdiv(
 						first(get(##/STAT_ART)),
 						rest(get(##/STAT_ART))
-					),
+					),0),
 					86400
 				)],
 				0
@@ -3015,7 +3019,7 @@ $+typo *:
 	[space(4)]
 	[iter(
 		%q1,
-		mid(name(##),0,2)
+		mid([name(##)]%B,0,2)
 	)]%r%r
 	[center(Average Resolution Time by Bucket %(in days%),79)]
 -
@@ -3154,7 +3158,7 @@ $+typo *:
 &REPORT_STATS Job Database <JD>=
 	[rjust(ansi(hc,Install:),20)]%b
 		[get(%va/INSTALL_DATE)]%r
-	[rjust(ansi(hc,Version:),20)a]%b
+	[rjust(ansi(hc,Version:),20)]%b
 		Anomaly Jobs [get(%va/VERSION)][space(5)]%r
 	[rjust(ansi(hc,Release:),20)]%b
 		[get(%va/RELEASE)]%r
@@ -5476,7 +5480,7 @@ $+typo *:
 &JOBS me=
 -
 
-@wait 11=
+@wait 10=
 	{
 		@pemit %#=[ansi(hc,ANOMALY JOBS:)] Restarting the game in 25 seconds.;
 		@wait 25=
@@ -5486,7 +5490,7 @@ $+typo *:
 	}
 -
 
-@wait 10=
+@wait 11=
 {
 	@pemit %#=[ansi(hc,ANOMALY JOBS:)] Script complete. Thanks for using Anomaly Jobs! You should drop the Job Global Object <JGO> in the master room. If you have opened up the system to more than just ROYALTY and WIZARD, you must have #1 lock and hide the attribute LAST_CONN. You should hide & lock JOBSH and JOBSB no matter what. For example:%r%r@attribute/access JOBSB=WIZARD%r@attribute/access JOBSH=HIDDEN;
 	@set me=!quiet
