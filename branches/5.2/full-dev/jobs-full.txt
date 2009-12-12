@@ -320,8 +320,7 @@ $+job/act *:
 						[ljust(u(%va/fn_strtrunc,extract(get(%q0/##),4,1,|),15),15)]%b
 						[ljust(u(%va/fn_strtrunc,u(%va/fn_trim,edit(edit(edit(last(get(%q0/##),|),@@PIPE@@,|),%r,%b),%t,%b),b),35),35)]
 				 };
-			@wait me={@pemit %#=[u(%va/FN_FOOTER)]};
-			@notify me
+			@wait 0={@pemit %#=[u(%va/FN_FOOTER)]};
 		 }
 -
 
@@ -370,8 +369,7 @@ $+job/all *:
 				={
 					@pemit %#=[u(%va/FN_READJOB,##,%q0)]
 				 };
-			@wait me={@pemit %#=[u(%va/FN_FOOTER,u(%va/FN_FLAGS,%q0))]};
-			@notify me
+			@wait 0={@pemit %#=[u(%va/FN_FOOTER,u(%va/FN_FLAGS,%q0))]};
 		}
 -
 
@@ -719,8 +717,7 @@ $+job/last *=*:
 				={
 					@pemit %#=[u(%va/FN_READJOB,##,%q0)]
 				 };
-			@wait me={@pemit %#=[u(%va/FN_FOOTER,u(%va/FN_FLAGS,%q0))]};
-			@notify me
+			@wait 0={@pemit %#=[u(%va/FN_FOOTER,u(%va/FN_FLAGS,%q0))]};
 		}
 -
 
@@ -817,7 +814,7 @@ $+job/merge *=*:
 		{
 			@trigger %va/TRIG_ADD=%q0,Job [secure(%0)] merged into this one.,%#,MRG;
 			@trigger %va/TRIG_BROADCAST=[parent(%q0)],Job %0 has been merged into Job %1 by %n;
-			@wait me=
+			@wait 0=
 			{
 				@dolist 
 					[sortby(%va/SORTBY_COMMENTS,lattr(%q1/COMMENT_*))]
@@ -828,7 +825,6 @@ $+job/merge *=*:
 				@trigger %va/TRIG_DESTROY=%q1
 			}
 		};
-		@notify me
 -
 
 &CMD_JOB/NAME Job Global Object <JGO>=
@@ -878,16 +874,17 @@ $+job/new *:
 				)]
 				=
 				{
-					@pemit %#=[u(%va/FN_READJOB,##,%q0)]};
-					@wait me={
-						@pemit %#=
-							[ifelse(
-								u(%va/IS_LOCKED,%q0),
-								u(%va/FN_FOOTER,u(%va/FN_FLAGS,%q0)),
-								[u(%va/FN_FOOTER,New Activity on Job %0 since [convsecs(%q1)])])][u(%va/FN_READERS,%q0,%#
-							)]
+					@pemit %#=[u(%va/FN_READJOB,##,%q0)]
 				};
-				@notify me}
+				@wait 0={
+					@pemit %#=
+						[ifelse(
+							u(%va/IS_LOCKED,%q0),
+							u(%va/FN_FOOTER,u(%va/FN_FLAGS,%q0)),
+							[u(%va/FN_FOOTER,New Activity on Job %0 since [convsecs(%q1)])])][u(%va/FN_READERS,%q0,%#
+						)]
+				};
+			}
 -
 
 &CMD_JOB/PUBLISH Job Global Object <JGO>=
@@ -1051,11 +1048,10 @@ $+job/summary *:
 					u(%va/FN_WIZONLY,%#),
 					[ulocal(%va/FN_STAFFSUM,%q0)],
 				)];
-			@wait me=
+			@wait 0=
 			{
 				@pemit %#=[u(%va/FN_FOOTER,u(%va/FN_FLAGS,%q0))]
 			};
-			@notify me
 		}
 -
 
@@ -1262,10 +1258,9 @@ $+job *:
 		={
 			@pemit %#=[u(%va/FN_READJOB,##,%q0)]
 		};
-		@wait me={
+		@wait 0={
 			@pemit %#=[u(%va/FN_FOOTER,u(%va/FN_FLAGS,%q0))]
 		};
-		@notify me
 	}
 -
 
@@ -1285,10 +1280,7 @@ $+jobs:
 						[u(%va/FN_JOBLIST,##,%#)],
 				)]
 		};
-		@wait me={
-			@pemit %#=[u(%va/FN_FOOTER,[ansi(hr,*)] [ansi(hy,Denotes New Activity)])]
-		};
-		@notify me
+		@wait 0=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
 	}
 -
 
@@ -1308,8 +1300,7 @@ $+jobs/all:
 					u(%va/FN_ACCESSCHECK,[parent(##)],%#),
 						u(%va/FN_JOBLIST,##,%#),
 				)];
-			@wait me={@pemit %#=[u(%va/FN_FOOTER)]};
-			@wait 0=@notify me
+			@wait 0=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
 		}
 	}
 -
@@ -1354,21 +1345,18 @@ $+jobs/credits:
 
 &CMD_JOBS/DATE Job Global Object <JGO>=
 $+jobs/date:
-	@wait me=
-		@switch [u(%va/HAS_ACCESS,%#)]=0*,
-		{
-			@pemit %#=Permission denied.;
-			@wait 0=@notify me
-		},{
-			@pemit %#=[u(%va/FN_JOBSHEADER,%#)];
-			@dolist 
-				[sortby(%va/SORTBY_DATE,lcon(%va))]
-			={
-				@pemit %#=[ifelse(u(%va/FN_MONITORCHECK,parent(##),%#),[u(%va/FN_JOBLIST,##,%#)],)]
-			};
-			@wait .1=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
-			@wait 0=@notify me
-		}
+	@switch [u(%va/HAS_ACCESS,%#)]=0*,
+	{
+		@pemit %#=Permission denied.;
+	},{
+		@pemit %#=[u(%va/FN_JOBSHEADER,%#)];
+		@dolist 
+			[sortby(%va/SORTBY_DATE,lcon(%va))]
+		={
+			@pemit %#=[ifelse(u(%va/FN_MONITORCHECK,parent(##),%#),[u(%va/FN_JOBLIST,##,%#)],)]
+		};
+		@wait 0=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
+	}
 -	
 
 &CMD_JOBS/LIST Job Global Object <JGO>=
@@ -1392,8 +1380,7 @@ $+jobs/list *:
 		={
 			@pemit %#=[u(%va/FN_JOBLIST,##,%#)]
 		};
-		@wait me={@pemit %#=[u(%va/FN_FOOTER)]};
-		@wait 0=@notify me
+		@wait 0=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
 	}
 -
 
@@ -1408,8 +1395,7 @@ $+jobs/mine:
 		={
 			@pemit %#=[u(%va/FN_JOBLIST,##,%#)]
 		};
-		@wait me={@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)]};
-		@wait 0=@notify me
+		@wait 0=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
 	}
 -
 
@@ -1428,33 +1414,27 @@ $+jobs/new:
 						u(%va/FN_JOBLIST,##,%#),
 				)]
 		};
-		@wait me={
-			@pemit %#=[u(%va/FN_FOOTER,[ansi(hr,*)] [ansi(hy,Denotes New Activity)])]
-		};
-		@wait 0=@notify me
+		@wait 0=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
 	}
 -
 
 &CMD_JOBS/OVERDUE Job Global Object <JGO>=
 $+jobs/overdue:
-	@wait me=
-		@switch [u(%va/HAS_ACCESS,%#)]=0*,{
-			@pemit %#=Permission denied.;
-			@wait 0=@notify me
-		},{
-			@pemit %#=[u(%va/FN_JOBSHEADER,%#)];
-			@dolist 
-				[filter(%va/FIL_OVERDUE,revwords(lcon(%va)))]
-			={
-				@pemit %#=
-					[ifelse(
-						u(%va/FN_MONITORCHECK,parent(##),%#),
-							[u(%va/FN_JOBLIST,##,%#)],
-					)]
-			};
-			@wait .1=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
-			@wait 0=@notify me
-		}
+	@switch [u(%va/HAS_ACCESS,%#)]=0*,{
+		@pemit %#=Permission denied.;
+	},{
+		@pemit %#=[u(%va/FN_JOBSHEADER,%#)];
+		@dolist 
+			[filter(%va/FIL_OVERDUE,revwords(lcon(%va)))]
+		={
+			@pemit %#=
+				[ifelse(
+					u(%va/FN_MONITORCHECK,parent(##),%#),
+						[u(%va/FN_JOBLIST,##,%#)],
+				)]
+		};
+		@wait 0=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
+	}
 -
 
 &CMD_JOBS/PRI Job Global Object <JGO>=
@@ -1476,8 +1456,7 @@ $+jobs/pri:
 						u(%va/FN_JOBLIST,##,%#),
 				)]
 		};
-		@wait me={@pemit %#=[u(%va/FN_FOOTER)]};
-		@wait 0=@notify me
+		@wait 0=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
 	}
 -
 
@@ -1555,28 +1534,24 @@ $+jobs/search *:
 						[u(%va/FN_JOBLIST,##,%#)],
 				)
 		};
-		@wait me={@pemit %#=[u(%va/FN_FOOTER)]};
-		@wait 0=@notify me
+		@wait 0=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
 	}
 -
 
 &CMD_JOBS/SORT Job Global Object <JGO>=
 $+jobs/sort:
-	@wait me=
-		@switch [u(%va/HAS_ACCESS,%#)]=0*,{
-			@pemit %#=Permission denied.;
-			@wait 0=@notify me
-		},{
-			@pemit %#=[u(%va/FN_JOBSHEADER,%#)];
-			@dolist 
-				sortby(%va/SORTBY_SORT,lcon(%va))
-			={
-				@pemit %#=
-					[ifelse(u(%va/FN_MONITORCHECK,parent(##),%#),[u(%va/FN_JOBLIST,##,%#)],)]
-			};
-			@wait .1=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
-			@wait 0=@notify me
-		}
+	@switch [u(%va/HAS_ACCESS,%#)]=0*,{
+		@pemit %#=Permission denied.;
+	},{
+		@pemit %#=[u(%va/FN_JOBSHEADER,%#)];
+		@dolist 
+			sortby(%va/SORTBY_SORT,lcon(%va))
+		={
+			@pemit %#=
+				[ifelse(u(%va/FN_MONITORCHECK,parent(##),%#),[u(%va/FN_JOBLIST,##,%#)],)]
+		};
+		@wait 0=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
+	}
 -
 
 &CMD_JOBS/WHO Job Global Object <JGO>=
@@ -1613,8 +1588,7 @@ $+jobs/who *:
 		={
 			@pemit %#=[ifelse(u(%va/FN_ACCESSCHECK,parent(##),%#),[u(%va/FN_JOBLIST,##,%#)],)]
 		};
-		@wait me={@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)]};
-		@wait 0=@notify me
+		@wait 0=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
 	}
 -
 
@@ -1701,7 +1675,7 @@ $+myjob *:
 				[repeat(-,79)]%r
 				[ansi(h,[extract(get(%q0/##),4,1,|)] added on [convsecs(extract(get(%q0/##),2,1,|))]:)] 
 				[edit(last(get(%q0/##),|),@@PIPE@@,|)];
-			@wait .1=@pemit %#=[repeat(=,79)]
+			@wait 0=@pemit %#=[repeat(=,79)]
 		}
 	}
 -
@@ -1730,7 +1704,7 @@ $+myjobs:
 						[u(%va/DISPLAY_MYJOB,##)],
 				)]
 		};
-		@wait .1=@pemit %#=[repeat(=,79)]
+		@wait 0=@pemit %#=[repeat(=,79)]
 	}
 -
 
@@ -3470,7 +3444,7 @@ $+typo *:
 						[convsecs(extract(get(%q0/##),2,1,|))]:%b
 						[edit(last(get(%q0/##),|),@@PIPE@@,|)]
 			};
-			@wait .5={@trigger %va/TRIG_LOG_WRITE=[u(%q1/LOGFILE)],[repeat(=,79)]}
+			@wait 1={@trigger %va/TRIG_LOG_WRITE=[u(%q1/LOGFILE)],[repeat(=,79)]}
 		}
 -
 
@@ -3489,7 +3463,7 @@ $+typo *:
 		=
 		1,
 		{
-			@wait me=
+			@wait 1=
 			{
 				@trigger %vb/TRIG_MAIL=
 					[switch(
@@ -3512,7 +3486,6 @@ $+typo *:
 					)]%b[get(%0/TITLE)],
 					[u(parent(%0)/MLETTER_%1,%0,%1,%2,%3)]
 			};
-			@notify me
 		}
 -
 
@@ -3522,7 +3495,7 @@ $+typo *:
 		=
 		1,
 		{
-			@wait me=
+			@wait 1=
 			{
 				@trigger %vb/TRIG_POST=
 					[u(%0/POST_
@@ -3544,7 +3517,6 @@ $+typo *:
 					)]%b[get(%0/TITLE)],
 					[u(parent(%0)/PLETTER_%1,%0,%1,%2,%3)]
 				};
-			@notify me
 		}
 -
 
