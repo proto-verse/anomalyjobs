@@ -318,7 +318,7 @@ $+job/act *:
 						[rest(convsecs(extract(get(%q0/##),2,1,|)))]%b
 						[first(get(%q0/##),|)]%b
 						[ljust(u(%va/fn_strtrunc,extract(get(%q0/##),4,1,|),15),15)]%b
-						[ljust(u(%va/fn_strtrunc,trim(edit(edit(edit(last(get(%q0/##),|),@@PIPE@@,|),%r,%b),%t,%b),b),35),35)]
+						[ljust(u(%va/fn_strtrunc,u(%va/fn_trim,edit(edit(edit(last(get(%q0/##),|),@@PIPE@@,|),%r,%b),%t,%b),b),35),35)]
 				 };
 			@wait me={@pemit %#=[u(%va/FN_FOOTER)]};
 			@notify me
@@ -1100,7 +1100,7 @@ $+job/tag *:
 		)]
 		[setq(7,iter(%q9,pmatch(itext(0))))]
 		[setq(6,
-			trim(
+			u(%va/fn_trim,
 				squish(
 					iter(%q9,
 						if(
@@ -1200,7 +1200,7 @@ $+job/untag *:
 	)]
 	[setq(7,iter(%q9,pmatch(##)))]
 	[setq(6,
-		trim(
+		u(%va/fn_trim,
 			squish(
 				iter(%q9,
 					if(not(isdbref(pmatch(##))),
@@ -1598,7 +1598,7 @@ $+jobs/who *:
 						%q0,
 				)
 			)]
-			[trim(
+			[u(%va/fn_trim,
 				squish(
 					iter(
 						revwords(lcon(%va)),
@@ -1679,7 +1679,7 @@ $+myjob *:
 			[center(| [ansi(hy,View Job Number %0)] |,79,=)]%r
 			[ulocal(%va/DISPLAY_MYHEADERS,%q0)];
 		@dolist 
-			[trim(
+			[u(%va/fn_trim,
 				squish(
 					iter(
 						filter(%va/FIL_COMMENTS,sortby(%va/SORTBY_COMMENTS,lattr(%q0/COMMENT_*))),
@@ -2058,7 +2058,7 @@ $+typo *:
 		Inaccessible
 	)]%r
 	[rjust(ansi(h,Avg Resolve Time:),20)] 
-	[trim(u(FN_ART,%q0))]%r
+	[u(%va/fn_trim,u(FN_ART,%q0))]%r
 	[rjust(ansi(h,Desc:),20)] 
 	[get(%q0/DESC)]
 	[ifelse(
@@ -2091,7 +2091,7 @@ $+typo *:
 &DISPLAY_BUCKET2 Job Database <JD>=
 	[rjust(ansi(h,Players:),20)] %(Connected players with access to this bucket)%r
 	[u(%va/fn_columns,
-		[trim(
+		[u(%va/fn_trim,
 			squish(
 				iter(
 					edit(
@@ -2581,6 +2581,10 @@ $+typo *:
 		[rjust(div(mod(%q2,3600),60),2,0)]:
 		[rjust(mod(%q2,60),2,0)]
 	)]
+-
+
+&FN_TRIM Job Database <GD>=
+  [switch(first(version()),PennMUSH,trimtiny(%0,%1,%2),trim(%0,%1,%2))]
 -
 
 &FOLD_ADD Job Database <JD>=add(%0,%1)
@@ -3950,7 +3954,7 @@ $+typo *:
 
 &CHROME_FLAGS Job Database <JD>=
 	[edit(
-		trim(
+		u(%va/fn_trim,
 			squish(
 				[ifelse(
 					u(me/IS_LOCKED,%0),
@@ -4347,7 +4351,7 @@ Job Tracker Setup
 		={
 			@switch 
 				[u(%va/fn_hasattr,##,HOOK_AUT)]
-				=1,{@trigger ##/HOOK_AUT=[trim(## [children(##)],b)],[owner(%va)]}
+				=1,{@trigger ##/HOOK_AUT=[u(%va/fn_trim,## [children(##)],b)],[owner(%va)]}
 		 }
 -
 @switch 
@@ -4867,7 +4871,7 @@ Job Tracker Setup
 &PROCESS_PLAYERS RP=
 	[setq(3,PLAYERS)]
 	[ifelse(
-		not(gt(strlen(trim(squish(
+		not(gt(strlen(u(%va/fn_trim,squish(
 			iter(
 				%0,
 				if(
@@ -4903,7 +4907,7 @@ Job Tracker Setup
 &PROCESS_STAFF RP=
 	[setq(3,WRITER)]
 	[ifelse(
-		not(gt(strlen(trim(squish(
+		not(gt(strlen(u(%va/fn_trim,squish(
 			iter(
 				%0,
 				if(
@@ -5089,7 +5093,7 @@ Job Tracker Setup
 &PROCESS_PLAYERS TPS=
 	[setq(3,PLAYERS)]
 	[ifelse(
-		not(gt(strlen(trim(squish(
+		not(gt(strlen(u(%va/fn_trim,squish(
 			iter(
 				%0,
 				if(
@@ -5143,7 +5147,7 @@ Job Tracker Setup
 &PROCESS_STAFF TPS=
 	[setq(3,WRITER)]
 	[ifelse(
-		not(gt(strlen(trim(squish(
+		not(gt(strlen(u(%va/fn_trim,squish(
 			iter(
 				%0,
 				if(
