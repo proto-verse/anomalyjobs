@@ -32,6 +32,8 @@
 @Desc Job Parent Object <JPO>=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
 -
 
+@Desc Job Tracker=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
+-
 
 @pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting up commands.
 -
@@ -119,7 +121,7 @@ $+bucket/create *=*:
 		10*,{@pemit %#=There is already a bucket by that name.},
 		110*,{@pemit %#=The name of a bucket is limited to five letters.},
 		{
-			@pemit %#=You have created a bucket named [ucstr(%0)].[setq(0,create(ucstr(%0),10,t))] Be sure to change %q0/ACCESS to establish who can access the bucket. Presently, it is set to 1, which means that anyone who can access +jobs can access the bucket.;
+			@pemit %#=You have created a bucket named [ucstr(%0)].[setq(0,create(ucstr(%0),10))] Be sure to change %q0/ACCESS to establish who can access the bucket. Presently, it is set to 1, which means that anyone who can access +jobs can access the bucket.;
 			@tel %q0=%vc;
 			@parent %q0=%vc;
 			@desc %q0=[secure(%1)];
@@ -474,7 +476,8 @@ $+job/complete *=*:
 			@trigger %va/TRIG_ADD=%q0,[u(%va/fn_strtrunc,%1,get(%va/BUFFER))],%#,COM;
 			@trigger %q0/HOOK_COMPLETE=%q0,%#;
 			@trigger %vb/TRIG_COMPLETE=%0,%#,%1,[parent(%q0)];
-			@trigger %va/TRIG_APPROVE=%q0
+			@trigger %va/TRIG_APPROVE=%q0;
+			@trigger %va/TRIG_DESTROY=%q0
 		}
 -
 
@@ -1300,8 +1303,8 @@ $+jobs/all:
 					u(%va/FN_ACCESSCHECK,[parent(##)],%#),
 						u(%va/FN_JOBLIST,##,%#),
 				)];
-			@wait 0=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
-		}
+		};
+		@wait 0=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
 	}
 -
 
@@ -1756,9 +1759,6 @@ $+typo *:
 -
 
 @Startup Job Database <JD>=@drain me;@notify me
--
-
-@Desc Job Database <JD>=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
 -
 
 &BUCKET_HEADER Job Database <JD>=[repeat(=,79)]%r[ansi(hc,[ljust(Bucket,8)]Description)]%r[repeat(-,79)]
@@ -2400,7 +2400,7 @@ $+typo *:
 
 &FN_FIND-BUCKET Job Database <JD>=
   [localize(ifelse(
-    strmatch(setr(0,locate(%vc,%0,i)),%0),
+    strmatch(name(setr(0,locate(%vc,%0,i))),%0),
     %q0,
     #-1
   ))]
@@ -2408,7 +2408,7 @@ $+typo *:
 
 &FN_FIND-JOB Job Database <JD>=
   [localize(ifelse(
-    strmatch(setr(0,locate(%va,Job %0,i)),Job %0),
+    strmatch(name(setr(0,locate(%va,Job %0,i))),Job %0),
     %q0,
     #-1
   ))]
@@ -2585,7 +2585,7 @@ $+typo *:
 	)]
 -
 
-&FN_TRIM Job Database <GD>=
+&FN_TRIM Job Database <JD>=
   [switch(first(version()),PennMUSH,trimtiny(%0,%1,%2),trim(%0,%1,%2))]
 -
 
@@ -3349,7 +3349,7 @@ $+typo *:
 			&MODIFIED_ON %q1=[secs()];
 			&STATUS %q1=1;
 			&TITLE %q1=%3;
-			@parent %q1=[u(%va/FN_FIND-BUCKET,%1)];
+			@parent %q1=[locate(%vc,%1,i)];
 			&NUM_COMMENT %q1=2;
 			&PRIORITY %q1=%2;
 			&COMMENT_1 %q1=CRE|[secs()]|%0|[name(%0)]|[ifelse(u(%va/fn_hasattrp,%q0,ALETTER_%qy),u(%va/fn_strtrunc,u(%q0/ALETTER_%qy,%q1,%0,edit(%4,|,@@PIPE@@)),get(%va/BUFFER)),u(%va/fn_strtrunc,edit(%4,|,@@PIPE@@),get(%va/BUFFER)))];
@@ -3518,6 +3518,7 @@ $+typo *:
 					[u(parent(%0)/PLETTER_%1,%0,%1,%2,%3)]
 				};
 		}
+	
 -
 
 @cpattr %#/JOB_VA=Job Database <JD>/VA
@@ -4317,20 +4318,13 @@ $+typo *:
 &VERSION Job Parent Object <JPO>=v5.2
 -
 
-
-
-
-#
-Job Tracker Setup
-
-@desc Job Tracker=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
--
+# Job Tracker Setup
 
 @switch 
 	first(version())
 	=
-	RhostMUSH,{&TRIG_MAIL Job Tracker=mail %[remove%(%%0,owner%(me%)%)%]=%%1//%%2},
-	PennMUSH,{&TRIG_MAIL Job Tracker=mail %[remove%(%%0,owner%(me%)%)%]=%%1//%%2},
+	RhostMUSH,{&TRIG_MAIL Job Tracker=@mail %[remove%(%%0,owner%(me%)%)%]=%%1/%%2},
+	PennMUSH,{&TRIG_MAIL Job Tracker=@mail %[remove%(%%0,owner%(me%)%)%]=%%1/%%2},
 	{&TRIG_MAIL Job Tracker=@mail/quick %[remove%(%%0,owner%(me%)%)%]/%%1=%%2}
 -
 
@@ -5290,7 +5284,7 @@ Job Tracker Setup
 @set Job Global Object <JGO>=SAFE
 -
 
-@set Job Global Object <JGO>=SIDEFX
+@switch [first(version())]=RhostMUSH,{@set Job Global Object <JGO>=SIDEFX}
 -
 
 @switch [first(version())]=PennMUSH,{@set Job Database <JD>=WIZARD},{@set Job Database <JD>=INHERIT}
@@ -5308,7 +5302,7 @@ Job Tracker Setup
 @set Job Database <JD>=SAFE
 -
 
-@set Job Database <JD>=SIDEFX
+@switch [first(version())]=RhostMUSH,{@set Job Database <JD>=SIDEFX}
 -
 
 @set Job Tracker=UNFINDABLE
@@ -5338,7 +5332,7 @@ Job Tracker Setup
 @switch [first(version())]=PennMUSH,{@set Job Parent Object <JPO>=!HALT},{@set Job Parent Object <JPO>=!HALTED}
 -
 
-@set Job Parent Object <JPO>=SIDEFX
+@switch [first(version())]=RhostMUSH,{@set Job Parent Object <JPO>=SIDEFX}
 -
 
 @dolist 
@@ -5409,16 +5403,11 @@ Job Tracker Setup
 }
 -
 
-@set Job 1=UNINSPECTED
--
-
 @set Job 1=UNFINDABLE
 -
 
 @switch [first(version())]=TinyMUSH,{@set Job 1=!COMMANDS},{@set Job 1=NO_COMMAND}
 -
-
-
 @switch 
 	[setq(0,switch(
 	  first(version()),
@@ -5434,14 +5423,24 @@ Job Tracker Setup
 		@wait 2={+bbnewgroup Staff Job Tracker};
 		@wait 5=
 		{
-			&POST_COMPLETE [setq(1,extract(u(%q0/GROUPS),dec(words(u(%q0/GROUPS))),1))][setq(2,last(u(%q0/GROUPS)))]Job Parent Object <JPO>=member(u(%q0/GROUPS),%q1);
+			&POST_COMPLETE 
+				[setq(1,extract(u(%q0/GROUPS),dec(words(u(%q0/GROUPS))),1))]
+				[setq(2,last(u(%q0/GROUPS)))]
+				[setq(3,num(Job Tracker))]
+				[setq(4,switch(
+					first(version()),
+					RhostMUSH,gte%(bittype%(%%0%)%,2%),
+					PennMUSH,orflags%(%%0%,Wr%),
+					orflags%(%%0%,WZ%)
+				))]
+				Job Parent Object <JPO>=member(u(%q0/GROUPS),%q1);
 			&POST_APPROVE Job Parent Object <JPO>=member(u(%q0/GROUPS),%q2);
 			&POST_DENY Job Parent Object <JPO>=member(u(%q0/GROUPS),%q2);
 			&POST_DELETE Job Parent Object <JPO>=member(u(%q0/GROUPS),%q2);
 			&CANREAD %q1=1;
-			&CANWRITE %q1=%[or%(switch%(num%(%%#),[num(Job Tracker)],1,0%),u%(get%(me/JOB_VA%)/FN_STAFFALL,%%#%)%)%];
-			&CANREAD %q2=%[u%(get%(me/JOB_VA%)/FN_STAFFALL,%%#%)];
-			&CANWRITE %q2=%[or%(switch%(num%(%%#),[num(Job Tracker)],1,0%),u%(get%(me/JOB_VA%)/FN_STAFFALL,%%#%)%)%]
+			&CANWRITE %q1=%[or%(strmatch%(%%0,%q3%),%q4%)%];
+			&CANREAD %q2=%q4;
+			&CANWRITE %q2=%[or%(strmatch%(%%0,%q3%),%q4%)%];
 		}
 	}
 -
@@ -5462,15 +5461,6 @@ Job Tracker Setup
 @wait 9=@tel Job Parent Object <JPO>=jgo
 -
 
-@wait 25=
-	{
-		@pemit %#=[ansi(hc,ANOMALY JOBS:)] Restarting the game in 25 seconds.;
-		@switch [first(version())]=
-			PennMUSH,@shutdown/reboot,
-			@restart
-	}
--
-
 &JOBSH me=
 -
 
@@ -5484,6 +5474,16 @@ Job Tracker Setup
 -
 
 &JOBS me=
+-
+
+@wait 11=
+	{
+		@pemit %#=[ansi(hc,ANOMALY JOBS:)] Restarting the game in 25 seconds.;
+		@wait 25=
+		@switch [first(version())]=
+			PennMUSH,@shutdown/reboot,
+			@restart
+	}
 -
 
 @wait 10=
