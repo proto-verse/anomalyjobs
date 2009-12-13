@@ -155,7 +155,8 @@ $+bucket/delete *:
 		1110*,{@pemit %#=That bucket is required for the system to operate properly.},
 		{
 			@pemit %#=You have deleted the bucket named [ucstr(%0)].;
-			@destroy/instant %q0;
+			@set %q0=DESTROY_OK;
+			@nuke %q0;
 			@dolist 
 				[switch(
 					version(),
@@ -302,7 +303,7 @@ $+job/act *:
 		[isdbref(%q0)]
 		[or(
 			u(%va/FN_STAFFALL,%#),
-			u(%q0/ACCESS,%#)
+			u(%va/FN_ACCESSCHECK,parent(%q0),%#)
 		)]
 		=
 		0*,{@pemit %#=Permission denied.},
@@ -671,6 +672,7 @@ $+job/esc *=*:
 		[u(%va/HAS_ACCESS,%#)]
 		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[setq(1,match(green yellow red,%1*))]
+		[setq(2,extract(GREEN YELLOW RED,%q1,1))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[gt(%q1,0)]
@@ -682,10 +684,10 @@ $+job/esc *=*:
 		1110*,{@pemit %#=That is not a valid escalation code. Valid codes are red, yellow, and green.},
 		11110*,{@pemit %#=That job is locked. It must be unlocked before modifications can be made.},
 		{
-			@pemit %#=You have escalated job # %0 to [ucstr(%1)] status.;
+			@pemit %#=You have escalated job # %0 to %q2 status.;
 			&PRIORITY %q0=%q1;
-			@trigger %va/TRIG_ADD=%q0,Priority To [ucstr(%1)].,%#,ESC,ucstr(secure(%1));
-			@trigger %va/TRIG_BROADCAST=[parent(%q0)],[name(%q0)] set to [ucstr(%1)] priority by %n.
+			@trigger %va/TRIG_ADD=%q0,Priority To %q2.,%#,ESC,ucstr(secure(%1));
+			@trigger %va/TRIG_BROADCAST=[parent(%q0)],[name(%q0)] set to %q2 priority by %n.
 		}
 -
 
@@ -764,7 +766,11 @@ $+job/log *:
 		10*,{@pemit %#=There is no job by that name. Please type '+jobs/all' for all jobs or '+jobs/<type>' to list by type.},
 		110*,{@pemit %#=You do not have access to that job.},
 		{
-			@pemit %#=Logging Job %0 to game/logs/M-[get(%q0/LOGFILE)].log%rNote that if the log file does not exist, then it did not get logged.;
+			@pemit %#=Logging Job %0 to game/log[switch(
+				first(version()),
+				PennMUSH,/command.log,
+				s/M-[get(%q0/LOGFILE)].log%rNote that if the log file does not exist, then it did not get logged.
+			)];
 			@trigger %va/TRIG_LOG=%q0,%#
 		}
 -
@@ -892,11 +898,21 @@ $+job/new *:
 
 &CMD_JOB/PUBLISH Job Global Object <JGO>=
 $+job/publish *:
+	@pemit %#= 
+		[eq(words(%0,=),1)]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
+		[u(%va/HAS_ACCESS,%#)]
+		[isdbref(%q0)]
+		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
+		[u(%va/fn_hasattrp,%q0,PUBLIC)]
+		[not(u(%q0/LOCKED))]
+		[eq(u(%q0/PUBLISH),1)];
 	@switch 
 		[eq(words(%0,=),1)]
 		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[u(%va/HAS_ACCESS,%#)]
-		[isdbref(%q0)][u(%q0/ACCESS,%#)]
+		[isdbref(%q0)]
+		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[u(%va/fn_hasattrp,%q0,PUBLIC)]
 		[not(u(%q0/LOCKED))]
 		[eq(u(%q0/PUBLISH),1)]
@@ -931,7 +947,7 @@ $+job/publish *=*:
 			u(%va/EDIT_ACCESS,%#)
 		)]
 		[isdbref(%q0)]
-		[u(%q0/ACCESS,%#)]
+		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[not(u(%va/IS_LOCKED,%q0))]
 		[u(%va/IS_PUBLIC,%q0)]
 		[u(%va/fn_hasattrp,%q0,COMMENT_%1)]
@@ -1992,7 +2008,7 @@ $+typo *:
 		u(%va/fn_hasattrp,%q0,ACCESS),
 			[get(%q0/ACCESS)] 
 			[ifelse(
-				u(%q0/ACCESS,%#),
+				u(%va/FN_ACCESSCHECK,%q0,%#),
 					%(You have access%),
 				%(You do not have access%)
 			)],
@@ -3131,23 +3147,27 @@ $+typo *:
 		[ifelse(
 			isdbref(%q0),
 			[localize(
-				[ulocal(FN_BARGRAPH,map(MAP_ACTIONS,get(%q0/LIST_STATS)),15,1,16,#)]%r
-				[space(4)]
-				[setq(1,map(MAP_ACTIONS2,sort(get(%q0/LIST_STATS))))]
-				[iter(
-					%q1,
-					mid(##,0,1)
-				)]%r
-				[space(4)]
-				[iter(
-					%q1,
-					mid(##,1,1)
-				)]%r
-				[space(4)]
-				[iter(
-					%q1,
-					mid(##,2,1)
-				)]
+				ifelse(
+					u(%va/fn_hasattr,%q0,LIST_STATS),
+					[ulocal(FN_BARGRAPH,map(MAP_ACTIONS,get(%q0/LIST_STATS)),15,1,16,#)]%r
+					[space(4)]
+					[setq(1,map(MAP_ACTIONS2,sort(get(%q0/LIST_STATS))))]
+					[iter(
+						%q1,
+						mid(##,0,1)
+					)]%r
+					[space(4)]
+					[iter(
+						%q1,
+						mid(##,1,1)
+					)]%r
+					[space(4)]
+					[iter(
+						%q1,
+						mid(##,2,1)
+					)],
+					No actions recorded for this job.
+				)
 			)]%r%r
 			[center(Actions Performed on [name(%q0)],79)],
 			That is not a valid job.%r
@@ -3187,7 +3207,7 @@ $+typo *:
 		[setq(x,iter(APR DNY COM DEL,grab(get(%va/LIST_STATS),##|*)))]
 		[setq(y,map(%va/MAP_ACTIONS,%qx))]%r
 	[rjust(ansi(hc,Closed:),20)]%b
-		[fold(%va/FOLD_ADD,%qy)]%r
+		[fold(%va/FOLD_ADD,%qy,0)]%r
 	[rjust(ansi(hc,ART:),20)]%b
 		[u(%va/FN_ART,%vc)][space(10)] ART=Average Resolution Time%r
 	[rjust(ansi(hc,REQ ART:),20)]%b
@@ -3375,7 +3395,7 @@ $+typo *:
 		@switch 
 			get(%0/GOING)
 			=
-			1,{@parent %0;@dest/instant %0}
+			1,{@set %0=DESTROY_OK;@parent %0;@nuke %0}
 	}
 -
 
@@ -5392,6 +5412,9 @@ $+typo *:
 &NUM_COMMENT Job 1=3
 -
 
+&LIST_STATS Job 1=ADD|1
+-
+
 &PRIORITY Job 1=1
 -
 
@@ -5492,7 +5515,8 @@ $+typo *:
 
 @wait 11=
 {
-	@pemit %#=[ansi(hc,ANOMALY JOBS:)] Script complete. Thanks for using Anomaly Jobs! You should drop the Job Global Object <JGO> in the master room. If you have opened up the system to more than just ROYALTY and WIZARD, you must have #1 lock and hide the attribute LAST_CONN. You should hide & lock JOBSH and JOBSB no matter what. For example:%r%r@attribute/access JOBSB=WIZARD%r@attribute/access JOBSH=HIDDEN;
+	@pemit %#=[ansi(hc,ANOMALY JOBS:)] Script complete. Thanks for using Anomaly Jobs! You should drop the Job Global Object <JGO> in the master room. If you have opened up the system to more than just ROYALTY and WIZARD, you must have #1 lock and hide the attribute LAST_CONN. You should hide & lock JOBSH and JOBSB no matter what. For example:%r%r@attribute/access JOBSB=WIZARD%r@attribute/access JOBSH=HIDDEN
+	[switch(first(version()),PennMUSH,%r\(On PennMUSH\, you must add these to #1's @startup.\))];
 	@set me=!quiet
 }
 -
