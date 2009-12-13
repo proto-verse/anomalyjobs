@@ -48,7 +48,7 @@
 -
 
 @aconnect Job Global Object <JGO>=
-	@switch [u(%vb/HAS_ACCESS,%#)]=1,{+jobs/new},{+myjobs}
+	@switch [u(%va/HAS_ACCESS,%#)]=1,{+jobs/new},{+myjobs}
 -
 
 &CMD_BUCKET/ACCESS Job Global Object <JGO>=
@@ -59,12 +59,16 @@ $+bucket/access *=*:
 		[setq(1,u(%va/FN_FIND-BUCKET,%1))]
 		[isdbref(%q0)]
 		[isdbref(%q1)]
+		[u(%va/HAS_ACCESS,%q0)]
+		[u(%va/FN_WIZONLY,%q0)]			
 		[u(%va/FN_ACCESSCHECK,%q1,%q0)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=There is no player by that name.},
 		110*,{@pemit %#=There is no bucket by that name.},
-		1110*,
+		1110*,{@pemit %#=That player does not have +jobs access.},
+		11111*,{@pemit %#=That player can always access all buckets.},
+		111100*,
 			{
 				@pemit %#=You have given [name(%q0)] access to the [name(%q1)] bucket.;
 				&JOBSB %q0=
@@ -898,15 +902,6 @@ $+job/new *:
 
 &CMD_JOB/PUBLISH Job Global Object <JGO>=
 $+job/publish *:
-	@pemit %#= 
-		[eq(words(%0,=),1)]
-		[setq(0,u(%va/FN_FIND-JOB,%0))]
-		[u(%va/HAS_ACCESS,%#)]
-		[isdbref(%q0)]
-		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
-		[u(%va/fn_hasattrp,%q0,PUBLIC)]
-		[not(u(%q0/LOCKED))]
-		[eq(u(%q0/PUBLISH),1)];
 	@switch 
 		[eq(words(%0,=),1)]
 		[setq(0,u(%va/FN_FIND-JOB,%0))]
