@@ -256,7 +256,7 @@ $+bucket/set */*=*:
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=There is no bucket by that name. See '[ansi(h,+buckets)]' for a list of valid buckets.},
-		110*,{@pemit %#='%1' is not a valid parameter. Valid parameters for [name(%q0)] are [u(%va/FN_PRETTY,map(%va/MAP_PARAMS,lattr(%vc/PROCESS_*)))].},
+		110*,{@pemit %#='%1' is not a valid parameter. Valid parameters for [name(%q0)] are [u(%va/FN_ITEMIZE,map(%va/MAP_PARAMS,lattr(%vc/PROCESS_*)))].},
 		1110*,{@pemit %#=[u(%q0/ERROR_%1%q2)]},
 		{@pemit %#=[name(%q0)]'s [ucstr(%1)] successfully updated to: '%2'.;&%q3 %q0=%q1}
 -
@@ -985,7 +985,7 @@ $+job/query */*=*:
 				*0*,{@pemit %#=There is a problem with the player list.},
 				{
 					@pemit %#=[setq(a,map(%va/MAP_PMATCH,%0,%b,|))]You have sent a query to '%0' regarding '%1'.;
-					@trigger %va/TRIG_CREATE=%#,locate(%vc,QUERY,i),2,[u(%va/fn_strtrunc,secure(%1),30)],Queried [u(%va/FN_PRETTY,map(%va/MAP_NAME,%qa,|,|),|)]:%r%r[u(%va/fn_strtrunc,%2,get(%va/BUFFER))],[edit(%qa,|,%b)],,0
+					@trigger %va/TRIG_CREATE=%#,locate(%vc,QUERY,i),2,[u(%va/fn_strtrunc,secure(%1),30)],Queried [u(%va/FN_ITEMIZE,map(%va/MAP_NAME,%qa,|,|),|)]:%r%r[u(%va/fn_strtrunc,%2,get(%va/BUFFER))],[edit(%qa,|,%b)],,0
 				}
 		}
 -
@@ -1004,7 +1004,7 @@ $+job/set *=*:
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=That is not a valid job.},
 		110*,{@pemit %#=You do not have access to that job.},
-		1110*,{@pemit %#=That is an invalid setting. Valid job settings are:%r[itemize(lcstr(%qa))].},
+		1110*,{@pemit %#=That is an invalid setting. Valid job settings are:%r[u(%va/FN_ITEMIZE,lcstr(%qa))].},
 		11110*,{@pemit %#=That job is locked. It must be unlocked before modifications can be made.},
 		{
 			@pemit %#=You set Job Number [secure(%0)] to [setq(1,switch(%q2,0,ON HOLD,1,NEW,2,UNDERWAY,3,1/4 COMPLETE,4,1/2 COMPLETE,5,3/4 COMPLETE,COMPLETE))]%q1 status.;
@@ -1083,7 +1083,7 @@ $+job/sumset */*=*:
 		10*,{@pemit %#=There is no such job. See '[ansi(h,+jobs)]' for a list of valid jobs.},
 		110*,{
 			@pemit %#='%1' is not a valid parameter. Valid parameters for [name(%q0)] are 
-				[u(%va/FN_PRETTY,
+				[u(%va/FN_ITEMIZE,
 					map(%va/MAP_PARAMS,
 						lattr(parent(%q0)/PROCESS_*)
 					)
@@ -1921,7 +1921,7 @@ $+typo *:
 &DISPLAY_MYHEADERS Job Database <JD>=
 	[setq(0,%0)]
 	[setq(x,
-		itemize(
+		u(%va/FN_ITEMIZE,
 			map(MAP_NAME,get(%q0/OPENED_BY),%b,|),
 			|
 		)
@@ -2460,6 +2460,17 @@ $+typo *:
 &FN_ISNEW Job Database <JD>=[localize([setq(0,%1)][u(FIL_NEW[default(%1/JOBSN,0)],%0)])]
 -
 
+&FN_ITEMIZE Job Database <JD>=
+	[localize(switch(
+		[setr(0,[itemize(%0,%1)])],
+		#-1*,switch(
+			[setr(1,[elist(%0,and,%1)])],
+			#-1,u(fn_pretty,%0,%1),
+			%q1
+		),%q0
+	))]
+-
+
 &FN_JOBLIST Job Database <JD>=[u(FN_SKIN,JOBLIST,%0,%1,%2,%3)]
 -
 
@@ -2509,7 +2520,7 @@ $+typo *:
 	[map(map_pielegend,lnum(1,words(%qm,\\)),,%r)]
 -
 
-&FN_PLAYERLIST Job Database <JD>=[itemize(map(MAP_NAME,get(%0/OPENED_BY),%b,|),|)]
+&FN_PLAYERLIST Job Database <JD>=[u(%va/FN_ITEMIZE,map(MAP_NAME,get(%0/OPENED_BY),%b,|),|)]
 -
 
 &FN_PRETTY Job Database <JD>=
@@ -3399,7 +3410,7 @@ $+typo *:
 		[u(%va/fn_hasattrp,%va,JOB_LOGGING)]
 		[setq(0,%0)]
 		[setq(1,parent(%q0))]
-		[setq(x,itemize(map(MAP_NAME,get(%q0/OPENED_BY),%b,|),|))]
+		[setq(x,u(%va/FN_ITEMIZE,map(MAP_NAME,get(%q0/OPENED_BY),%b,|),|))]
 		=
 		0,{@@},
 		{
@@ -3559,7 +3570,7 @@ $+typo *:
 &DEFAULT_BANNER Job Database <JD>=
 	[setq(0,%0)]
 	[setq(x,
-		itemize(
+		u(%va/FN_ITEMIZE,
 			map(
 				MAP_NAME,
 				get(%q0/OPENED_BY),
@@ -3909,7 +3920,7 @@ $+typo *:
 	%r
 	[setq(0,%0)]
 	[setq(x,
-		itemize(
+		u(%va/FN_ITEMIZE,
 			map(
 				MAP_NAME,
 				get(%q0/OPENED_BY),
@@ -4280,7 +4291,7 @@ $+typo *:
 
 &WHITEBG_BANNER Job Database <JD>=
   [setq(0,%0)]
-  [setq(x,itemize(map(MAP_NAME,get(%q0/OPENED_BY),%b,|),|))]
+  [setq(x,u(%va/FN_ITEMIZE,map(MAP_NAME,get(%q0/OPENED_BY),%b,|),|))]
   [ljust([rjust(ansi(c,Bucket:),10)] [u(%va/FN_BUCKETNAME,%q0)],40)]
   [rjust(ansi(c,Due On:),12)] [ifelse(
     get(%q0/DUE_ON),
@@ -4963,7 +4974,7 @@ $+typo *:
 	[rjust(ansi(hc,Players:),10)]%b
 		[ifelse(
 			u(%va/fn_hasattrp,%0,PLAYERS),
-			itemize(map(me/MAP_NAME,get(%0/PLAYERS),%b,|),|),
+			u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/PLAYERS),%b,|),|),
 			Nobody
 		)]%r
 	[rjust(ansi(hc,Schedule:),10)]%b
@@ -4981,7 +4992,7 @@ $+typo *:
 	[rjust(ansi(hc,Staff:),10)]%b
 		[ifelse(
 			u(%va/fn_hasattrp,%0,WRITER),
-			itemize(map(me/MAP_NAME,get(%0/WRITER),%b,|),|),
+			u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/WRITER),%b,|),|),
 			Nobody
 		)]%r
 	[rjust(ansi(hc,Synopsis:),10)]%b
@@ -5065,7 +5076,7 @@ $+typo *:
 	[rjust(ansi(hc,Players:),10)]%b
 		[ifelse(
 			u(%va/fn_hasattrp,%0,PLAYERS),
-			itemize(map(me/MAP_NAME,get(%0/PLAYERS),%b,|),|),
+			u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/PLAYERS),%b,|),|),
 			Nobody
 		)]%r
 	[rjust(ansi(hc,Schedule:),10)]%b
@@ -5083,7 +5094,7 @@ $+typo *:
 	[rjust(ansi(hc,Staff:),10)]%b
 		[ifelse(
 			u(%va/fn_hasattrp,%0,WRITER),
-			itemize(map(me/MAP_NAME,get(%0/WRITER),%b,|),|),
+			u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/WRITER),%b,|),|),
 			Nobody
 		)]%r
 	[rjust(ansi(hc,Synopsis:),10)]%b
