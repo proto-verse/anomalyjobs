@@ -163,7 +163,7 @@ $+bucket/delete *:
 			@nuke %q0;
 			@dolist 
 				[switch(
-					version(),
+					first(version()),
 					PennMUSH,lsearch(all,type,player),
 					search(type=player)
 				)]
@@ -5511,7 +5511,7 @@ $+typo *:
 @wait 11=
 {
 	@pemit %#=[ansi(hc,ANOMALY JOBS:)] Script complete. Thanks for using Anomaly Jobs! You should drop the Job Global Object <JGO> in the master room. If you have opened up the system to more than just ROYALTY and WIZARD, you must have #1 lock and hide the attribute LAST_CONN. You should hide & lock JOBSH and JOBSB no matter what. For example:%r%r@attribute/access JOBSB=WIZARD%r@attribute/access JOBSH=HIDDEN
-	[switch(first(version()),PennMUSH,%r\(On PennMUSH\, you must add these to #1's @startup.\))];
+	[switch(first(version()),PennMUSH,%r\(On PennMUSH\, you must use /retroactive and also add these to a wizard's @startup.\))];
 	@set me=!quiet
 }
 -
