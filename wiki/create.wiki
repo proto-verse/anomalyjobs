@@ -1,0 +1,21 @@
+#summary How to create +jobs and how users can create them.
+
+= Create =
+
+  Jobs can be created in a variety of ways. Players can use +pitch to put up
+  a PITCH job, +request to put up a REQ job, +bug to put up a CODE job, and
+  +typo to put up a BUILD job.
+{{{  
+  +job/create <bucket>/<title>=<text of job>
+}}}  
+  This command allows those with access to the system to create a new job. 
+  This job is placed into `<bucket>`, provided the enactor has access to that
+  bucket. Jobs created with the suite of player commands are assigned 
+  priorities, buckets, and due dates automatically. The `/create` command 
+  creates a job with none of this information - it is a clean slate.
+{{{
+  +job/query <player list>/<title>=<query>
+}}}  
+  This command opens a job in the QUERY bucket, and mails `<player list>` with
+  the query. Players can then access the job with +myjobs. Players have 7 days
+  to respond to queries.
