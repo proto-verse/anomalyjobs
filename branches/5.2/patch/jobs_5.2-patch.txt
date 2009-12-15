@@ -44,10 +44,13 @@
 @@
 @fo me={@tel [switch(first(version()),PennMUSH,lsearch(all,eobjects,\[strmatch(name(##),Job Global Object <JGO>)\]),search(object=Job Global Object <JGO>))]}
 @@
+@set me=quiet
 @Desc here=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
 @Desc Job Database <JD>=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
 @Desc Job Parent Object <JPO>=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
 @Desc Job Tracker=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
+@@
+@pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting up commands.
 @@
 &CMD_BUCKET/ACCESS here=$+bucket/access *=*:@switch [u(%va/GIVE_ACCESS,%#)][setq(0,num(*%0))][setq(1,u(%va/FN_FIND-BUCKET,%1))][isdbref(%q0)][isdbref(%q1)][u(%va/HAS_ACCESS,%q0)][u(%va/FN_WIZONLY,%q0)]			[u(%va/FN_ACCESSCHECK,%q1,%q0)]=0*,{@pemit %#=Permission denied.},10*,{@pemit %#=There is no player by that name.},110*,{@pemit %#=There is no bucket by that name.},1110*,{@pemit %#=That player does not have +jobs access.},11111*,{@pemit %#=That player can always access all buckets.},111100*,{@pemit %#=You have given [name(%q0)] access to the [name(%q1)] bucket.;&JOBSB %q0=[ifelse(member(get(%q0/JOBSB),%q1),remove(get(%q0/JOBSB),%q1),setunion(get(%q0/JOBSB),%q1))]},{@pemit %#=You have removed [name(%q0)]'s access to the [name(%q1)] bucket.;&JOBSB %q0=[ifelse(member(get(%q0/JOBSB),%q1),remove(get(%q0/JOBSB),%q1),setunion(get(%q0/JOBSB),%q1))]}
 &CMD_BUCKET/CHECK here=$+bucket/check *:@switch [isdbref(setr(0,pmatch(%0)))]=0,{@pemit %#=There is no such player.},{@pemit %#=[u(%va/FN_HEADER,Bucket Information For [name(%q0)])]%r%r[ansi(h,[ljust(Bucket,15)]%bHas Access?)]%r[iter(lcon(%VC),[ljust(name(itext()),15)]%b[ifelse(u(%VA/fn_accesscheck,itext(),%q0),Yes,No)],%b,%r)];@pemit %#=%r[u(%va/FN_FOOTER)]}
@@ -117,6 +120,8 @@
 &CMD_PITCH here=$+pitch *=*:@switch [not(haspower(%#,guest))]=0*,{@pemit %#=Permission Denied.},{@pemit %#=You have pitched your idea to staff about '[secure(%0)]'. Please remember that this is merely an idea [ansi(hu,pitch)], and not a request. Staff, for one reason or many, may decide not to go with the idea.;@trigger %va/TRIG_CREATE=%#,locate(%vc,PITCH,i),1,[u(%va/fn_strtrunc,secure(%0),30)],%1,,,3}
 &CMD_REQUEST here=$+request *=*:@switch [not(haspower(%#,guest))]=0*,{@pemit %#=Permission denied.},{@pemit %#=You have requested [secure(u(%va/fn_strtrunc,%0,30))] from staff. Please allow for some time to process it. Do not page staff about it - you will hear back soon.;@trigger %va/TRIG_CREATE=%#,[locate(%vc,REQ,i)],2,[u(%va/fn_strtrunc,secure(%0),30)],[u(%va/fn_strtrunc,%1,get(%va/BUFFER))],,,2}
 &CMD_TYPO here=$+typo *:@switch [not(haspower(%#,guest))]=0*,{@pemit %#=Permission denied.},{@pemit %#=You have notified production staff of the typo, with the details '[u(%va/fn_strtrunc,%0,get(%va/BUFFER))]';@trigger %va/TRIG_CREATE=%#,locate(%vc,BUILD,i),2,Typo Reported,[u(%va/fn_strtrunc,%0,get(%va/BUFFER))],,,4}
+@@
+@pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 @@
 &DISPLAY_F Job Database <JD>=[ifelse(u(me/IS_LOCKED,%0),ifelse(u(%va/fn_hasattrp,%0,CHECKOUT),C,L),-)][ifelse(u(me/IS_PUBLIC,%0),M,-)][ifelse(u(me/IS_TAGGED,%0),T,-)][ifelse(u(me/IS_PUBLISHED,%0),P,-)]
 &DISPLAY_P Job Database <JD>=[ifelse(u(me/IS_LOCKED,%0),ifelse(u(%va/fn_hasattrp,%0,CHECKOUT),C,L),-)]
@@ -207,6 +212,8 @@
 @@
 @switch first(version())=RhostMUSH,{&TRIG_MAIL Job Tracker=@mail %[remove%(%%0,owner%(me%)%)%]=%%1/%%2},PennMUSH,{&TRIG_MAIL Job Tracker=@mail %[remove%(%%0,owner%(me%)%)%]=%%1/%%2},{&TRIG_MAIL Job Tracker=@mail/quick %[remove%(%%0,owner%(me%)%)%]/%%1=%%2}
 @@
+@pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting up master parent.
+@@
 &daily Job Parent Object <JPO>=@dolist lcon(me)={@switch [u(%va/fn_hasattr,##,HOOK_AUT)]=1,{@trigger ##/HOOK_AUT=[u(%va/fn_trim,## [children(##)],b)],[owner(%va)]}}
 @switch u(Job Database <JD>/FN_HASATTR,num(Job Parent Object <JPO>),STAT_ART)=0,&STAT_ART Job Parent Object <JPO>=0 0
 @@
@@ -247,3 +254,4 @@
 &VERSION Job Database <JD>=v5.2
 &VERSION Job Parent Object <JPO>=v5.2
 @pemit %#=[ansi(hc,ANOMALY JOBS:)] Upgrade Complete.
+@set me=!quiet
