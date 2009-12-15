@@ -25,7 +25,7 @@ Access parameters to the Jobs system.
 }}}
   A player must pass HAS_ACCESS before the other locks are applied.
   
-  Access to buckets are set at the bucket level (see [baccess]).
+  Access to buckets are set at the bucket level (see [config#baccess baccess]).
            
 
 ==advanced==
