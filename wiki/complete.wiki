@@ -2,10 +2,10 @@
 
 = Complete =
 {{{
-  [ansi(h,+job/complete <#>=<comment>)]
-  [ansi(h,+job/approve <#>=<comment>)]
-  [ansi(h,+job/deny <#>=<comment>)]
-  [ansi(h,+job/delete <#>)]
+  +job/complete <#>=<comment>
+  +job/approve <#>=<comment>
+  +job/deny <#>=<comment>
+  +job/delete <#>
 }}}  
   The first command allows you to complete job {{{<#>}}}. When {{{/complete}}} is used,
   the first comment of the job and your {{{<comment>}}} is posted on the public job
