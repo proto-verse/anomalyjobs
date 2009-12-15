@@ -1,0 +1,11 @@
+= baccess =
+
+  Bucket access is set on the bucket itself, as the {{{ACCESS}}} attribute:
+  
+     {{{&ACCESS <Bucket DB#>=[switch(get(%0/RACE),VAMPIRE,1,0)]}}}
+     
+  It should return 1 for access and 0 for no access.
+  
+  You should make an effort to keep the access locks uncomplicated, as the
+  broadcast code uses it to filter out non-receivers. Large locks can
+  chew up that process on games with many people connected.
