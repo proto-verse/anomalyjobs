@@ -45,7 +45,7 @@
 ||`+job/unlock <#>`                          ||Unlocks a job.                      ||
 ||`+job/untag <#>`                           ||Untags a job.                       ||
 ||`+job/untag <#>=<player list>`             ||Untags a job for `<player list>`.     ||
-||`+buckets]`                                ||
+||`+buckets`                                ||
 ||`+bucket/info <bucket>`                    ||
 ||`+bucket/help <bucket>`                    ||
 ||`+bucket/monitor <bucket>`                 ||
