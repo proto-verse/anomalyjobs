@@ -287,7 +287,7 @@ Basic bucket configuration.
 
   LOGFILE: Identifies the file to log to (if logging is enabled). Valid
           `<value>` is a `<filename>` (with no directory or extension info -
-          all of that is handled automatically). See 'logging'.
+          all of that is handled automatically). See '[config#logging logging]'.
 
   MYJOBS: Determines whether or not +myjobs can access the bucket. Valid
           `<values>` are 'yes' and 'no'.
