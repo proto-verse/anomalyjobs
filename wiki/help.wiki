@@ -1,0 +1,19 @@
+#summary Anomaly Jobs v5.2 Help
+
+=Anomaly Jobs v5.2=
+
+  Anomaly Jobs is a feature-rich task-tracker.
+                                                                                
+|| *Topic*       || *Description*                                        || *Updated* ||
+||[buckets]     ||How to manage buckets.                               ||06Jan30||
+||[complete]    ||How to complete and follow-through on +jobs.         ||06Jan30||
+||[config]      ||How to configure Anomaly Jobs.                       ||06Jan30||
+||[commands]    ||A list of commands at-a-glance. No details.          ||06Jan30||
+||[create]      ||How to create +jobs and how users can create them.   ||06Jan30||
+||[credits]     ||The credits to Anomaly Jobs.                         ||06Jan30||
+||[list]        ||Viewing the +jobs list.                              ||06Jan30||
+||[player]      ||Player commands.                                     ||06Jan30||
+||[publication] ||Job publication and player visibility.               ||06Jan30||
+||[manage]      ||Managing your +jobs board.                           ||06Jan30||
+||[reports]     ||Getting statistics on the system.                    ||06Jan30||
+||[tagging]     ||Tagging jobs for yourself and others.                ||06Jan30||
