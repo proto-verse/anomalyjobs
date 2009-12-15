@@ -1,3 +1,5 @@
+#summary How to manage buckets.
+
 = Buckets =
 
   {{{+buckets}}}
