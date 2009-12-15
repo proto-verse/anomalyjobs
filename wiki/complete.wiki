@@ -1,0 +1,20 @@
+#summary How to complete and follow-through on +jobs.
+
+= Complete =
+{{{
+  [ansi(h,+job/complete <#>=<comment>)]
+  [ansi(h,+job/approve <#>=<comment>)]
+  [ansi(h,+job/deny <#>=<comment>)]
+  [ansi(h,+job/delete <#>)]
+}}}  
+  The first command allows you to complete job {{{<#>}}}. When {{{/complete}}} is used,
+  the first comment of the job and your {{{<comment>}}} is posted on the public job
+  bboard. No intermittent comments are posted to keep the buffer limit small
+  (so that the BBS can handle it). It then deletes the job. {{{/approve}}} works in
+  the same fashion, except the player who opened the job is sent an @mail, and
+  a copy is posted to the staff-only job tracker. {{{/deny}}} works in the same 
+  fashion as {{{/approve}}}, only informs the job-opener that their request or job 
+  is denied.
+  
+  The {{{/delete}}} is only usable by a {{{WIZARD}}} character. The {{{/complete}}}, {{{/approve}}} 
+  and {{{/deny}}} commands can all be individually locked.
