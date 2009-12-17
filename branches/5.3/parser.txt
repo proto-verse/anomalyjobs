@@ -125,6 +125,12 @@ $+jobs/select *:
 					switch(%q2,none,,pmatch(%q2))
 				),%i0)
 			)),
+			source,u(#3200/fn_s-push,iter(%q1,
+				if(u(%va/FIL_SOURCE,%i0,pmatch(%q2)),%i0)
+			)),
+			esc,u(#3200/fn_s-push,iter(%q1,
+				if(u(%va/FIL_ESC,%i0,match(green yellow red,%q2*)),%i0)
+			)),
 			|,u(#3200/fn_s-push,setunion(u(#3200/fn_s-pop),u(#3200/fn_s-pop))),
 			&,u(#3200/fn_s-push,setinter(u(#3200/fn_s-pop),u(#3200/fn_s-pop))),
 			!,u(#3200/fn_s-push,setdiff(%q1,u(#3200/fn_s-pop)))
@@ -144,5 +150,8 @@ $+jobs/select *:
 &SORTBY_CTIME Job Database <JD>=[sub(convtime(ctime(%0)),convtime(ctime(%1)))]
 -
 
-&FIL_WHO Job Database <JD>=[switch(default(%0/ASSIGNED_TO,0),%1,1,0)]
+&FIL_SOURCE Job Database <JD>=[switch(get(%0/OPENED_BY),%1,1,0)]
+-
+
+&FIL_ESC Job Database <JD>=[switch(get(%0/PRIORITY),%1,1,0)]
 -
