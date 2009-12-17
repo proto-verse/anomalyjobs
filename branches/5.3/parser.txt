@@ -116,10 +116,15 @@ $+jobs/select *:
 		@dolist 
 		[setq(1,filter(%va/FIL_GOING,revwords(lcon(%va))))]
 		[u(#3200/fn_s-init)]
-		[iter(%q0,switch(%i0,
+		[iter(%q0,switch([first(%i0,=)][setq(2,rest(%i0,=))],
 			new,u(#3200/fn_s-push,filter(%va/FIL_NEW[default(%#/JOBSN,0)],%q1)),
 			overdue,u(#3200/fn_s-push,filter(%va/FIL_OVERDUE,%q1)),
 			mine,u(#3200/fn_s-push,filter(%va/FIL_MINE,%q1)),
+			who,u(#3200/fn_s-push,iter(%q1,
+				if(u(%va/FIL_WHO,%i0,
+					switch(%q2,none,,pmatch(%q2))
+				),%i0)
+			)),
 			|,u(#3200/fn_s-push,setunion(u(#3200/fn_s-pop),u(#3200/fn_s-pop))),
 			&,u(#3200/fn_s-push,setinter(u(#3200/fn_s-pop),u(#3200/fn_s-pop))),
 			!,u(#3200/fn_s-push,setdiff(%q1,u(#3200/fn_s-pop)))
@@ -137,4 +142,7 @@ $+jobs/select *:
 -
 
 &SORTBY_CTIME Job Database <JD>=[sub(convtime(ctime(%0)),convtime(ctime(%1)))]
+-
+
+&FIL_WHO Job Database <JD>=[switch(default(%0/ASSIGNED_TO,0),%1,1,0)]
 -
