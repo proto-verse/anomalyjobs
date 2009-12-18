@@ -53,8 +53,8 @@
 #
 # Valid commands
 #
-&select-codes parser=new mine who source overdue esc status bucket search act 
-
+&select-codes parser=new mine who source overdue esc status bucket search
+-
 #
 # Shunting Yard Algorithm
 #
@@ -131,11 +131,20 @@ $+jobs/select *:
 			esc,u(#3200/fn_s-push,iter(%q1,
 				if(u(%va/FIL_ESC,%i0,match(green yellow red,%q2*)),%i0)
 			)),
+			status,u(#3200/fn_s-push,iter(%q1,
+				if(u(%va/FIL_STATUS,%i0,dec(match(HOLD NEW UNDERWAY 25 50 75 100,%q2*))),%i0)
+			)),
+			bucket,u(#3200/fn_s-push,iter(%q1,
+				if(u(%va/FIL_BUCKET,%i0,u(%va/FN_FIND-BUCKET,%q2)),%i0)
+			)),
+			search,u(#3200/fn_s-push,iter(%q1,
+				if(u(%va/FIL_SEARCH,%i0,%q2),%i0)
+			)),
 			|,u(#3200/fn_s-push,setunion(u(#3200/fn_s-pop),u(#3200/fn_s-pop))),
 			&,u(#3200/fn_s-push,setinter(u(#3200/fn_s-pop),u(#3200/fn_s-pop))),
 			!,u(#3200/fn_s-push,setdiff(%q1,u(#3200/fn_s-pop)))
 		))]
-		[sortby(%va/sortby_ctime,u(#3200/fn_s-peek))]
+		[sortby(%va/sortby_jobnum,u(#3200/fn_s-peek))]
 		={
 			@pemit %#=
 				[ifelse(
@@ -147,11 +156,20 @@ $+jobs/select *:
 	}
 -
 
-&SORTBY_CTIME Job Database <JD>=[sub(convtime(ctime(%0)),convtime(ctime(%1)))]
+&SORTBY_JOBNUM Job Database <JD>=[sub(last(name(%0)),last(name(%1)))]
 -
 
-&FIL_SOURCE Job Database <JD>=[switch(get(%0/OPENED_BY),%1,1,0)]
+&FIL_SOURCE Job Database <JD>=[t(member(get(%0/OPENED_BY),%1))]
 -
 
 &FIL_ESC Job Database <JD>=[switch(get(%0/PRIORITY),%1,1,0)]
+-
+
+&FIL_STATUS Job Database <JD>=[eq(get(%0/STATUS),%1)]
+-
+
+&FIL_BUCKET Job Database <JD>=[t(member(children(%1),%0))]
+-
+
+&FIL_SEARCH Job Database <JD>=[t(words(grepi(%0,*,%1)))]
 -
