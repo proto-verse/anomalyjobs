@@ -1,0 +1,254 @@
+#
+# Stack commands. Stores `-delimited list in S register
+#
+
+&FN-S-INIT Job Database <JD>=[setq(S,0)]
+-
+
+&FN_S-PUSH Job Database <JD>=[setq(S,%0`%qS)]
+-
+
+&FN_S-POP Job Database <JD>=[first(%qS,`)][setq(S,rest(%qS,`))]
+-
+
+&FN_S-PEEK Job Database <JD>=[first(%qS,`)]
+-
+# Recursive pop for operators
+
+&FN_S-POP-BINARY Job Database <JD>=
+	switch(1,
+		t(match(OR AND,u(fn_s-peek))),
+		[u(fn_s-pop)]%B[u(fn_s-pop-binary)]
+	)
+-
+&FN_S-POP-UNARY Job Database <JD>=
+	switch(1,
+		t(match(NOT,u(fn_s-peek))),
+		[u(fn_s-pop)]%B[u(fn_s-pop-unary)]
+	)
+-
+#
+# Space-separate tokens
+#
+
+&FN_TOKENLIST Job Database <JD>=localize(trim(squish(foreach(FN_TOKENPARSE,%0))))
+-
+&FN_TOKENPARSE Job Database <JD>=
+	switch(%0,
+		",setq(Q,switch(%qQ,1,0,1)),
+		%B,switch(%qQ,1,~,%B),
+		|,%BOR%B,
+		&,%BAND%B,
+		!,%BNOT%B,
+		\(,%B\(%B,
+		\),%B\)%B,
+		%0
+	)
+-
+#
+# Valid select choices - have a &SEL_<choice> attribute
+#
+
+
+-
+#
+# Shunting Yard Algorithm
+# Converts Infix: (A|B)&!(C|D) to RPN: A B | C D | ! &
+#
+
+&FN_INFIX2POSTFIX Job Database <JD>=
+	[u(fn_s-init)]
+	[setq(V,iter(lattr(%va/SEL_*),after(itext(0),_)))]
+	[trim(squish(
+		[iter(u(fn_tokenlist,%0),switch(1,
+			t(match(%qV,first(itext(0),=))),[itext(0)]%B[u(fn_s-pop-unary)],
+			t(match(OR AND,itext(0))),[u(fn_s-pop-binary)][u(fn_s-push,itext(0))],
+			strmatch(NOT,itext(0)),[u(fn_s-push,itext(0))],
+			strmatch(chr(40),itext(0)),[u(fn_s-push,itext(0))],
+			strmatch(chr(41),itext(0)),[u(fn_s-pop-binary,itext(0))]
+			[switch(u(fn_s-peek),chr(40),setq(0,u(fn_s-pop)),#-1 MISMATCHED PARENS)]
+			%B[u(fn_s-pop-unary)],
+			#-1 SYNTAX ERROR
+		))]%B
+		[u(fn_s-pop-binary)]%B[u(fn_s-pop-unary)]
+		[switch(1,
+			t(member([chr(40)] [chr(41)],u(fn_s-peek))),
+			#-1 MISMATCHED PARENS
+		)]
+	))]
+-
+
+#
+# +jobs/select command
+#
+
+&CMD_JOBS/SELECT Job Global Object <JGO>=
+$+jobs/select *:
+	@switch 
+	[u(%va/HAS_ACCESS,%#)]
+	[setq(0,u(%va/fn_infix2postfix,%0))]
+	[strmatch(%q0,*#-1 MISMATCHED PARENS*)]
+	[strmatch(%q0,*#-1 SYNTAX ERROR*)]
+	=
+	0*,@pemit %#=Permission denied.,
+	11*,@pemit %#=Mismatched parentheses.,
+	101,@pemit %#=Syntax error.,
+	{
+		@pemit %#=[u(%va/FN_JOBSHEADER,%#)];
+		@dolist 
+		[setq(1,filter(%va/FIL_GOING,revwords(lcon(%va))))]
+		[u(%va/fn_s-init)]
+		[iter(%q0,switch([setr(2,first(itext(0),=))][setq(3,rest(itext(0),=))],
+			OR,u(%va/fn_s-push,setunion(u(%va/fn_s-pop),u(%va/fn_s-pop))),
+			AND,u(%va/fn_s-push,setinter(u(%va/fn_s-pop),u(%va/fn_s-pop))),
+			NOT,u(%va/fn_s-push,setdiff(%q1,u(%va/fn_s-pop))),
+			u(%va/fn_s-push,u(%va/SEL_%q2,%q1,%q3))
+		))]
+		[sortby(%va/sortby_jobnum,u(%va/fn_s-peek))]
+		={
+			@pemit %#=
+				[ifelse(
+					u(%va/FN_ACCESSCHECK,[parent(##)],%#),
+						u(%va/FN_JOBLIST,##,%#),
+				)];
+		};
+		@wait 0=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
+	}
+-
+
+#
+# Job list generation for +jobs/select 
+# SEL_<argument before = sign> called with arguments
+# %0 = List of all job dbrefs
+# %1 = Argument after = sign (includes ~ for spaces in player name)
+#
+
+&SEL_NEW Job Database <JD>=filter(FIL_NEW[default(%#/JOBSN,0)],%0)
+-
+
+&SEL_OVERDUE Job Database <JD>=filter(FIL_OVERDUE,%0)
+-
+
+&SEL_MINE Job Database <JD>=filter(FIL_MINE,%0)
+-
+
+&SEL_WHO Job Database <JD>=
+	iter(%0,
+		if(u(%va/FIL_WHO,itext(0),
+			switch(%1,none,,pmatch(edit(%1,~,%B)))
+		),itext(0))
+	)
+-
+
+&SEL_SOURCE Job Database <JD>=
+	iter(%0,
+		if(u(%va/FIL_SOURCE,itext(0),
+			switch(%1,none,,pmatch(edit(%1,~,%B)))
+		),itext(0))
+	)
+-
+
+&SEL_ESC Job Database <JD>=
+	iter(%0,
+		if(u(%va/FIL_ESC,itext(0),
+			match(green yellow red,%1*)
+		),itext(0))
+	)
+-
+
+&SEL_STATUS Job Database <JD>=
+	iter(%0,
+		if(u(%va/FIL_STATUS,itext(0),
+			dec(match(HOLD NEW UNDERWAY 25 50 75 100,%1*))
+		),itext(0))
+	)
+-
+
+&SEL_BUCKET Job Database <JD>=
+	iter(%0,
+		if(u(%va/FIL_BUCKET,itext(0),
+			u(%va/FN_FIND-BUCKET,%1)
+		),itext(0))
+	)
+-
+
+&SEL_SEARCH Job Database <JD>=
+	iter(%0,
+		if(u(%va/FIL_SEARCH,itext(0),%1),itext(0))
+	)
+-
+
+&SEL_VIEWING Job Database <JD>=u(SEL_MONITOR,%0)
+-
+
+&SEL_MONITOR Job Database <JD>=
+	iter(%0,
+		if(u(%va/FN_MONITORCHECK,parent(itext(0)),%#),itext(0))
+	)
+-
+
+&SEL_HIDDEN Job Database <JD>=
+	iter(%0,
+		if(u(%va/IS_HIDDEN,parent(itext(0))),itext(0))
+	)
+-
+
+&SEL_LOCKED Job Database <JD>=
+	iter(%0,
+		if(u(%va/IS_LOCKED,itext(0)),itext(0))
+	)
+-
+
+&SEL_TAGGED Job Database <JD>=
+	iter(%0,
+		if(u(%va/IS_TAGGED,itext(0)),itext(0))
+	)
+-
+
+&SEL_MYJOBS Job Database <JD>=u(SEL_PUBLIC,%0)
+-
+
+&SEL_PUBLIC Job Database <JD>=
+	iter(%0,
+		if(u(%va/IS_PUBLIC,parent(itext(0))),itext(0))
+	)
+-
+
+&SEL_PUBLISHED Job Database <JD>=
+	iter(%0,
+		if(u(%va/IS_PUBLISHED,itext(0)),itext(0))
+	)
+-
+
+&SEL_SUMMARY Job Database <JD>=
+	iter(%0,
+		if(u(%va/IS_SUMMARY,parent(itext(0))),itext(0))
+	)
+-
+
+&SORTBY_JOBNUM Job Database <JD>=[sub(last(name(%0)),last(name(%1)))]
+-
+
+&FIL_NEW Job Database <JD>=[gt(get(%0/MODIFIED_ON),get(%#/LAST_CONN))]
+-
+
+&FIL_NEW0 Job Database <JD>=[gt(get(%0/MODIFIED_ON),get(%#/LAST_CONN))]
+-
+
+&FIL_NEW1 Job Database <JD>=[gt(dec(get(%0/NUM_COMMENT)),last(grab(get(%0/LIST_READERS),%#|*),|))]
+-
+
+&FIL_SOURCE Job Database <JD>=[t(member(get(%0/OPENED_BY),%1))]
+-
+
+&FIL_ESC Job Database <JD>=[switch(get(%0/PRIORITY),%1,1,0)]
+-
+
+&FIL_STATUS Job Database <JD>=[eq(get(%0/STATUS),%1)]
+-
+
+&FIL_BUCKET Job Database <JD>=[t(member(children(%1),%0))]
+-
+
+&FIL_SEARCH Job Database <JD>=[t(words(grepi(%0,*,%1)))]
+-

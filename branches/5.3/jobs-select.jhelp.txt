@@ -1,0 +1,53 @@
+& jobs/select
+
+  [ansi(h,+jobs/select <expression>)]
+
+  This command will display a list of jobs that meet the criteria in
+  <expression>. The <expression> may be a single selection criterion or 
+  combination of several using boolean logic (AND, OR, or NOT). The symbols
+  &, |, and ! may be used in place of the words.  When a <player> name
+  is specified, use quotes for names which include spaces.
+  
+  Valid selection criteria include the following:
+  new - same criteria as +jobs/new
+  overdue - jobs past their due date
+  mine - jobs assigned to or tagged for you
+  who=<player or none> - jobs assigned to <player> / unassigned
+  source=<player> - jobs originated by <player> 
+  esc=<color> - jobs of green, yellow, or red priority
+  status=<status> - jobs of hold, new, underway, 25, 50, 75, or 100 status
+  bucket=<bucket> - jobs in <bucket>
+  search=<pattern> - jobs including <pattern> in their text
+  viewing (or monitor) - jobs in buckets you have selected to monitor
+  hidden - jobs in buckets designated as hidden
+  public (or myjobs) - jobs in buckets designated public
+  published - jobs which have been published
+  summary - jobs containing summary attribute
+  
+  Continued in: jobs/select2
+& jobs/select2
+
+  Examples:
+  
+    +jobs/select viewing
+
+		This command would return output identical to +jobs
+
+    +jobs/select mine
+    
+    This command would return output identical to +jobs/mine
+    
+    +jobs/select mine | who=none
+    
+    This command would return unassigned jobs, as well as jobs assigned to or
+    tagged for you.
+    
+    +jobs/select (bucket=TPS | bucket=RP) & (search=dragon & !search=egg)
+    
+    This command would return jobs in the TPS or RP buckets which included
+    the word dragon but did NOT include the word egg.
+
+	Logical operators are left-associative. The following are equivalent:
+		+jobs/select new | overdue & mine
+		+jobs/select (new | overdue) & mine
+	Both would return jobs assigned to/tagged for you which are new or overdue.
