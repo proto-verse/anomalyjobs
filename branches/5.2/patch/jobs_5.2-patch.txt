@@ -260,6 +260,7 @@ enter jpo
 &PROCESS_SCHEDULE TPS=[setq(3,SCHEDULE)][setq(1,u(%va/fn_strtrunc,%0,50))]1
 &PROCESS_ARC TPS=[setq(3,PLOT_ARC)][setq(1,u(%va/fn_strtrunc,%0,50))]
 &PROCESS_STAFF TPS=[setq(3,WRITER)][ifelse(not(gt(strlen(u(%va/fn_trim,squish(iter(%0,if(not(isdbref(pmatch(itext(0)))),[setr(p,itext(0))]))))),0)),[setq(9,iter(%0,pmatch(itext(0))))][setq(8,get(%1/WRITER))][iter(%q9,ifelse(gt(member(%q8,##),0),setq(8,setdiff(%q8,##)),setq(8,setunion(%q8,##))))][setq(1,%q8)]1,0)]
+leave
 @@ -------------------------------------------------------------------
 @@ Version/Etc
 @@
