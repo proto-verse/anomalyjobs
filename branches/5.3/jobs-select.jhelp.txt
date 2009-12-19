@@ -4,17 +4,35 @@
 
   This command will display a list of jobs that meet the criteria in
   <expression>. The <expression> may be a single selection criterion or 
-  combination of several using boolean logic (AND, OR, or NOT). The symbols
-  &, |, and ! may be used in place of the words.  When a <player> name
-  is specified, use quotes for names which include spaces.
+  combination of several using boolean logic (AND, OR, or NOT). 
   
+  The symbols &, |, and ! may be used in place of AND, OR, and NOT.  If
+  a parameter requires spaces (player names or dates) it must be enclosed
+  in quotation marks.
+  
+  Logical operators are left-associative. The following are equivalent:
+    +jobs/select new | overdue & mine
+    +jobs/select (new | overdue) & mine
+  Both would return jobs assigned to/tagged for you which are new or overdue.
+  
+  Due dates may be specified as either:
+  - time() format: "Dec 25 00:12:00 2009"
+  - MM/DD/YY: 12/25/09
+  - Time-from-now in days/hours/mins/secs:  "1d 12h" or 36h
+  
+  Continued in: jobs/select2
+& jobs/select2
+
   Valid selection criteria include the following:
+
   new - same criteria as +jobs/new
+  mine - jobs assigned to or tagged for you, same as +jobs/mine
   overdue - jobs past their due date
-  mine - jobs assigned to or tagged for you
+  due<=<date/time> - jobs due before the specified date/time
+  due>=<date/time> - jobs due after the specified time or with no due date
   who=<player or none> - jobs assigned to <player> / unassigned
   source=<player> - jobs originated by <player> 
-  esc=<color> - jobs of green, yellow, or red priority
+  pri=<color> (or esc=<color>) - jobs of green, yellow, or red priority
   status=<status> - jobs of hold, new, underway, 25, 50, 75, or 100 status
   bucket=<bucket> - jobs in <bucket>
   search=<pattern> - jobs including <pattern> in their text
@@ -24,30 +42,33 @@
   published - jobs which have been published
   summary - jobs containing summary attribute
   
-  Continued in: jobs/select2
-& jobs/select2
+  Additional criteria may be coded by adding &SEL_<criteria> attributes to
+  the Job Database <JD> object, taking %%0 (list of all job dbrefs) and %%1 
+  (argument) and returning a list of job dbrefs meeting that criteria.
 
+  Continued in: jobs/select3
+& jobs/select3
   Examples:
-  
+
     +jobs/select viewing
 
-		This command would return output identical to +jobs
+    This command would return output identical to +jobs
 
-    +jobs/select mine
-    
-    This command would return output identical to +jobs/mine
-    
     +jobs/select mine | who=none
+
+    This command would return unassigned jobs, as well as jobs assigned to or
+    tagged for you.
+
+    +jobs/select due>="1d 12h" & due<=72h & (pri=yellow | pri=red)
     
+    This command would return yellow or red priority jobs due between 
+    36 and 72 hours from now.
+
     This command would return unassigned jobs, as well as jobs assigned to or
     tagged for you.
     
     +jobs/select (bucket=TPS | bucket=RP) & (search=dragon & !search=egg)
-    
+
     This command would return jobs in the TPS or RP buckets which included
     the word dragon but did NOT include the word egg.
 
-	Logical operators are left-associative. The following are equivalent:
-		+jobs/select new | overdue & mine
-		+jobs/select (new | overdue) & mine
-	Both would return jobs assigned to/tagged for you which are new or overdue.

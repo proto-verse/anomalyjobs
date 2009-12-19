@@ -66,7 +66,7 @@
 			strmatch(NOT,itext(0)),[u(fn_s-push,itext(0))],
 			strmatch(chr(40),itext(0)),[u(fn_s-push,itext(0))],
 			strmatch(chr(41),itext(0)),[u(fn_s-pop-binary,itext(0))]
-			[switch(u(fn_s-peek),chr(40),setq(0,u(fn_s-pop)),#-1 MISMATCHED PARENS)]
+			[switch(u(fn_s-peek),chr(40),null(u(fn_s-pop)),#-1 MISMATCHED PARENS)]
 			%B[u(fn_s-pop-unary)],
 			#-1 SYNTAX ERROR
 		))]%B
@@ -148,6 +148,9 @@ $+jobs/select *:
 	)
 -
 
+&SEL_PRI Job Database <JD>=u(SEL_ESC,%0,%1)
+-
+
 &SEL_ESC Job Database <JD>=
 	iter(%0,
 		if(u(%va/FIL_ESC,itext(0),
@@ -226,7 +229,47 @@ $+jobs/select *:
 	)
 -
 
+&SEL_DUE> Job Database <JD>=
+	[setq(D,u(FN_DATECONV,edit(%1,~,%B)))]
+	[iter(%0,
+		if(u(%va/FIL_DUEAFTER,itext(0),%qD),itext(0))
+	)]
+-
+
+&SEL_DUE< Job Database <JD>=
+	[setq(D,u(FN_DATECONV,edit(%1,~,%B)))]
+	[iter(%0,
+		if(not(u(%va/FIL_DUEAFTER,itext(0),%qD)),itext(0))
+	)]
+-
+
+&FN_DATECONV Job Database <JD>=
+	[localize(switch(words(%0),3,
+		convtime(XXX 
+			[switch(
+				[rjust(first(%0,/),2,0)],
+				01,Jan,02,Feb,03,Mar,04,Apr,05,May,06,Jun,07,Jul,08,Aug,09,Sep,10,Oct,11,Nov,12,Dec
+			)] [rjust(extract(%0,2,1,/),2,0)] 23:59:00 [switch(strlen(setr(0,last(%0,/))),2,20[rjust(%q0,2,0)],%q0)]
+		),
+		switch(convtime(%0),*-*,
+			[setq(0,secs())]
+			[null(iter(%0,
+				switch(itext(0),
+					*d*,setq(0,add(%q0,mul(86400,before(itext(0),d)))),
+					*h*,setq(0,add(%q0,mul(3600,before(itext(0),h)))),
+					*m*,setq(0,add(%q0,mul(60,before(itext(0),m)))),
+					*s*,setq(0,add(%q0,before(itext(0),s)))
+				)
+			))]%q0,
+			convtime(%0)
+		)
+	))]
+-
+
 &SORTBY_JOBNUM Job Database <JD>=[sub(last(name(%0)),last(name(%1)))]
+-
+
+&FIL_DUEAFTER Job Database <JD>=[or(eq(default(%0/DUE_ON,0),0),gt(get(%0/DUE_ON),%1))]
 -
 
 &FIL_NEW Job Database <JD>=[gt(get(%0/MODIFIED_ON),get(%#/LAST_CONN))]
