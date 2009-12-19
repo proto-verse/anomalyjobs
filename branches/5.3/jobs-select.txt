@@ -2,7 +2,7 @@
 # Stack commands. Stores `-delimited list in S register
 #
 
-&FN-S-INIT Job Database <JD>=[setq(S,0)]
+&FN_S-INIT Job Database <JD>=[setq(S,)]
 -
 
 &FN_S-PUSH Job Database <JD>=[setq(S,%0`%qS)]
@@ -28,11 +28,12 @@
 	)
 -
 #
-# Space-separate tokens
+# Space-separate tokens, replace space with tilde between quotes
 #
 
 &FN_TOKENLIST Job Database <JD>=localize(trim(squish(foreach(FN_TOKENPARSE,%0))))
 -
+
 &FN_TOKENPARSE Job Database <JD>=
 	switch(%0,
 		",setq(Q,switch(%qQ,1,0,1)),
@@ -44,12 +45,6 @@
 		\),%B\)%B,
 		%0
 	)
--
-#
-# Valid select choices - have a &SEL_<choice> attribute
-#
-
-
 -
 #
 # Shunting Yard Algorithm
@@ -70,7 +65,7 @@
 			%B[u(fn_s-pop-unary)],
 			#-1 SYNTAX ERROR
 		))]%B
-		[u(fn_s-pop-binary)]%B[u(fn_s-pop-unary)]
+		[u(fn_s-pop-binary)]
 		[switch(1,
 			t(member([chr(40)] [chr(41)],u(fn_s-peek))),
 			#-1 MISMATCHED PARENS
