@@ -13,6 +13,7 @@
 
 &FN_S-PEEK Job Database <JD>=[first(%qS,`)]
 -
+
 # Recursive pop for operators
 
 &FN_S-POP-BINARY Job Database <JD>=
@@ -21,6 +22,7 @@
 		[u(fn_s-pop)]%B[u(fn_s-pop-binary)]
 	)
 -
+
 &FN_S-POP-UNARY Job Database <JD>=
 	switch(1,
 		t(match(NOT,u(fn_s-peek))),
@@ -31,7 +33,7 @@
 # Space-separate tokens, replace space with tilde between quotes
 #
 
-&FN_TOKENLIST Job Database <JD>=localize(trim(squish(foreach(FN_TOKENPARSE,%0))))
+&FN_TOKENLIST Job Database <JD>=localize(u(fn_trim,squish(foreach(FN_TOKENPARSE,%0))))
 -
 
 &FN_TOKENPARSE Job Database <JD>=
@@ -54,13 +56,13 @@
 &FN_INFIX2POSTFIX Job Database <JD>=
 	[u(fn_s-init)]
 	[setq(V,iter(lattr(%va/SEL_*),after(itext(0),_)))]
-	[trim(squish(
+	[u(fn_trim,squish(
 		[iter(u(fn_tokenlist,%0),switch(1,
 			t(match(%qV,first(itext(0),=))),[itext(0)]%B[u(fn_s-pop-unary)],
 			t(match(OR AND,itext(0))),[u(fn_s-pop-binary)][u(fn_s-push,itext(0))],
 			strmatch(NOT,itext(0)),[u(fn_s-push,itext(0))],
 			strmatch(chr(40),itext(0)),[u(fn_s-push,itext(0))],
-			strmatch(chr(41),itext(0)),[u(fn_s-pop-binary,itext(0))]
+			strmatch(chr(41),itext(0)),[u(fn_s-pop-binary)]
 			[switch(u(fn_s-peek),chr(40),null(u(fn_s-pop)),#-1 MISMATCHED PARENS)]
 			%B[u(fn_s-pop-unary)],
 			#-1 SYNTAX ERROR
@@ -239,7 +241,7 @@ $+jobs/select *:
 -
 
 &FN_DATECONV Job Database <JD>=
-	[localize(switch(words(%0),3,
+	[localize(switch(words(%0,/),3,
 		convtime(XXX 
 			[switch(
 				[rjust(first(%0,/),2,0)],
