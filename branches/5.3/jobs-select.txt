@@ -83,7 +83,12 @@
 $+jobs/select *:
 	@switch 
 	[u(%va/HAS_ACCESS,%#)]
-	[setq(0,u(%va/fn_infix2postfix,%0))]
+	[setq(0,switch(
+		u(%va/FN_HASATTR,%#,JOBSELECT_%0),
+		1,get(%#/JOBSELECT_%0),
+		%0
+	))]
+	[setq(0,u(%va/fn_infix2postfix,%q0))]
 	[strmatch(%q0,*#-1 MISMATCHED PARENS*)]
 	[strmatch(%q0,*#-1 SYNTAX ERROR*)]
 	=
@@ -105,12 +110,36 @@ $+jobs/select *:
 		={
 			@pemit %#=
 				[ifelse(
-					u(%va/FN_ACCESSCHECK,[parent(##)],%#),
+					or(
+						u(%va/FN_ACCESSCHECK,[parent(##)],%#),
+						u(%va/FIL_MINE,##)
+					),
 						u(%va/FN_JOBLIST,##,%#),
 				)];
 		};
 		@wait 0=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
 	}
+-
+#
+# Aliasing of other commands
+#
+
+&CMD_JOBS Job Global Object <JGO>=
+$+jobs:@fo %#=
+	+jobs/select [switch(
+		u(%va/FN_HASATTR,%#,JOBSELECT),
+		1,get(%#/JOBSELECT),
+		monitor
+	)]
+-
+
+&CMD_JOBS/MINE Job Global Object <JGO>=$+jobs/mine:@fo %#=+jobs/select mine
+-
+
+&CMD_JOBS/NEW Job Global Object <JGO>=$+jobs/new:@fo %#=+jobs/select new
+-
+
+&CMD_JOBS/OVERDUE Job Global Object <JGO>=$+jobs/overdue:@fo %#=+jobs/select overdue
 -
 
 #

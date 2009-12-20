@@ -2,13 +2,16 @@
 
   [ansi(h,+jobs/select <expression>)]
 
-  This command will display a list of jobs that meet the criteria in
-  <expression>. The <expression> may be a single selection criterion or 
-  combination of several using boolean logic (AND, OR, or NOT). 
+  This command will display jobs that meet the criteria in <expression>. 
+  The <expression> may be a single selection criterion or combination of 
+  several using boolean logic (& or AND, | or OR, and ! or NOT). If a 
+  parameter requires spaces (player names or dates) it must be enclosed in 
+  quotation marks.
   
-  The symbols &, |, and ! may be used in place of AND, OR, and NOT.  If
-  a parameter requires spaces (player names or dates) it must be enclosed
-  in quotation marks.
+  Players may store expressions using &JOBSELECT_<name> me=<expression> and 
+  then simply use +jobs/select <name>.  The names new, mine, and overdue
+  will change the default behavior of their associated +jobs/<name> command.
+  An expression stored in &JOBSELECT will change the default +jobs behavior.
   
   Logical operators are left-associative. The following are equivalent:
     +jobs/select new | overdue & mine
