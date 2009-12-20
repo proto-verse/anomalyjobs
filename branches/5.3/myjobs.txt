@@ -366,9 +366,36 @@ enter JPO
 -
 &ACCESS EVENT=[u(%va/FN_STAFFALL,%#)]
 -
-&MYSUMMARY EVENT=[rjust(ansi(c,Signed Up:),10)]%b[ifelse(u(%va/fn_hasattrp,%0,SIGNUPS),u(%va/FN_ITEMIZE,map(%va/MAP_NAME,get(%0/SIGNUPS),%b,|),|),Nobody)]%b%([sub(get(%0/SEATS),words(get(%0/SIGNUPS)))] Remaining Seats%)%r[rjust(ansi(c,Schedule:),10)]%b[ifelse(u(%va/fn_hasattrp,%0,SCHEDULE),convsecs(get(%0/SCHEDULE)),Unset)]%r[rjust(ansi(c,Contact:),10)]%b[ifelse(u(%va/fn_hasattrp,%0,WRITER),u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/WRITER),%b,|),|),Nobody)]%r[rjust(ansi(c,Blurb:),10)]%b[ifelse(u(%va/fn_hasattrp,%0,BLURB),get(%0/BLURB),Unset)]%r%r[center(Please join only if you are planning on attending.,78)]%r[center(@mail the Contact if you have any questions regarding the plot.,78)]%r[center(Syntax: [ansi(h,+myjob/sumset [last(name(%0))]/attend=<yes|no>)],79)]
+&MYSUMMARY EVENT=
+	[rjust(ansi(c,Signed Up:),10)]%b
+	[ifelse(u(%va/fn_hasattrp,%0,SIGNUPS),u(%va/FN_ITEMIZE,map(%va/MAP_NAME,get(%0/SIGNUPS),%b,|),|),Nobody)]%b
+	%([sub(get(%0/SEATS),words(get(%0/SIGNUPS)))] Remaining Seats%)
+	%r
+	[rjust(ansi(c,Schedule:),10)]%b
+	[ifelse(u(%va/fn_hasattrp,%0,SCHEDULE),convsecs(get(%0/SCHEDULE)),Unset)]
+	%r
+	[rjust(ansi(c,Contact:),10)]%b
+	[ifelse(u(%va/fn_hasattrp,%0,WRITER),u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/WRITER),%b,|),|),Nobody)]
+	%r
+	[rjust(ansi(c,Blurb:),10)]%b
+	[ifelse(u(%va/fn_hasattrp,%0,BLURB),get(%0/BLURB),Unset)]
+	%r
+	%r
+	[center(Please join only if you are planning on attending.,78)]
+	%r
+	[center(@mail the Contact if you have any questions regarding the plot.,78)]
+	%r
+	[center(Syntax: [ansi(h,+myjob/sumset [last(name(%0))]/attend=<yes|no>)],79)]
 -
-&SUMMARY EVENT=[rjust(ansi(c,Players:),10)]%b[ifelse(u(%va/fn_hasattrp,%0,PLAYERS),u(%va/FN_ITEMIZE,map(%va/MAP_NAME,get(%0/PLAYERS),%b,|),|),Nobody)]%r[rjust(ansi(c,Seats:),10)]%b[default(%0/SEATS,0)]%r[rjust(ansi(c,Arc:),10)]%b[ifelse(u(%va/fn_hasattrp,%0,PLOT_ARC),get(%0/PLOT_ARC),Unset)]
+&SUMMARY EVENT=
+	[rjust(ansi(c,Players:),10)]%b
+	[ifelse(u(%va/fn_hasattrp,%0,PLAYERS),u(%va/FN_ITEMIZE,map(%va/MAP_NAME,get(%0/PLAYERS),%b,|),|),Nobody)]
+	%r
+	[rjust(ansi(c,Seats:),10)]%b
+	[default(%0/SEATS,0)]
+	%r
+	[rjust(ansi(c,Arc:),10)]%b
+	[ifelse(u(%va/fn_hasattrp,%0,PLOT_ARC),get(%0/PLOT_ARC),Unset)]
 -
 #
 # Event Bucket Help Files
@@ -382,7 +409,16 @@ enter JPO
 #
 &MYACCESS_ATTEND EVENT=1
 -
-&MYPROCESS_ATTEND EVENT=[setq(3,SIGNUPS)][setq(9,member(yes no,lcstr(%0)))][switch(%q9[not(gt(inc(words(get(%1/SIGNUPS))),get(%1/SEATS)))][member(get(%1/SIGNUPS),%2)],0??,[setq(2,1)]0,?0?,[setq(2,2)]0,110,[setq(1,setunion(get(%1/SIGNUPS),%2))]1,111,[setq(2,3)]0,2?0,[setq(2,4)]0,2?1,[setq(1,remove(get(%1/SIGNUPS),%2))]1,[setq(2,5)]0)]
+&MYPROCESS_ATTEND EVENT=
+	[setq(3,SIGNUPS)]
+	[setq(9,member(yes no,lcstr(%0)))]
+	[switch(
+		%q9[not(gt(inc(words(get(%1/SIGNUPS))),get(%1/SEATS)))][member(get(%1/SIGNUPS),%2)],
+		0??,[setq(2,1)]0,?0?,[setq(2,2)]0,
+		110,[setq(1,setunion(get(%1/SIGNUPS),%2))]1,
+		111,[setq(2,3)]0,2?0,[setq(2,4)]0,
+		2?1,[setq(1,remove(get(%1/SIGNUPS),%2))]1,
+		[setq(2,5)]0)]
 -
 &MYERROR_ATTEND1 EVENT=You may either choose 'yes' to add yourself or 'no' to remove yourself from attendance.
 -
@@ -418,7 +454,38 @@ enter JPO
 #
 &ACCESS_PLAYERS EVENT=[u(%va/FN_STAFFALL,%0)]
 -
-&PROCESS_PLAYERS EVENT=[setq(3,PLAYERS)][ifelse(not(gt(strlen(u(%va/fn_trim,squish(iter(%0,if(not(isdbref(pmatch(itext(0)))),[setr(p,itext(0))]))))),0)),[setq(9,iter(%0,pmatch(itext(0))))][setq(8,get(%1/PLAYERS))][iter(%q9,ifelse(gt(member(%q8,##),0),setq(8,setdiff(%q8,##)),setq(8,setunion(%q8,##))))][setq(1,%q8)]1,0)]
+&PROCESS_PLAYERS EVENT=
+	[setq(3,PLAYERS)]
+	[ifelse(
+		not(
+			gt(
+				strlen(
+					u(%va/fn_trim,
+						squish(
+							iter(%0,
+								if(
+									not(isdbref(pmatch(itext(0)))),
+									[setr(p,itext(0))]
+								)
+							)
+						)
+					)
+				)
+			,0)
+		),
+		[setq(9,iter(%0,pmatch(itext(0))))]
+		[setq(8,get(%1/PLAYERS))]
+		[iter(%q9,
+			ifelse(
+				gt(
+					member(%q8,##)
+				,0),
+				setq(8,setdiff(%q8,##)),
+				setq(8,setunion(%q8,##))
+			)
+		)]
+	[setq(1,%q8)]1,
+	0)]
 -
 &ERROR_PLAYERS EVENT=I don't recognize [ansi(h,%qp)] as a player.
 -
@@ -440,7 +507,38 @@ enter JPO
 #
 &ACCESS_CONTACT EVENT=[u(%va/FN_STAFFALL,%0)]
 -
-&PROCESS_CONTACT EVENT=[setq(3,WRITER)][ifelse(not(gt(strlen(u(%va/fn_trim,squish(iter(%0,if(not(isdbref(pmatch(itext(0)))),[setr(p,itext(0))]))))),0)),[setq(9,iter(%0,pmatch(itext(0))))][setq(8,get(%1/WRITER))][iter(%q9,ifelse(gt(member(%q8,##),0),setq(8,setdiff(%q8,##)),setq(8,setunion(%q8,##))))][setq(1,%q8)]1,0)]
+&PROCESS_CONTACT EVENT=
+	[setq(3,WRITER)]
+	[ifelse(
+		not(
+			gt(
+				strlen(
+					u(%va/fn_trim,
+						squish(
+							iter(%0,
+								if(
+									not(
+										isdbref(pmatch(itext(0)))
+									),
+									[setr(p,itext(0))]
+								)
+							)
+						)
+					)
+				),
+			0)
+		),
+		[setq(9,iter(%0,pmatch(itext(0))))]
+		[setq(8,get(%1/WRITER))]
+		[iter(%q9,
+			ifelse(
+				gt(member(%q8,##),0),
+				setq(8,setdiff(%q8,##)),
+				setq(8,setunion(%q8,##))
+			)
+		)]
+		[setq(1,%q8)]1,
+	0)]
 -
 &ERROR_CONTACT EVENT=I don't recognize [ansi(h,%qp)] as a player.
 -
@@ -480,15 +578,66 @@ drop EVENT
 -
 &PROCESS_ARC RP=[setq(3,PLOT_ARC)][setq(1,u(%va/fn_strtrunc,%0,50))]
 -
-&PROCESS_PLAYERS RP=[setq(3,PLAYERS)][ifelse(not(gt(strlen(u(%va/fn_trim,squish(iter(%0,if(not(isdbref(pmatch(itext(0)))),[setr(p,itext(0))]))))),0)),[setq(9,iter(%0,pmatch(itext(0))))][setq(8,get(%1/PLAYERS))][iter(%q9,ifelse(gt(member(%q8,##),0),setq(8,setdiff(%q8,##)),setq(8,setunion(%q8,##))))][setq(1,%q8)]1,0)]
+&PROCESS_PLAYERS RP=
+	[setq(3,PLAYERS)]
+	[ifelse(
+		not(
+			gt(
+				strlen(
+					u(%va/fn_trim,
+						squish(
+							iter(%0,
+								if(
+									not(isdbref(pmatch(itext(0)))),
+									[setr(p,itext(0))]
+								)
+							)
+						)
+					)
+				)
+			,0)
+		),
+		[setq(9,iter(%0,pmatch(itext(0))))]
+		[setq(8,get(%1/PLAYERS))]
+		[iter(%q9,
+			ifelse(
+				gt(
+					member(%q8,##)
+				,0),
+				setq(8,setdiff(%q8,##)),
+				setq(8,setunion(%q8,##))
+			)
+		)]
+	[setq(1,%q8)]1,
+	0)]
 -
 &PROCESS_SCHEDULE RP=[setq(3,SCHEDULE)][switch(convtime(%0),#-1 INVALID DATE,[setq(1,)]0,[setq(1,convtime(%0))]1)]
 -
-&PROCESS_STAFF RP=[setq(3,WRITER)][ifelse(not(gt(strlen(u(%va/fn_trim,squish(iter(%0,if(not(isdbref(pmatch(itext(0)))),[setr(p,itext(0))]))))),0)),[setq(9,iter(%0,pmatch(itext(0))))][setq(8,get(%1/WRITER))][iter(%q9,ifelse(gt(member(%q8,##),0),setq(8,setdiff(%q8,##)),setq(8,setunion(%q8,##))))][setq(1,%q8)]1,0)]
--
 &PROCESS_SYNOPSIS RP=[setq(3,BRIEF)][setq(1,%0)]1
 -
-&SUMMARY RP=[rjust(ansi(c,Approved:),10)]%b[ifelse(u(%va/fn_hasattrp,%0,APPROVED),get(%0/APPROVED),Unapproved)]%r[rjust(ansi(c,Players:),10)]%b[ifelse(u(%va/fn_hasattrp,%0,PLAYERS),u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/PLAYERS),%b,|),|),Nobody)]%r[rjust(ansi(c,Seats:),10)]%b[ifelse(u(%va/FN_HASATTRP,%0,SEATS),get(%0/SEATS),0)]%r[rjust(ansi(c,Schedule:),10)]%b[ifelse(u(%va/fn_hasattrp,%0,SCHEDULE),get(%0/SCHEDULE),Unset)]%r[rjust(ansi(c,Arc:),10)]%b[ifelse(u(%va/fn_hasattrp,%0,PLOT_ARC),get(%0/PLOT_ARC),Unset)]%r[rjust(ansi(c,Contact:),10)]%b[ifelse(u(%va/fn_hasattrp,%0,WRITER),u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/WRITER),%b,|),|),Nobody)]%r[rjust(ansi(c,Blurb:),10)]%b[ifelse(u(%va/FN_HASATTRP,%0,BLURB),get(%0/BLURB),Unset)]%r[rjust(ansi(c,Synopsis:),10)]%b[ifelse(u(%va/fn_hasattrp,%0,BRIEF),get(%0/BRIEF),Unset)]
+&SUMMARY RP=
+	[rjust(ansi(c,Approved:),10)]%b
+	[ifelse(u(%va/fn_hasattrp,%0,APPROVED),get(%0/APPROVED),Unapproved)]
+	%r
+	[rjust(ansi(c,Players:),10)]%b
+	[ifelse(u(%va/fn_hasattrp,%0,PLAYERS),u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/PLAYERS),%b,|),|),Nobody)]
+	%r
+	[rjust(ansi(c,Seats:),10)]%b
+	[ifelse(u(%va/FN_HASATTRP,%0,SEATS),get(%0/SEATS),0)]
+	%r
+	[rjust(ansi(c,Schedule:),10)]%b
+	[ifelse(u(%va/fn_hasattrp,%0,SCHEDULE),get(%0/SCHEDULE),Unset)]
+	%r
+	[rjust(ansi(c,Arc:),10)]%b
+	[ifelse(u(%va/fn_hasattrp,%0,PLOT_ARC),get(%0/PLOT_ARC),Unset)]
+	%r
+	[rjust(ansi(c,Contact:),10)]%b
+	[ifelse(u(%va/fn_hasattrp,%0,WRITER),u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/WRITER),%b,|),|),Nobody)]
+	%r
+	[rjust(ansi(c,Blurb:),10)]%b
+	[ifelse(u(%va/FN_HASATTRP,%0,BLURB),get(%0/BLURB),Unset)]
+	%r
+	[rjust(ansi(c,Synopsis:),10)]%b[ifelse(u(%va/fn_hasattrp,%0,BRIEF),get(%0/BRIEF),Unset)]
 -
 &HELP RP=%r[space(5)]This bucket is for potential plots that aren't yet ready to run on the grid, but are up for discussion among story staff. When the plot is ready, it should be transferred to the EVENT or TPS buckets.%r%r[u(%va/FN_BREAK,ansi(c,Settings for +job/sumset))]%r[ljust(ansi(h,PLAYERS),10)] Accepts <player> as a valid parameter.%r[ljust(ansi(h,SCHEDULE),10)] Describe when the plot is in effect.%r[ljust(ansi(h,ARC),10)] Describes the story arc associated to this plot.%r[ljust(ansi(h,CONTACT),10)] Accepts <player> as a valid parameter.%r[ljust(ansi(h,SYNOPSIS),10)] A brief synopsis of the plot.%r[ljust(ansi(h,BLURB),10)] The advertising blurb for the plot event.%r[ljust(ansi(h,APPROVED),10)] Wiz-only, for approving plots. Accepts 'yes' or 'no'.
 -
@@ -496,7 +645,38 @@ drop EVENT
 -
 &ACCESS_CONTACT RP=[u(%va/FN_STAFFALL,%0)]
 -
-&PROCESS_CONTACT RP=[setq(3,WRITER)][ifelse(not(gt(strlen(u(%va/fn_trim,squish(iter(%0,if(not(isdbref(pmatch(itext(0)))),[setr(p,itext(0))]))))),0)),[setq(9,iter(%0,pmatch(itext(0))))][setq(8,get(%1/WRITER))][iter(%q9,ifelse(gt(member(%q8,##),0),setq(8,setdiff(%q8,##)),setq(8,setunion(%q8,##))))][setq(1,%q8)]1,0)]
+&PROCESS_CONTACT RP=
+	[setq(3,WRITER)]
+	[ifelse(
+		not(
+			gt(
+				strlen(
+					u(%va/fn_trim,
+						squish(
+							iter(%0,
+								if(
+									not(
+										isdbref(pmatch(itext(0)))
+									),
+									[setr(p,itext(0))]
+								)
+							)
+						)
+					)
+				),
+			0)
+		),
+		[setq(9,iter(%0,pmatch(itext(0))))]
+		[setq(8,get(%1/WRITER))]
+		[iter(%q9,
+			ifelse(
+				gt(member(%q8,##),0),
+				setq(8,setdiff(%q8,##)),
+				setq(8,setunion(%q8,##))
+			)
+		)]
+		[setq(1,%q8)]1,
+	0)]
 -
 &ERROR_CONTACT RP=I don't recognize [ansi(h,%qp)] as a player.
 -
