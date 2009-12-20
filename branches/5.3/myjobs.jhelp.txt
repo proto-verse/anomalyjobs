@@ -1,0 +1,39 @@
+& job/help
+
+  [ansi(h,+job/help <#>)]
+  
+  This command displays the HELP attribute on the bucket that the job is in. If
+  any MYHELP exists, it will be displayed as well.
+& myjob/help
+
+  [ansi(h,+myjob/help <#>)]
+  
+  This command displays the MYHELP attribute on the bucket that the job is in.
+  If there are any special sumsettings (summary settings) for the job, the help
+  for it will be located here.
+
+  See also: MYSUMMARIES, MYJOB/SUMSET
+& mysummaries
+
+  The 'MySummary' block is information that all players can see by looking at
+  the job in +myjobs. The job could also potentially have settings associated 
+  to it (See: myjob/sumset).
+  
+  The MYSUMMARY attribute follows the exact same rules as the SUMMARY does 
+  (see '+jhelp SUMMARIES'). The only difference is that for any /sumset 
+  settings, the names of the attributes are:
+  
+  	MYACCESS_<setting>
+  	MYPROCESS_<setting>
+  	MYERROR_<setting>
+  
+  See also: SUMMARIES, SUMSETTING
+& myjob/sumset
+  
+  [ansi(h,+myjob/sumset <#>/<setting>=<value>)]
+  
+  This command will set a 'summary setting' on job <#>. If a header called
+  'MySummary', then there might be settings available for it. In order to check
+  for valid settings, use '+myjob/help <#>'
+  
+  See also: MYSUMMARIES
