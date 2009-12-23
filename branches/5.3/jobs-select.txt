@@ -104,7 +104,7 @@ $+jobs/select *:
 			OR,u(%va/fn_s-push,setunion(u(%va/fn_s-pop),u(%va/fn_s-pop))),
 			AND,u(%va/fn_s-push,setinter(u(%va/fn_s-pop),u(%va/fn_s-pop))),
 			NOT,u(%va/fn_s-push,setdiff(%q1,u(%va/fn_s-pop))),
-			u(%va/fn_s-push,u(%va/SEL_%q2,%q1,%q3))
+			u(%va/fn_s-push,u(%va/SEL_%q2,%q1,edit(%q3,~,%B)))
 		))]
 		[sortby(%va/sortby_jobnum,u(%va/fn_s-peek))]
 		={
@@ -146,7 +146,7 @@ $+jobs:@fo %#=
 # Job list generation for +jobs/select 
 # SEL_<argument before = sign> called with arguments
 # %0 = List of all job dbrefs
-# %1 = Argument after = sign (includes ~ for spaces in player name)
+# %1 = Argument after = sign
 #
 
 &SEL_NEW Job Database <JD>=filter(FIL_NEW[default(%#/JOBSN,0)],%0)
@@ -161,7 +161,7 @@ $+jobs:@fo %#=
 &SEL_WHO Job Database <JD>=
 	iter(%0,
 		if(u(%va/FIL_WHO,itext(0),
-			switch(%1,none,,pmatch(edit(%1,~,%B)))
+			switch(%1,none,,pmatch(%1))
 		),itext(0))
 	)
 -
@@ -169,7 +169,7 @@ $+jobs:@fo %#=
 &SEL_SOURCE Job Database <JD>=
 	iter(%0,
 		if(u(%va/FIL_SOURCE,itext(0),
-			switch(%1,none,,pmatch(edit(%1,~,%B)))
+			switch(%1,none,,pmatch(%1))
 		),itext(0))
 	)
 -
@@ -256,14 +256,14 @@ $+jobs:@fo %#=
 -
 
 &SEL_DUE> Job Database <JD>=
-	[setq(D,u(FN_DATECONV,edit(%1,~,%B)))]
+	[setq(D,u(FN_DATECONV,%1))]
 	[iter(%0,
 		if(u(%va/FIL_DUEAFTER,itext(0),%qD),itext(0))
 	)]
 -
 
 &SEL_DUE< Job Database <JD>=
-	[setq(D,u(FN_DATECONV,edit(%1,~,%B)))]
+	[setq(D,u(FN_DATECONV,%1))]
 	[iter(%0,
 		if(not(u(%va/FIL_DUEAFTER,itext(0),%qD)),itext(0))
 	)]
