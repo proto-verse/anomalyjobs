@@ -571,7 +571,7 @@
   [1m+bucket/create <bucket>=<description>[0m
   [1m+bucket/delete <bucket>[0m
   [1m+bucket/access <player>=<bucket>[0m
-  [1m+bucket/check <player>=<bucket>[0m
+  [1m+bucket/check <player>[0m
   [1m+bucket/set <bucket>/<setting>=<value>[0m
 
   You can get details on each command with '+jhelp <command>/<switch>' without
