@@ -1,4 +1,34 @@
 
+&CMD_MYJOB/CREATE Job Global Object <JGO>=
+$+myjob/create */*=*:
+	@switch 
+		[setq(0,u(%va/FN_FIND-BUCKET,%0))]
+		[not(haspower(%#,guest))]
+		[isdbref(%q0)]
+		[u(%va/FN_HASATTRP,%q0,PUBLIC)]
+		=
+		0*,{@pemit %#=Permission denied.},
+		10*,{@pemit %#=There is no bucket by that name. Type '[ansi(h,+mybuckets)]' to get a list of job categories in which you can create jobs.},
+		110*,{@pemit %#=You can't create a job in that bucket. Type '[ansi(h,+mybuckets)]' to get a list of job categories in which you can create jobs.},
+		{
+			@pemit [setq(1,inc(get(%va/JOBS_NUM)))]%#=You have created job number %q1 entitled '[u(%va/FN_STRTRUNC,%1,30)]'.;
+			@trigger %va/TRIG_CREATE=%#,%q0,1,[u(%va/FN_STRTRUNC,%1,30)],[u(%va/FN_STRTRUNC,%2,u(%va/BUFFER))],,,1
+		}
+-
+
+&cmd_mybuckets Job Global Object <JGO>=
++mybuckets:
+	@switch
+		[not(haspower(%#,guest))]
+		=
+		0*,{@pemit %#=Permission denied.},
+		{
+			think [setq(0,parse(lcon(%vc),ifelse(u(%va/FN_HASATTRP,##,PUBLIC),##,%b)))]
+			@pemit %#=[u(%va/FN_MYBUCKETHEADER)];
+			@pemit %#=[iter(%q0,u(%va/FN_BUCKETLIST,##),%B,%R)];
+			@pemit %#=[u(%va/FN_FOOTER)]
+		}
+-		
 
 &CMD_MYJOB/ADD Job Global Object <JGO>=
 $+myjob/add *=*:
@@ -264,6 +294,17 @@ $+buckets:
 		[rjust(ansi(hc,Opened By:),10)]%b
 		%qx
 -
+&FN_MYBUCKETHEADER Job Database <JD>=[u(FN_SKIN,MYBUCKETHEADER,%0,%1,%2,%3)]
+-
+&DEFAULT_MYBUCKETHEADER Job Database <JD>=
+	[u(FN_HEADER,Public Bucket List)]
+	%r
+	[ansi(hc,[ljust(NAME,8)]
+	[ljust(Description,50)]%b
+	%r
+	[u(FN_BREAK)]
+-
+
 &FN_MYSUMMARY Job Database <JD>=[u(FN_SKIN,MYSUMMARY,%0,%1,%2,%3)]
 -
 &DEFAULT_MYSUMMARY Job Database <JD>=%r[u(FN_BREAK,MySummary)]%r[u(parent(%0)/MYSUMMARY,%0)]
