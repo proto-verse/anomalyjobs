@@ -386,7 +386,7 @@ $+job/esc *=*:
 			@pemit %#=You have escalated job # %0 to %q2 status.;
 			&PRIORITY %q0=%q1;
 			@trigger %va/TRIG_ADD=%q0,Priority To %q2.,%#,ESC,ucstr(secure(%1));
-			@trigger %va/TRIG_BROADCAST=%q0,%#,ESC,%q1
+			@trigger %va/TRIG_BROADCAST=%q0,%#,ESC,%q2
 		}
 -
 
@@ -838,7 +838,7 @@ $+job/untag *:
 			&ASSIGNED_TO %q1=%6;
 			&JOBS_NUM %va=%q0;
 			&DUE_ON %q1=[ifelse(u(%va/fn_hasattrp,%q1,TURNAROUND),add(secs(),mul(60,60,get(%q1/TURNAROUND))),)];
-			@trigger %va/TRIG_BROADCAST=%q0,%#,CRE,%3
+			@trigger %va/TRIG_BROADCAST=%q1,%0,%qy,%3;
 			@trigger %1/HOOK_%qy=%q1,%0,%1;
 			@trigger %va/TRIG_POST=%q1,%qy,%0,%4;
 			@trigger %va/TRIG_MAIL=%q1,%qy,%0,%4;
@@ -883,7 +883,7 @@ $+job/untag *:
 -
 &BLETTER_CLN Job Parent Object <JPO>=[name(%0)] has been cloned by [name(%1)]. [name(%2)] is the new job.
 -
-&BLETTER_CRE Job Parent Object <JPO>=[name(%0)] %(%2%) has been created by [name(%1)] in the [parent(%0)] bucket.
+&BLETTER_CRE Job Parent Object <JPO>=[name(%0)] has been created by [name(%1)] in [parent(%0)]: %2
 -
 &BLETTER_DNY Job Parent Object <JPO>=[name(%0)] has been denied by [name(%1)].
 -
