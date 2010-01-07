@@ -1,0 +1,39 @@
+&bletter
+
+  All actions have BLETTER_<action> hooks associated to them. This is the
+  text that is broadcast for jobs announcements. You can override the text
+  by setting:
+  
+       &BLETTER_<action code> <bucket/parent>=<text>
+       
+  BLETTER is passed the following arguments:
+  
+       %0 = Job DB#
+       %1 = Enactor DB#
+       %2 = Wild (handled on a case-by-case basis)
+       %3 = Wild (as above)
+
+  Continued in: bletter2
+&bletter2
+  Example:
+  
+       &BLETTER_ADD RP=[name(%1)] has added important information to
+          [name(%0)].
+  
+  In the above example, the /add command information that is broadcast is
+  changed for the RP bucket.
+
+&trig_broadcast
+  You may need to trigger the broadcast within a command of your own.
+  
+  @trigger <Job Database>/TRIG_BROADCAST=<%0>,<%1>,<%2>,<%3>,<%4>
+  
+       %0=Job DB# (or <text>)
+       %1=Enactor DB#
+       %2=Three letter Action Code
+       %3=Wild (handled via the BLETTER as necessary)
+       %4=Wild (as above)
+       
+  Only %0 is mandatory, and is a special case. If %0 is a DB#, it will go
+  through the BLETTER process (see +jhelp bletter). If %0 is not a DB#, it
+  will arbitrarily broadcast whatever you send to it.
