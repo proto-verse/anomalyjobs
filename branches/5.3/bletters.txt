@@ -12,15 +12,12 @@
 # %4 - (Optional) Wild - handled however needed in BLETTER_*
 #
 # --------------------------------------------------------------------------------------
-# PER-BUCKET CRE/TRN PERMISSIONS
+# PER-BUCKET ACTION PERMISSIONS
 #
-# This patch also contains per-bucket transfer and create permissions, if applicable.
+# This patch also contains per-bucket action code permissions, if applicable.
 #
-# If CREATE_ACCESS exists on the bucket, people cannot create in that bucket unless
-# CREATE_ACCESS returns 1.
-#
-# If TRANS_ACCESS exists on the bucket, people cannot transfer into or out of that
-# bucket unless TRANS_ACCESS returns 1.
+# If <action>_ACCESS exists on the bucket, people cannot create in that bucket unless
+# it returns 1. If it does not exist, it defaults to 1.
 #
 # --------------------------------------------------------------------------------------
 
@@ -32,11 +29,13 @@ $+job/add *=*:
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[not(u(%va/IS_LOCKED,%q0,%#))]
+		[udefault(%q0/ADD_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=That is an invalid job number.},
 		110*,{@pemit %#=You do not have access to that job.},
 		1110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		11110*,{@pemit %#=That action is not available for that job.},
 		{
 			@pemit %#=Comments to job number %0 added.;
 			&tagged_for %q0=[setdiff(get(%q0/tagged_for),%#)];
@@ -52,11 +51,13 @@ $+job/approve *=*:
 		[u(%va/HAS_ACCESS,%#)]
 		[u(%va/APPROVE_ACCESS,%#)]
 		[not(u(%va/IS_LOCKED,%q0,%#))]
+		[udefault(%q0/APR_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=There is no job by that number.},
 		10*,{@pemit %#=Permission denied.},
 		110*,{@pemit %#=Permission denied.},
 		1110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		11110*,{@pemit %#=That action is not available for that job.},
 		{
 			@pemit %#=
 				[u(%va/FN_ADDSTAT_ART,parent(%q0),%q0)]
@@ -79,17 +80,21 @@ $+job/assign *=*:
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[not(u(%va/IS_LOCKED,%q0,%#))]
+		[udefault(%q0/ASN_ACCESS,1,%#)]
 		[ifelse(
 			%q2,
 			1,
 			u(%va/FN_ACCESSCHECK,parent(%q0),%q1)
 		)]
+		
 		=0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=There is no player by that name.},
 		110*,{@pemit %#=That is not a valid job number.},
 		1110*,{@pemit %#=You do not have access to that job.},
 		11110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
-		111110*,{@pemit %#=[name(%q1)] does not have access to that bucket.},
+		111110*,{@pemit %#=That action is not available on that job.},
+		1111110*,{@pemit %#=[name(%q1)] does not have access to that bucket.},
+		11111110*,{@pemit %#=That action is not available for that job.},
 		{
 			@pemit %#=You have assigned Job number %0 to [ifelse(isdbref(%q1),name(%q1),nobody)].;
 			&ASSIGNED_TO %q0=[ifelse(%q2,,%q1)];
@@ -112,12 +117,15 @@ $+job/checkout *:
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[not(u(%va/IS_LOCKED,%q0,%#))]
 		[not(u(%va/FN_HASATTR,%q0,CHECKOUT))]
+		[udefault(%q0/CKO_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=There is no job by that name. Please type '[ansi(h,+jobs/all)]' for all jobs or '[ansi(h,+jobs/list <bucket>)]' to list by bucket.},
 		110*,{@pemit %#=You do not have access to that job.},
 		1110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)].},
 		11110*,{@pemit %#=That job is already checked out.},
+		111110*,{@pemit %#=That action is not available on that job.},
+		1111110*,{@pemit %#=That action is not available for that job.},
 		{
 			@pemit %#=[u(%va/FN_READERS,%q0,%#)]You have checked out [name(%q0)]. Nobody but you will be able to modify it until you check it back in.;
 			&CHECKOUT %q0=%# [secs()];
@@ -135,12 +143,14 @@ $+job/checkin *:
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[u(%va/FN_HASATTR,%q0,CHECKOUT)]
 		[or(u(%va/FN_WIZONLY,%#),switch(first(get(%q0/CHECKOUT)),%#,1,0))]
+		[udefault(%q0/CKI_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=There is no job by that name. Please type '[ansi(h,+jobs/all)]' for all jobs or '[ansi(h,+jobs/list <bucket>)]' to list by bucket.},
 		110*,{@pemit %#=You do not have access to that job.},
 		1110*,{@pemit %#=That job is not checked out.},
 		11110*,{@pemit %#=You cannot check that job back in.},
+		111110*,{@pemit %#=That action is not available for that job.},
 		{
 			@pemit %#=[u(%va/FN_READERS,%q0,%#)]You have checked [name(%q0)] back in.;
 			&CHECKOUT %q0=;
@@ -156,10 +166,12 @@ $+job/clone *:
 		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
+		[udefault(%q0/CLN_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=There is no job by that number.},
 		110*,{@pemit %#=You do not have access to that job.},
+		11110*,{@pemit %#=That action is not available for that job.},
 		{
 			@pemit [setq(1,inc(get(%va/JOBS_NUM)))]%#=Job copied as Job %q1.;
 			&JOBS_NUM %va=%q1;
@@ -179,11 +191,13 @@ $+job/complete *=*:
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[not(u(%va/IS_LOCKED,%q0,%#))]
+		[udefault(%q0/COM_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=That is not a valid job #. See '+jobs/all' for valid jobs.},
 		110*,{@pemit %#=Permission denied.},
 		1110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		11110*,{@pemit %#=That action is not available for that job.},
 		{
 			@pemit %#=[u(%va/FN_ADDSTAT_ART,parent(%q0),%q0)][u(%va/FN_ADDSTAT_ART,%vc,%q0)]You have completed job # %0.;
 			@trigger %va/TRIG_ADD=%q0,[u(%va/fn_strtrunc,%1,get(%va/BUFFER))],%#,COM;
@@ -198,14 +212,15 @@ $+job/complete *=*:
 $+job/create */*=*:
 	@switch 
 		[setq(0,u(%va/FN_FIND-BUCKET,%0))]
-		[ifelse(u(%va/FN_HASATTRP,%q0,CREATE_ACCESS),setq(2,%q0),setq(2,%va))]
-		[u(%q2/CREATE_ACCESS,%#)]
+		[u(%va/CREATE_ACCESS,%#)]
 		[u(%va/FN_ACCESSCHECK,%q0,%#)]
 		[isdbref(%q0)]
+		[udefault(%q0/CRE_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=You cannot access that bucket.},
 		110*,{@pemit %#=There is no bucket by that name. Type '[ansi(h,+buckets)]' to get a list of buckets.},
+		1110*,{@pemit %#=That action is not available for that bucket.},
 		{
 			@pemit [setq(1,inc(get(%va/JOBS_NUM)))]%#=You have created job number %q1 entitled '[u(%va/fn_strtrunc,%1,30)]'.;
 			@trigger %va/TRIG_CREATE=%#,%q0,1,[u(%va/fn_strtrunc,%1,30)],[u(%va/fn_strtrunc,%2,u(%va/BUFFER))],,,1
@@ -226,10 +241,12 @@ $+job/delete *:
 		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[not(u(%va/IS_LOCKED,%q0,%#))]
+		[udefault(%q0/DEL_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=That is not a valid job number.},
 		110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		1110*,{@pemit %#=That action is not available for that job.},
 		{
 			@pemit %#=[u(%va/FN_ADDSTAT_ART,parent(%q0),%q0)][u(%va/FN_ADDSTAT_ART,%vc,%q0)]You have deleted job # %0.;
 			@trigger %va/TRIG_ADD=%q0,Job %0 Deleted,%#,DEL;
@@ -249,11 +266,13 @@ $+job/deny *=*:
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[not(u(%va/IS_LOCKED,%q0,%#))]
+		[udefault(%q0/DNY_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=There is no job by that number.},
 		110*,{@pemit %#=You cannot access that job.},
 		1110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		11110*,{@pemit %#=That action is not available for that job.},
 		{
 			@pemit %#=[u(%va/FN_ADDSTAT_ART,parent(%q0),%q0)][u(%va/FN_ADDSTAT_ART,%vc,%q0)]You have denied job #%0.;
 			@trigger %va/TRIG_BROADCAST=%q0,%#,DNY;
@@ -272,6 +291,7 @@ $+job/due *=*:
 		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
+		[udefault(%q0/DUE_ACCESS,1,%#)]
 		[switch(
 			lcstr(%1),
 			none,2,
@@ -289,8 +309,9 @@ $+job/due *=*:
 		10*,{@pemit %#=Permission denied.},
 		110*,{@pemit %#=That is not a valid job number.},
 		1110*,{@pemit %#=You do not have access to that job.},
-		11110*,{@pemit %#=Invalid date. Use date formatting as '[rest(time())]'.},
-		11112*,{
+		11110*,{@pemit %#=That action is not available for that job.},
+		111110*,{@pemit %#=Invalid date. Use date formatting as '[rest(time())]'.},
+		111112*,{
 					@pemit %#=You have cleared Job Number %0's date.;
 					&DUE_ON %q0=;
 					@trigger %va/TRIG_ADD=%q0,Due date cleared.,%#,DUE;
@@ -327,11 +348,13 @@ $+job/due *=*/*/*:
 			)] [rjust(%2,2,0)] 23:59:00 [switch(strlen(%3),2,20[rjust(%3,2,0)],%3)]))]
 		[gt(%q1,0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
+		[udefault(%q0/DUE_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=That is not a valid job number.},
 		110*,{@pemit %#=Invalid date. Use date formatting as 'MM/DD/YY', '[rest(time())]', 'none' to clear.},
 		1110*,{@pemit %#=You do not have access to that job.},
+		11110*,{@pemit %#=That action is not available for that job.},
 		{
 			@pemit %#=You have set Job Number %0's date to [convsecs(%q1)].;
 			&DUE_ON %q0=%q1;
@@ -355,6 +378,7 @@ $+job/edit */*=*/*:
 			%#,1,
 			u(%va/FN_WIZONLY,%#)
 		)]
+		[udefault(%q0/EDT_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=Permission denied.},
@@ -362,6 +386,7 @@ $+job/edit */*=*/*:
 		1110*,{@pemit %#=You cannot modify that entry.},
 		11110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
 		111110*,{@pemit %#=You can only edit entries that belong to you.},
+		1111110*,{@pemit %#=That action is not available for that job.},
 		{
 			&COMMENT_%1 %q0=[extract(%q1,1,4,|)]|[edit(last(%q1,|),edit(%2,|,@@PIPE@@),edit(%3,|,@@PIPE@@))];
 			@pemit %#=Edited: [last(u(%q0/COMMENT_%1),|)];
@@ -390,12 +415,14 @@ $+job/esc *=*:
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[gt(%q1,0)]
 		[not(u(%va/IS_LOCKED,%q0,%#))]
+		[udefault(%q0/ESC_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=That is not a valid job number.},
 		110*,{@pemit %#=You do not have access to that job.},
 		1110*,{@pemit %#=That is not a valid escalation code. Valid codes are red, yellow, and green.},
 		11110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		111110*,{@pemit %#=That action is not available for that job.},
 		{
 			@pemit %#=You have escalated job # %0 to %q2 status.;
 			&PRIORITY %q0=%q1;
@@ -412,11 +439,13 @@ $+job/lock *:
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[not(u(%va/fn_hasattr,%q0,LOCKED))]
+		[udefault(%q0/LOK_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=That is an invalid job number.},
 		110*,{@pemit %#=You do not have access to that job.},
 		1110*,{@pemit %#=That job is already locked.},
+		11110*,{@pemit %#=That action is not available for that job.},
 		{
 			@pemit %#=You have locked job %0. No further modifications can be made to this job until it is unlocked.;
 			&LOCKED_BY %q0=%#;
@@ -434,11 +463,13 @@ $+job/mail *=*:
 		[u(%va/HAS_ACCESS,%#)]
 		[u(%va/MAIL_ACCESS,%#)]
 		[not(u(%va/IS_LOCKED,%q0,%#))]
+		[udefault(%q0/MAI_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=There is no job by that number.},
 		10*,{@pemit %#=Permission denied.},
 		110*,{@pemit %#=Permission denied.},
 		1110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		11110*,{@pemit %#=That action is not available for that job.},
 		{
 			@pemit %#=You have mailed [u(%va/FN_PLAYERLIST,%q0)] about job #%0, with the comments: %1;
 			@trigger %va/TRIG_ADD=%q0,[u(%va/fn_strtrunc,ansi(h,Mail sent to [u(%va/FN_PLAYERLIST,%q0)]:)%r%r%1,get(%va/BUFFER))],%#,MAI;
@@ -463,6 +494,8 @@ $+job/merge *=*:
 			not(u(%va/FN_HASATTRP,%q1,LOCKED))
 		)]
 		[not(eq(%0,%1))]
+		[udefault(%q0/MRG_ACCESS,1,%#)]
+		[udefault(%q1/MRG_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=There is no job number %0.},
@@ -471,6 +504,9 @@ $+job/merge *=*:
 		11110*,{@pemit %#=You do not have access to [name(%q1)].},
 		111110*,{@pemit %#=One of those jobs is locked or checked out.},
 		1111110*,{@pemit %#=Sort of like a Klein bottle, eh?},
+		11111110*,{@pemit %#=That action is not available for [name(%q0)].},
+		111111110*,{@pemit %#=That action is not available for [name(%q1)].},
+		
 		{
 			@trigger %va/TRIG_ADD=%q0,Job [secure(%0)] merged into this one.,%#,MRG;
 			@trigger %va/TRIG_BROADCAST=%q0,%#,MRG,%q1;
@@ -495,11 +531,13 @@ $+job/name *=*:
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[not(u(%va/IS_LOCKED,%q0,%#))]
+		[udefault(%q0/NAM_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=There is no job by that name.},
 		110*,{@pemit %#=You do not have access to that job.},
 		1110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		11110*,{@pemit %#=That action is not available for that job.},
 		{
 			@pemit %#=You have changed the name of Job %0 to %1.;
 			&TITLE %q0=[secure(%1)];@trigger %va/TRIG_ADD=%q0,Renamed to '[secure(%1)]'.,%#,NAM;
@@ -517,6 +555,7 @@ $+job/publish *:
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[u(%va/FN_HASATTRP,%q0,PUBLIC)]
 		[not(u(%va/IS_LOCKED,%q0,%#))]
+		[udefault(%q0/PUB_ACCESS,1,%#)]
 		[eq(u(%q0/PUBLISH),1)]
 		=
 		0*,@@,
@@ -525,7 +564,8 @@ $+job/publish *:
 		1110*,{@pemit %#=You do not have access to that job.},
 		11110*,{@pemit %#=That job is not in a bucket that is accessible to +myjobs, so publication is moot.},
 		111110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
-		1111110*,
+		1111110*,{@pemit %#=That action is not available for that job.},
+		11111110*,
 		{
 			@pemit %#=You have published Job %0.;
 			&PUBLISH %q0=1;
@@ -553,6 +593,7 @@ $+job/publish *=*:
 		[not(u(%va/IS_LOCKED,%q0,%#))]
 		[u(%va/IS_PUBLIC,%q0)]
 		[u(%va/FN_HASATTRP,%q0,COMMENT_%1)]
+		[udefault(%q0/ASN_ACCESS,1,%#)]
 		[hasflag(%q0/COMMENT_%1,no_inherit)]
 		=
 		0*,{@pemit %#=Permission denied.},
@@ -561,7 +602,8 @@ $+job/publish *=*:
 		1110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
 		11110*,{@pemit %#=That job is not in a bucket that is accessible to +myjobs, so publication is moot.},
 		111110*,{@pemit %#=That is not a valid comment number.},
-		1111110*,
+		1111110*,{@pemit %#=That action is not available for that job.},
+		11111110*,
 		{
 			@pemit %#=You have published Comment %1 on Job %0.;
 			@set %q0/COMMENT_%1=no_inherit;
@@ -607,12 +649,14 @@ $+job/set *=*:
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[and(isnum(%q2),gt(%q2,-1),lt(%q2,7))]
 		[not(u(%va/IS_LOCKED,%q0,%#))]
+		[udefault(%q0/STA_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=That is not a valid job.},
 		110*,{@pemit %#=You do not have access to that job.},
 		1110*,{@pemit %#=That is an invalid setting. Valid job settings are:%r[u(%va/FN_ITEMIZE,lcstr(%qa))].},
 		11110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		111110*,{@pemit %#=That action is not available for that job.},
 		{
 			@pemit %#=You set Job Number [secure(%0)] to [setq(1,switch(%q2,0,ON HOLD,1,NEW,2,UNDERWAY,3,1/4 COMPLETE,4,1/2 COMPLETE,5,3/4 COMPLETE,COMPLETE))]%q1 status.;
 			&STATUS %q0=%q2;
@@ -632,12 +676,14 @@ $+job/source *=*:
 		[setq(1,map(%va/MAP_SOURCE,secure(%1)))]
 		[setq(2,member(%q1,#-1))]
 		[ifelse(gt(%q2,0),0,1)]
+		[udefault(%q0/SRC_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=There is no job by that number.},
 		10*,{@pemit %#=Permission denied.},
 		110*,{@pemit %#=Permission denied.},
 		1110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
 		11110*,{@pemit %#='[extract(secure(%1),%q2,1)]' is not a valid player.},
+		111110*,{@pemit %#=That action is not available for that job.},
 		{
 			&opened_by %q0=%q1;
 			@pemit %#=You have set job #%0 to have a source of [u(%va/FN_PLAYERLIST,%q0)].;
@@ -655,6 +701,7 @@ $+job/sumset */*=*:
 		[and(u(%va/CONFIG_ACCESS,%#),u(%q0/ACCESS_%1,%#))]
 		[not(u(%va/IS_LOCKED,%q0,%#))]
 		[u(%q0/PROCESS_%1,%2,%q0,%#)]
+		[udefault(%q0/SUM_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=There is no such job. See '[ansi(h,+jobs)]' for a list of valid jobs.},
@@ -669,6 +716,7 @@ $+job/sumset */*=*:
 		1110*,{@pemit %#=You either can not use the +job/sumset command, or set that parameter.},
 		11110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
 		111110*,{@pemit %#=[u(%q0/ERROR_%1%q2)]},
+		1111110*,{@pemit %#=That action is not available for that job.},
 		{
 			@trigger %va/TRIG_BROADCAST=%q0,%#,SUM,[ucstr(%1)];
 			&%q3 %q0=%q1;
@@ -703,11 +751,13 @@ $+job/tag *:
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[not(u(%va/IS_LOCKED,%q0,%#))]
+		[udefault(%q0/TAG_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=That is an invalid job number.},
 		110*,{@pemit %#=You do not have access to that job.},
 		1110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		11110*,{@pemit %#=That action is not available for that job.},
 		{
 			@switch 
 			[gt(strlen(%q6),0)]=1,
@@ -736,8 +786,8 @@ $+job/trans *=*:
 	[isdbref(%q0)]
 	[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 	[isdbref(setr(1,u(%va/FN_FIND-BUCKET,%1)))]
-	[udefault(%q0/TRANS_ACCESS,1,%#)]
-	[udefault(%q1/TRANS_ACCESS,1,%#)]
+	[udefault(%q0/TRN_ACCESS,1,%#)]
+	[udefault(%q1/TRN_ACCESS,1,%#)]
 	[not(u(%va/IS_LOCKED,%q0,%#))]
 	=
 	0*,{@pemit %#=Permission denied.},
@@ -765,11 +815,13 @@ $+job/unlock *:
 	[isdbref(%q0)]
 	[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 	[u(%va/FN_HASATTRP,%q0,LOCKED)]
+	[udefault(%q0/UNL_ACCESS,1,%#)]
 	=
 	0*,{@pemit %#=Permission denied.},
 	10*,{@pemit %#=That is an invalid job number.},
 	110*,{@pemit %#=You do not have access to that job.},
 	1110*,{@pemit %#=That job is not locked.},
+	11110*,{@pemit %#=That action is not available for that job.},
 	{
 		@pemit %#=You have unlocked job %0.;
 		&LOCKED %q0=;
@@ -807,11 +859,13 @@ $+job/untag *:
 	[isdbref(%q0)]
 	[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 	[not(u(%va/IS_LOCKED,%q0,%#))]
+	[udefault(%q0/TAG_ACCESS,1,%#)]
 	=
 	0*,{@pemit %#=Permission denied.},
 	10*,{@pemit %#=That is an invalid job number.},
 	110*,{@pemit %#=You do not have access to that job.},
 	1110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+	11110*,{@pemit %#=That action is not available for that job.},
 	{
 		@switch 
 		[gt(strlen(%q6),0)]=1,
