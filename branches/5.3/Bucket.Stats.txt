@@ -1,0 +1,42 @@
+#
+# Issue 12 - Track COM/APR/DEL/DNY stats for +bucket/info
+#
+&DISPLAY_BUCKET2 Job Database <JD>=
+	[rjust(ansi(h,Players:),20)] %(Connected players with access to this bucket)%r
+	[u(%va/fn_columns,
+		[u(%va/fn_trim,
+			squish(
+				iter(
+					edit(
+						objeval(%#,lwho()),
+						%b,|
+					),
+					ifelse(
+						and(
+							u(%va/HAS_ACCESS,##),
+							u(%va/FN_ACCESSCHECK,%q0,##)
+						),
+						name(##),
+					),
+					|,|
+				),
+				|
+			),
+			b,|
+		)],
+		15,|,21
+	)]
+	%r
+	%r
+	[rjust(ansi(h,Closure Stats:),20)]%b
+		[u(%va/FN_COLUMNS,
+			COM:[after(grab(get(%q0/LIST_STATS),COM|*),|)]%b
+			APR:[after(grab(get(%q0/LIST_STATS),APR|*),|)]%b
+			DNY:[after(grab(get(%q0/LIST_STATS),DNY|*),|)]%b
+			DEL:[after(grab(get(%q0/LIST_STATS),DEL|*),|)],
+		15,
+		%b
+		)]
+-
+
+
