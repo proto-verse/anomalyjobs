@@ -16,8 +16,8 @@
 #
 # This patch also contains per-bucket action code permissions, if applicable.
 #
-# If <action>_ACCESS exists on the bucket, people cannot create in that bucket unless
-# it returns 1. If it does not exist, it defaults to 1.
+# If <action>_ACCESS exists on the bucket, people cannot perform that action on a job
+# unless it returns 1. If it does not exist, it defaults to 1.
 #
 # --------------------------------------------------------------------------------------
 
@@ -38,7 +38,7 @@ $+job/add *=*:
 		11110*,{@pemit %#=That action is not available for that job.},
 		{
 			@pemit %#=Comments to job number %0 added.;
-			&tagged_for %q0=[setdiff(get(%q0/tagged_for),%#)];
+			&TAGGED_FOR %q0=[setdiff(get(%q0/TAGGED_FOR),%#)];
 			@trigger %va/TRIG_ADD=%q0,%1,%#,ADD;
 			@trigger %va/TRIG_BROADCAST=%q0,%#,ADD
 		}
@@ -275,7 +275,7 @@ $+job/deny *=*:
 		{
 			@pemit %#=[u(%va/FN_ADDSTAT_ART,parent(%q0),%q0)][u(%va/FN_ADDSTAT_ART,%vc,%q0)]You have denied job #%0.;
 			@trigger %va/TRIG_BROADCAST=%q0,%#,DNY;
-			@trigger %va/TRIG_ADD=%q0,[u(%va/fn_strtrunc,%1,get(%va/BUFFER))],%#,DNY;
+			@trigger %va/TRIG_ADD=%q0,[u(%va/FN_STRTRUNC,%1,get(%va/BUFFER))],%#,DNY;
 			@trigger [parent(%q0)]/HOOK_DENY=%q0,%#;
 			@trigger %vb/TRIG_DENY=%0,%#,%1,[get(%q0/TITLE)];
 			@trigger %va/TRIG_DESTROY=%q0
@@ -633,7 +633,7 @@ $+job/query */*=*:
 				*0*,{@pemit %#=There is a problem with the player list.},
 				{
 					@pemit %#=[setq(a,map(%va/MAP_PMATCH,%0,%b,|))]You have sent a query to '%0' regarding '%1'.;
-					@trigger %va/TRIG_CREATE=%#,locate(%vc,QUERY,i),2,[u(%va/fn_strtrunc,secure(%1),30)],Queried [u(%va/FN_ITEMIZE,map(%va/MAP_NAME,%qa,|,|),|)]:%r%r[u(%va/fn_strtrunc,%2,get(%va/BUFFER))],[edit(%qa,|,%b)],,0
+					@trigger %va/TRIG_CREATE=%#,locate(%vc,QUERY,i),2,[u(%va/FN_STRTRUNC,secure(%1),30)],Queried [u(%va/FN_ITEMIZE,map(%va/MAP_NAME,%qa,|,|),|)]:%r%r[u(%va/FN_STRTRUNC,%2,get(%va/BUFFER))],[edit(%qa,|,%b)],,0
 				}
 		}
 -
