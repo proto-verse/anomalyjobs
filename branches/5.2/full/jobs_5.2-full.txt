@@ -478,7 +478,7 @@
 @@
 &CHROME_SKIN Job Database <JD>=1
 &CHROME_BANNER Job Database <JD>=%r[setq(0,%0)][setq(x,u(%va/FN_ITEMIZE,map(MAP_NAME,get(%q0/OPENED_BY),%b,|),|))][ljust([rjust(ansi(hc,Bucket:),10)]%b[u(%va/FN_BUCKETNAME,%q0)],40)][rjust(ansi(hc,Due On:),12)]%b[ifelse(get(%q0/DUE_ON),ifelse(gt(secs(),get(%q0/DUE_ON)),OVERDUE!,convsecs(get(%q0/DUE_ON))),-)]%r[ljust([rjust(ansi(hc,Title:),10)]%b[get(%q0/TITLE)],40)][rjust(ansi(hc,Status:),12)]%b[switch(get(%q0/PRIORITY),1,Green,2,Yellow,3,Red)]%b%([switch(get(%q0/STATUS),0,On Hold,1,New,2,Underway,3,25%%,4,50%%,5,75%%,6,100%%,?)]%)%r[ljust([rjust(ansi(hc,Opened On:),10)]%b[convsecs(get(%q0/OPENED_ON))],40)][rjust(ansi(hc,Assigned To:),12)]%b[ifelse(isdbref(get(%q0/ASSIGNED_TO)),name(get(%q0/ASSIGNED_TO)),Nobody)]%r[rjust(ansi(hc,Opened By:),10)]%b%qx
-&CHROME_BREAK Job Database <JD>=[repeat(_,79)]
+&CHROME_BREAK Job Database <JD>=switch(%0,,repeat(_,79),rjust(%[%0%],79,_))
 &CHROME_FLAGS Job Database <JD>=[edit(u(%va/fn_trim,squish([ifelse(u(me/IS_LOCKED,%0),%b[ansi(hr,ifelse(u(%va/fn_hasattrp,%0,CHECKOUT),CHECKED_OUT,LOCKED))]%b,)][ifelse(u(me/IS_PUBLIC,%0),%bMYJOBS%b,)][ifelse(u(me/IS_PUBLISHED,%0),%bPUBLISHED%b,)][ifelse(u(me/IS_TAGGED,%0),%bTAGS%b,)])),%b,%b-%b)]
 &CHROME_FOOTER Job Database <JD>=%r[switch(%0,,[repeat(~,79)],[repeat(~,sub(73,strlen(%0)))]|[ansi(Chw,%b[stripansi(%0)]%b)]|~~)]
 &CHROME_HEADER Job Database <JD>=[switch(%0,,[repeat(_,79)],__|[ansi(Chw,%b%0%b)]|[repeat(_,sub(73,strlen(%0)))])]
