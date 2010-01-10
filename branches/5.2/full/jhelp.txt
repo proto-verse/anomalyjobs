@@ -704,7 +704,6 @@
   A player must pass HAS_ACCESS before the other locks are applied.
   
   Access to buckets are set at the bucket level (see 'baccess').
-  You can also restrict actions by bucket (see 'aaccess').
 
   See also: baccess
 & reports
