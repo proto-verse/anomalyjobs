@@ -1,5 +1,6 @@
 #
 # Issue 12 - Track COM/APR/DEL/DNY stats for +bucket/info
+# Merged into 5.2.
 #
 &DISPLAY_BUCKET Job Database <JD>=
 	[rjust(ansi(h,Name:),20)] [name(%q0)] 
@@ -20,8 +21,8 @@
 	%(Job system will post to these boards%)%r
 	[u(%va/fn_columns,
 		Complete: [u(%q0/POST_COMPLETE)]|
-			Approve: [u(%q0/POST_APPROVE)]|
-			Deny: [u(%q0/POST_DENY)],
+		Approve: [u(%q0/POST_APPROVE)]|
+		Deny: [u(%q0/POST_DENY)],
 		16,|,21
 	)]
 	[ifelse(
@@ -58,8 +59,8 @@
 	%r
 	[rjust(ansi(h,Closure Stats:),20)]%b
 		[ljust(Completed: [after(grab(get(%q0/LIST_STATS),COM|*),|)],16)]
-		[ljust(Approved: [after(grab(get(%q0/LIST_STATS),APR|*),|)],16)]
 		[ljust(Deleted: [after(grab(get(%q0/LIST_STATS),DEL|*),|)],16)]
+		[ljust(Approved: [after(grab(get(%q0/LIST_STATS),APR|*),|)],16)]
 		Denied: [after(grab(get(%q0/LIST_STATS),DNY|*),|)]
 	%r
 	[rjust(ansi(h,Desc:),20)] 
@@ -90,9 +91,6 @@
 			)],
 	)]
 -
-
-
-
 
 &DISPLAY_BUCKET2 Job Database <JD>=
 	[rjust(ansi(h,Players:),20)] %(Connected players with access to this bucket)%r
