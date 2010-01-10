@@ -146,7 +146,7 @@
 -
 &FN_WRAP-L Job Database <JD>=
 	switch(first(version()),PennMUSH,
-		%3[wrap(%0,%1,%1,%R%3)],
+		%2[wrap(%0,%1,%1,%R%2)],
 		wrap(%0,%1,l,%2)
 	)
 -
