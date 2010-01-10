@@ -123,6 +123,7 @@
 @@
 @pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 @@
+&BUCKET_HEADER Job Database <JD>
 &DISPLAY_F Job Database <JD>=[ifelse(u(me/IS_LOCKED,%0),ifelse(u(%va/fn_hasattrp,%0,CHECKOUT),C,L),-)][ifelse(u(me/IS_PUBLIC,%0),M,-)][ifelse(u(me/IS_TAGGED,%0),T,-)][ifelse(u(me/IS_PUBLISHED,%0),P,-)]
 &DISPLAY_P Job Database <JD>=[ifelse(u(me/IS_LOCKED,%0),ifelse(u(%va/fn_hasattrp,%0,CHECKOUT),C,L),-)]
 &DISPLAY_S Job Database <JD>=[center(switch([u(%va/fn_hasattrp,%0,LOCKED)][u(%va/fn_hasattrp,%0,CHECKOUT)][get(%0/STATUS)],1*,LOCKED,01*,CHECKED,000,ON HOLD,001,NEW,002,UNDERWAY,003,1/4 DONE,004,1/2 DONE,005,3/4 DONE,006,COMPLETE,NEW),8)]

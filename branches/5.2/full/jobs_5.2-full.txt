@@ -230,7 +230,6 @@
 @@
 @Desc Job Database <JD>=%r[columns(sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
 @@
-&BUCKET_HEADER Job Database <JD>=[repeat(=,79)]%r[ansi(hc,[ljust(Bucket,8)]Description)]%r[repeat(-,79)]
 &CHARGRAPH Job Database <JD>=@+-/!*ox#.X$^`~O>
 &COLORGRAPH_1 Job Database <JD>=gG
 &COLORGRAPH_2 Job Database <JD>=yY
