@@ -131,16 +131,24 @@
 		)]
 		[ansi(y,|)]
 		%r
-		[wrap(
-			edit(
-				last(get(%1/%0),|),
-				@@PIPE@@,
-				|
-			),
-			69,
-			l,
-			[ansi(y,|[space(5)]|%b%b)])]%r[ansi(y,|_____|)]
+		[u(%va/FN_WRAP-L,
+				edit(
+					last(get(%1/%0),|),
+					@@PIPE@@,
+					|
+				),
+				69,
+				ansi(y,|[space(5)]|%b%b)
 		)]
+		%r
+		[ansi(y,|_____|)]
+	)]
+-
+&FN_WRAP-L Job Database <JD>=
+	switch(first(version()),PennMUSH,
+		%3[wrap(%0,%1,%1,%R%3)],
+		wrap(%0,%1,l,%2)
+	)
 -
 &LCARS_JOBSHEADER Job Database <JD>=
 	localize(
@@ -355,7 +363,7 @@
 		[rjust(ansi(hc,Players:),10)]
 		%r
 		[setq(y,iter(lattr(%0/COMMENT_*),extract(get(%0/##),4,1,|)))]
-		[columns(%qy,20,%b,5)]
+		[u(%va/FN_COLUMNS,%qy,20,%b,5)]
 	)]
 -
 &FN_SECS2SD Job Database <JD>=
