@@ -517,6 +517,9 @@
 @@ -------------------------------------------------------------------
 @switch first(version())=RhostMUSH,{&TRIG_MAIL Job Tracker=@mail %[remove%(%%0,owner%(me%)%)%]=%%1/%%2},PennMUSH,{&TRIG_MAIL Job Tracker=@mail %[remove%(%%0,owner%(me%)%)%]=%%1/%%2},{&TRIG_MAIL Job Tracker=@mail/quick %[remove%(%%0,owner%(me%)%)%]/%%1=%%2}
 &TRIG_POST Job Tracker=+bbpost %0/%1=%2
+@cpattr %#/JOB_VA=Job Tracker/VA
+@cpattr %#/JOB_VB=Job Tracker/VB
+@cpattr %#/JOB_VC=Job Tracker/VC
 @@
 @@ -------------------------------------------------------------------
 @@ Job Parent Object <JPO>
