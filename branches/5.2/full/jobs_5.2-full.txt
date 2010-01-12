@@ -9,6 +9,7 @@
 @@ Maintained by: Halmar@Gamma One (grey419@gmail.com)
 @@  Contributors: Firestorm @ Ephemera (+myjobs, /tags)
 @@                Ian @ MUX (Pies)
+@@                Minion@Crossroads (Compatibility & much more)
 @@
 @@ Platforms supported: MUX 2.x, MUSH 3, PennMUSH, RhostMUSH
 @@ Requirements: Myrddin's BBS, @mail system.
@@ -17,96 +18,23 @@
 @@ entirely at your own risk. Author is not liable for any damages, real or
 @@ implied. It is available free to benefit the online text game community at
 @@ large.
+@@
 @@ ===============================================================================
 @@
 @@ Installation Instructions
 @@
-@@ PLEASE READ ALL OF THIS INSTALL FILE. There are configuration settings toward
-@@ the end that allow you to change the access restrictions of the +jobs system
-@@ as well as other configuration options.
+@@ Please see the README file for very important installation instructions. Be
+@@ sure to read REAME.<dist> to see if there is any information necessary for your
+@@ codebase.
 @@
-@@ This file must be installed with a Wizard character. It is best if the owner is
-@@ not an account that is regularly logged into, as the code creates and destroys
-@@ objects dynamically. This can get spammy for whomever owns the code.
-@@ 
-@@ This code REQUIRES Myrddin's BBS to be installed, as it uses the BBS to post 
-@@ completed/approved/denied jobs to. So long as your BBS is unmodified it should
-@@ work without problems. There is no need to configure the BBS or create any 
-@@ bboards, as it will work its magic automatically. It also requires hardcoded 
-@@ @mail at this time. It will automatically set up two BBS boards to use with the
-@@ system - a public read-only BBS for game-wide progress tracking, and a private,
-@@ staff-only board for privately tracking player requests and other issues.
+@@ Also, review this installation document in full, there may be paramaters that
+@@ you wish to change.
 @@
-@@ As an optional feature, you can post character application information to the
-@@ +jobs board, and have your approval queue attached to the board. However,
-@@ you must provide your own @trigger for TRIG_APPLY on the database object, run
-@@ when a new player finished character generation. This trigger puts a character
-@@ application into the Jobs system. To add this functionality to your game, you
-@@ must add the following code to your 'please approve me' command:
-@@
-@@     @trigger <Job Database>/TRIG_APPLY=<player DB# to be approved>
-@@
-@@ To change the information presented to player upon application submission,
-@@ see the APPS bucket setup.
-@@
-@@ This script requires no modification so long as used on the servers listed
-@@ above and you want the behavior to be for staff-only. 
-@@
-@@ On MUSH 3 installations, attribute limits have been cut to 4k due to possible
-@@ corruption issues of attributes over 4096 bytes in size (a GDBM database
-@@ issue, not an issue with Anomaly Jobs). Some debate exists on this point, but
-@@ rather to be safe than sorry, I've installed a buffer limit for 4k on MUSH 3
-@@ and 8k on MUX. If you use a MUSH 3 install, we do not recommend that you change
-@@ the buffer limit (on the Database object as BUFFER), but it can be done if you
-@@ are sure you won't have creeping data death. Modify at your own risk.
-@@
-@@ Jobs are stored in buckets, which is a method of organization that keeps jobs
-@@ sorted in their proper locations. Jobs are parented to its bucket, allowing the
-@@ bucket settings to cascade down to job level.
-@@
-@@ The system has several buckets already installed, but you may wish to add more.
-@@ You can add buckets with the +bucket/add command (see the +help files).
-@@
-@@ ADMIN   General Administration issues.
-@@ APPS    Player Applications
-@@ BUILD   Building issues and typos (Required bucket).
-@@ CGEN    Character Generation issues.
-@@ CODE    For coding issues and bug reports (Required bucket).
-@@ FEEP    A hidden bucket for creeping features aka feeping creatures.
-@@ FORUM   A discussion forum.
-@@ PITCH   Plot and game idea pitches (Required bucket).
-@@ PUB     Public jobs (Jobs in bucket appear in everyone's +myjobs list).
-@@ QUERY   Player queries (Required bucket).
-@@ REQ     Player requests (Required bucket).
-@@ RP      Hidden bucket for storing future plots.
-@@ TECH    Technology issues, such as weapon object distribution, etc.
-@@ THEME   Game thematic issues.
-@@ TPS     Curringly running plots.
-@@
-@@ A bucket name is 1-5 letters long. WoD games might want to add VAMP, GAROU, 
-@@ MAGE, FAE, etc.
-@@ 
-@@ A job in the GOING bucket is waiting to be destroyed on the next database
-@@ check. Using /trans to send the job to a new bucket will save it.
-@@
-@@ A job with a bucket of ERROR is missing its parent information. You can
-@@ /trans the job to fix the error.
+@@ ===============================================================================
 @@
 @@ What's new?
 @@ 
-@@ The core code has been totally rewritten for power and flexibility.
-@@ Bucket handling - buckets are now objects, jobs are parented to them.
-@@ +jobs/reports - over 40 different reports (including average resolution times).
-@@ Skins - give your system a completely new look.
-@@ Summaries - Jobs can have user-created/customizable headers.
-@@ Action Hooks - All actions now have hook triggers.
-@@ Post/Mail Hooks - Posting and Mailing for any action.
-@@ Automation - Automate tasks using a @daily process or Cron trigger.
-@@ Two different styles of viewing new jobs (BBS style and Old Style)
-@@ +jhelp
-@@ Minor bug fixes.
-@@
-@@ I'll stop pretending that this will be the last version.
+@@ See the CHANGELOG file for new changes and updates.
 @@
 @@ ===============================================================================
 @@ 
@@ -675,8 +603,6 @@
 @tel FEEP=Job Parent Object <JPO>
 @@ -------------------------------------------------------------------
 @@ FORUM
-@@ This bucket did not exist in former installations. Creating new
-@@ bucket.
 @@ -------------------------------------------------------------------
 @create FORUM=10
 @Desc FORUM=Tabled discussion jobs. Feedback needed.
