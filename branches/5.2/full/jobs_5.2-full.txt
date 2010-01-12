@@ -24,8 +24,8 @@
 @@ Installation Instructions
 @@
 @@ Please see the README file for very important installation instructions. Be
-@@ sure to read REAME.<dist> to see if there is any information necessary for your
-@@ codebase.
+@@ sure to read README.<dist> to see if there is any information necessary for 
+@@ your codebase.
 @@
 @@ Also, review this installation document in full, there may be paramaters that
 @@ you wish to change.
