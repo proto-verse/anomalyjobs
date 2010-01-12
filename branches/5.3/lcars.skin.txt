@@ -187,20 +187,20 @@
 -
 &LCARS_FLAGS Job Database <JD>=
 	[ifelse(
-		u(me/IS_LOCKED,%0),
-		u(me/FN_FLAG,LOCKED,hr),
+		u(%va/IS_LOCKED,%0),
+		u(%va/FN_FLAG,LOCKED,hr),
 	)]
 	[ifelse(
-		u(me/IS_PUBLIC,%0),
-		u(me/FN_FLAG,Myjobs),
+		u(%va/IS_PUBLIC,%0),
+		u(%va/FN_FLAG,Myjobs),
 	)]
 	[ifelse(
-		u(me/IS_PUBLISHED,%0),
-		u(me/FN_FLAG,Published),
+		u(%va/IS_PUBLISHED,%0),
+		u(%va/FN_FLAG,Published),
 	)]
 	[ifelse(
-		u(me/IS_TAGGED,%0),
-		u(me/FN_FLAG,Tags),
+		u(%va/IS_TAGGED,%0),
+		u(%va/FN_FLAG,Tags),
 	)]
 -
 &LCARS_FOOTER Job Database <JD>=
@@ -322,7 +322,7 @@
 			[ansi(get(%va/LCARS_COLOR4),
 				[rest(convsecs(setr(x,extract(get(%1/%0),2,1,|))))]%b
 				/%bSD%b
-				[u(me/FN_SECS2SD,extract(get(%1/%0),2,1,|))]
+				[u(%va/FN_SECS2SD,extract(get(%1/%0),2,1,|))]
 			)]
 			[ansi(get(%va/LCARS_COLOR1),%])]
 		)]
