@@ -144,9 +144,7 @@ $+job/assign *=*:
 		}
 -
 #
-# Need to determine how to tag/untag
-# Currently this adds dbref of jgroup to the tag.  But how to untag?
-# Should it be individual (when read/untagged) or group?
+# Tagging/untagging a jgroup separates it into individuals
 #
 &CMD_JOB/TAG Job Global Object <JGO>=
 $+job/tag *:
@@ -156,21 +154,26 @@ $+job/tag *:
 				[setq(8,secure(first(%0,=)))]
 				[setq(9,secure(rest(%0,=)))],
 			[setq(8,secure(%0))][setq(9,%#)]
-		)]
-# Instead of setting %q7 to dbref of jgroup, should search all players and
-# add list of players by dbref?  
+		)] 
 		[setq(7,iter(%q9,
 			switch(itext(0),
-				+*,locate(%vb,itext(0),i),
-				pmatch(itext(0))			
+				+*,filter(
+					[locate(%vb,itext(0),i)]/ISMEMBER,
+					u(%va/fn_playerlist)					
+				),
+				pmatch(itext(0))
+			)
 		))]
 		[setq(6,
 			u(%va/fn_trim,
 				squish(
 					iter(%q9,
 						if(
-							not(isdbref(pmatch(itext(0)))),
-								I don't recognize '##' as a player.
+							not(or(
+								isdbref(pmatch(itext(0)))),
+								locate(%vb,itext(0),i)
+							),
+								I don't recognize '[itext(0)]' as a player or jgroup.
 						)
 					)
 				)
@@ -198,13 +201,93 @@ $+job/tag *:
 					@pemit %#={[name(%q0)] is already tagged for the named player(s): [iter(%q7,name(##))]}
 				},{
 					&tagged_for %q0=[setunion(get(%q0/tagged_for),%q7)];
-					@trigger %va/TRIG_ADD=%q0,Added tags for [setr(5,iter(%q7,name(##)))],%#,TAG,%q7;
+					@trigger %va/TRIG_ADD=%q0,Added tags for [setr(5,u(%va/fn_itemize,iter(%q7,name(##),%b,|),|))],%#,TAG,%q7;
 					@trigger %va/TRIG_BROADCAST=[parent(%q0)],[name(%q0)] updated - tagged by %n for %q5.;
-					@pemit %#={Job %q8 updated - tags added. Now tagged for: [iter(get(%q0/tagged_for),name(##))]}
+					@pemit %#={Job %q8 updated - tags added. Now tagged for: [u(%va/fn_itemize,
+					  iter(get(%q0/tagged_for),name(##),%b,|),|
+					)]}
 				}
 			}
 		}
 -
+
+&CMD_JOB/UNTAG Job Global Object <JGO>=
+$+job/untag *:
+	@switch 
+		[switch(strmatch(%0,*=*),
+			1,
+				[setq(8,secure(first(%0,=)))]
+				[setq(9,secure(rest(%0,=)))],
+			[setq(8,secure(%0))]
+			[setq(9,%#)]
+		)]
+		[setq(7,iter(%q9,
+			switch(itext(0),
+				+*,filter(
+					[locate(%vb,itext(0),i)]/ISMEMBER,
+					u(%va/fn_playerlist)					
+				),
+				pmatch(itext(0))
+			)
+		))]
+		[setq(6,
+			u(%va/fn_trim,
+				squish(
+					iter(%q9,
+						if(
+							not(or(
+								isdbref(pmatch(itext(0)))),
+								locate(%vb,itext(0),i)
+							),
+								I don't recognize '[itext(0)]' as a player or jgroup.
+						)
+					)
+				)
+			)
+		)]
+		[u(%va/HAS_ACCESS,%#)]
+		[setq(0,u(%va/FN_FIND-JOB,%q8))]
+		[isdbref(%q0)]
+		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
+		[not(u(%va/IS_LOCKED,%q0,%#))]
+		=
+		0*,{@pemit %#=Permission denied.},
+		10*,{@pemit %#=That is an invalid job number.},
+		110*,{@pemit %#=You do not have access to that job.},
+		1110*,{@pemit %#=That job is presently [ifelse(u(%va/fn_hasattrp,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		{
+			@switch 
+			[gt(strlen(%q6),0)]=1,
+			{
+				@pemit %#=%q6
+			},{
+				@switch 
+				[strlen(setinter(%q7,get(%q0/tagged_for)))]=0,
+				{
+					@pemit %#={[name(%q0)] is not tagged for any of the named player(s): [iter(%q7,name(##))]}
+				},{
+					&tagged_for %q0=[setdiff(get(%q0/tagged_for),%q7)];
+					@trigger %va/TRIG_ADD=%q0,Removed tags for [setr(5,u(%va/fn_itemize,iter(%q7,name(##),%b,|),|))],%#,TAG;
+					@trigger %va/TRIG_BROADCAST=[parent(%q0)],[name(%q0)] updated - untagged by %n for %q5.;
+					@pemit %#={Job %q8 updated - tags removed. Now tagged for: [u(%va/fn_itemize,
+					  iter(get(%q0/tagged_for),name(##),%b,|),|
+					)]}
+				}
+			}
+		}
+-
+
+#
+# Generates list of all players. Not actually that cpu intensive
+#
+&FN_PLAYERLIST Job Database <JD>=
+	switch(
+		first(version()),
+		PennMUSH,lsearch(all,type,player),
+		search(type=player)
+	)
+-
+
 #
 # Necessary to keep jgroups from being purged by TRIG_CLEAN
 #
