@@ -40,6 +40,27 @@ $+jgroup/delete +*:
 			@nuke %q0;@wait 0=@nuke %q0;
 		}
 -
+
+&CMD_JGROUP/INFO Job Global Object <JGO>=
+$+jgroup/info +*:
+	@switch 
+		[u(%va/FN_STAFFALL,%#)]
+		[setq(0,u(%va/FN_FIND-JGROUP,+%0))]
+		[isdbref(%q0)]
+		=
+		0*,{@pemit %#=Permission denied.},
+		10*,{@pemit %#=There is no jgroup by that name.},
+		{
+			@pemit %#=
+				[u(%va/FN_HEADER,JGroup Information For [name(%q0)])]%r
+				Description: [get(%q0/DESCRIBE)]%r
+				Members: [u(%va/FN_ITEMIZE,map(%va/MAP_NAME,
+					filter(%q0/ISMEMBER,u(%va/FN_ALLPLAYERS)),
+				%b,|),|)];
+			@pemit %#=[u(%va/FN_FOOTER)]
+		 }
+-
+
 #
 # Minimal functionality for now.  Does it deserve skin-based header?
 #
@@ -144,8 +165,57 @@ $+job/assign *=*:
 		}
 -
 #
-# Tagging/untagging a jgroup separates it into individuals
+# Query/Source/Tag/Untag a jgroup separates it into individuals
 #
+
+&CMD_JOB/QUERY Job Global Object <JGO>=
+$+job/query */*=*:
+	@switch 
+		[and(
+			u(%va/HAS_ACCESS,%#),
+			u(%va/MAIL_ACCESS,%#)
+		)]
+		=
+		0*,{@pemit %#=Permission denied.},
+		{
+			@switch 
+				[setq(1,map(%va/MAP_SOURCE,secure(%0)))]
+				[setq(2,member(%q1,#-1))]
+				[ifelse(gt(%q2,0),0,1)]
+				=
+				0,{@pemit %#='[extract(secure(%0),%q2,1)]' is not a valid player or jgroup.},
+				{
+					@pemit %#=You have sent a query to '%0' regarding '%1'.;
+					@trigger %va/TRIG_CREATE=%#,locate(%vc,QUERY,i),2,[u(%va/fn_strtrunc,secure(%1),30)],Queried [u(%va/FN_ITEMIZE,map(%va/MAP_NAME,%q1,%b,|),|)]:%r%r[u(%va/fn_strtrunc,%2,get(%va/BUFFER))],%q1,,0
+				}
+		}
+-
+
+&CMD_JOB/SOURCE Job Global Object <JGO>=
+$+job/source *=*:
+	@switch 
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
+		[isdbref(%q0)]
+		[u(%va/HAS_ACCESS,%#)]
+		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
+		[not(u(%va/IS_LOCKED,%q0,%#))]
+		[setq(1,map(%va/MAP_SOURCE,secure(%1)))]
+		[setq(2,member(%q1,#-1))]
+		[ifelse(gt(%q2,0),0,1)]
+		=
+		0*,{@pemit %#=There is no job by that number.},
+		10*,{@pemit %#=Permission denied.},
+		110*,{@pemit %#=Permission denied.},
+		1110*,{@pemit %#=That job is presently [ifelse(u(%va/fn_hasattrp,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		11110*,{@pemit %#='[extract(secure(%1),%q2,1)]' is not a valid player or jgroup.},
+		{
+			&opened_by %q0=%q1;
+			@pemit %#=You have set job #%0 to have a source of [u(%va/FN_PLAYERLIST,%q0)].;
+			@trigger %va/TRIG_ADD=%q0,Source changed to [u(%va/FN_PLAYERLIST,%q0)].,%#,SRC;
+			@trigger %va/TRIG_BROADCAST=[parent(%q0)],Job %0 source changed by %n.
+		}
+-
+
 &CMD_JOB/TAG Job Global Object <JGO>=
 $+job/tag *:
 	@switch 
@@ -159,7 +229,7 @@ $+job/tag *:
 			switch(itext(0),
 				+*,filter(
 					[locate(%vb,itext(0),i)]/ISMEMBER,
-					u(%va/fn_playerlist)					
+					u(%va/FN_ALLPLAYERS)					
 				),
 				pmatch(itext(0))
 			)
@@ -225,7 +295,7 @@ $+job/untag *:
 			switch(itext(0),
 				+*,filter(
 					[locate(%vb,itext(0),i)]/ISMEMBER,
-					u(%va/fn_playerlist)					
+					u(%va/FN_ALLPLAYERS)					
 				),
 				pmatch(itext(0))
 			)
@@ -280,7 +350,7 @@ $+job/untag *:
 #
 # Generates list of all players. Not actually that cpu intensive
 #
-&FN_PLAYERLIST Job Database <JD>=
+&FN_ALLPLAYERS Job Database <JD>=
 	switch(
 		first(version()),
 		PennMUSH,lsearch(all,type,player),
@@ -305,5 +375,32 @@ $+job/untag *:
 	or(
 			hastype(%0,player),
 			member(lcon(%vb),%0)
+	)
+-
+
+&FIL_MINE Job Database <JD>=
+	gt(member(
+		[switch(
+			loc(get(%0/assigned_to)),
+			%vb,
+			filter(
+				[get(%0/assigned_to)]/ISMEMBER,
+				u(%va/FN_ALLPLAYERS)					
+			),
+			get(%0/assigned_to)
+		)] [get(%0/tagged_for)],
+	%#),0)
+-
+
+#
+# Expands player list for +job/source
+#
+&MAP_SOURCE Job Database <JD>=
+	switch(%0,
+		+*,filter(
+			[locate(%vb,%0,i)]/ISMEMBER,
+			u(%va/FN_ALLPLAYERS)					
+		),
+		pmatch(%0)
 	)
 -
