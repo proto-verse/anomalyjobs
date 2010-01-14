@@ -2,7 +2,7 @@
 #
 # jgroups.txt and bletters.txt merge for 5.3
 #
-# by widdis and Starfleet
+# by Minion@Crossroads and Starfleet
 #
 # ----------------------------------------------------------------
 
@@ -10,30 +10,34 @@
 $+jgroups:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
+		[words(lcon(%vb))]
 		=
 		0*,{@pemit %#=Permission denied.}
+		00*,{@pemit %#=No jgroups have been defined.}
 		,{
 			@pemit %#=[ljust(JGroup,15)]Description;
 			@pemit %#=
 				[iter(
 					sortby(%va/SORTBY_NAME,lcon(%vb)),
-					[ljust(name(##),15)][get(##/describe)],
+					[ljust(name(##),15)][get(##/Desc)],
 					%B,%R
 				)];
 		}
 -
 
 &CMD_JGROUP/CREATE Job Global Object <JGO>=
-$+jgroup/create +*=*:
+$+jgroup/create *=*:
 	@switch 
 		[u(%va/FN_WIZONLY,%#)]
 		[setq(0,u(%va/FN_FIND-JGROUP,%0))]
 		[not(isdbref(%q0))]
+		[not(strmatch(%0,+*))]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=There is already a jgroup by that name.},
+		110*,{@pemit %#=Jgroup names must begin with +.},
 		{
-			@pemit %#=You have created a jgroup named +[capstr(%0)].[setq(0,create(+[capstr(%0)],10))] Use %q0/ISMEMBER to define a function indicating membership in the jgroup.;
+			@pemit %#=You have created a jgroup named %0.[setq(0,create(%0,10))] Use %q0/ISMEMBER to define a function indicating membership in the jgroup.;
 			@tel %q0=%vb;
 			@desc %q0=[secure(%1)];
 			&ISMEMBER %q0=t\(member\(v\(MEMBERLIST\)\,\%0\)\);
@@ -51,26 +55,26 @@ $+jgroup/create +*=*:
 -
 
 &CMD_JGROUP/DELETE Job Global Object <JGO>=
-$+jgroup/delete +*:
+$+jgroup/delete *:
 	@switch 
 		[u(%va/FN_WIZONLY,%#)]
-		[setq(0,u(%va/FN_FIND-JGROUP,+%0))]
+		[setq(0,u(%va/FN_FIND-JGROUP,%0))]
 		[isdbref(%q0)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=There is no jgroup by that name.},
 		{
-			@pemit %#=You have deleted the jgroup named +[capstr(%0)].;
+			@pemit %#=You have deleted the jgroup named %0.;
 			@set %q0=DESTROY_OK;
 			@nuke %q0;@wait 0=@nuke %q0;
 		}
 -
 
 &CMD_JGROUP/INFO Job Global Object <JGO>=
-$+jgroup/info +*:
+$+jgroup/info *:
 	@switch 
 		[u(%va/FN_STAFFALL,%#)]
-		[setq(0,u(%va/FN_FIND-JGROUP,+%0))]
+		[setq(0,u(%va/FN_FIND-JGROUP,%0))]
 		[isdbref(%q0)]
 		=
 		0*,{@pemit %#=Permission denied.},
@@ -78,19 +82,19 @@ $+jgroup/info +*:
 		{
 			@pemit %#=
 				[u(%va/FN_HEADER,JGroup Information For [name(%q0)])]%r
-				Description: [get(%q0/DESCRIBE)]%r
+				Description: [get(%q0/Desc)]%r
 				Members: [u(%va/FN_ITEMIZE,map(%va/MAP_NAME,
-					filter(%q0/ISMEMBER,u(%va/FN_ALLPLAYERS)),
+					u(%va/FN_JGROUPMEMBERS,%q0),
 				%b,|),|)];
 			@pemit %#=[u(%va/FN_FOOTER)]
 		}
 -
 &CMD_JGROUP/MEMBER Job Global Object <JGO>=
-$+jgroup/member *=+*:
+$+jgroup/member *=*:
 	@switch 
 		[u(%va/FN_WIZONLY,%#)]
-		[setq(0,num(*%0))]
-		[setq(1,u(%va/FN_FIND-JGROUP,+%1))]
+		[setq(0,pmatch(%0))]
+		[setq(1,u(%va/FN_FIND-JGROUP,%1))]
 		[isdbref(%q0)]
 		[isdbref(%q1)]
 		[u(%va/HAS_ACCESS,%q0)]
@@ -181,18 +185,30 @@ $+job/assign *=*:
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
 		[not(u(%va/IS_LOCKED,%q0,%#))]
 		[udefault(%q0/ASN_ACCESS,1,%#)]
-		[ifelse(
-			%q2,
+		[switch(
 			1,
+			%q2,1,
+			strmatch(%1,+*),
+			[setq(3,u(%va/FN_JGROUPMEMBERS,%q1))]
+			[setq(4,iter(
+				%q3,
+				u(%va/FN_ACCESSCHECK,parent(%q0),itext(0))
+			))]
+			[setq(5,member(%q4,0))]
+			[not(gt(%q5,0))],
 			u(%va/FN_ACCESSCHECK,parent(%q0),%q1)
-		)]
+		)] 
 		=0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=There is no player or jgroup by that name.},
 		110*,{@pemit %#=That is not a valid job number.},
 		1110*,{@pemit %#=You do not have access to that job.},
 		11110*,{@pemit %#=That job is presently [ifelse(u(%va/fn_hasattrp,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
 		111110*,{@pemit %#=That action is not available on that job.},
-		1111110*,{@pemit %#=[name(%q1)] does not have access to that bucket.},
+		1111110*,{@pemit %#=[ifelse(
+			strmatch(%1,+*),
+			[name(%q1)] member [name(extract(%q3,%q5,1))],
+			name(%q1)
+		)] does not have access to that bucket.},
 		{
 			@pemit %#=You have assigned Job number %0 to [ifelse(isdbref(%q1),name(%q1),nobody)].;
 			&ASSIGNED_TO %q0=[ifelse(%q2,,%q1)];
@@ -735,7 +751,7 @@ $+job/query */*=*:
 			@switch 
 				[setq(1,map(%va/MAP_SOURCE,secure(%0)))]
 				[setq(2,member(%q1,#-1))]
-				[ifelse(gt(%q2,0),0,1)]
+				[not(gt(%q2,0))]
 				=
 				0,{@pemit %#='[extract(secure(%0),%q2,1)]' is not a valid player or jgroup.},
 				{
@@ -781,7 +797,7 @@ $+job/source *=*:
 		[not(u(%va/IS_LOCKED,%q0,%#))]
 		[setq(1,map(%va/MAP_SOURCE,secure(%1)))]
 		[setq(2,member(%q1,#-1))]
-		[ifelse(gt(%q2,0),0,1)]
+		[not(gt(%q2,0))]
 		[udefault(%q0/SRC_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=There is no job by that number.},
@@ -841,10 +857,7 @@ $+job/tag *:
 		)] 
 		[setq(7,iter(%q9,
 			switch(itext(0),
-				+*,filter(
-					[u(%va/FN_FIND-JGROUP,itext(0))]/ISMEMBER,
-					u(%va/FN_ALLPLAYERS)					
-				),
+				+*,u(%va/FN_JGROUPMEMBERS,u(%va/FN_FIND-JGROUP,itext(0))),
 				pmatch(itext(0))
 			)
 		))]
@@ -962,10 +975,7 @@ $+job/untag *:
 		)]
 		[setq(7,iter(%q9,
 			switch(itext(0),
-				+*,filter(
-					[u(%va/FN_FIND-JGROUP,itext(0))]/ISMEMBER,
-					u(%va/FN_ALLPLAYERS)					
-				),
+				+*,u(%va/FN_JGROUPMEMBERS,u(%va/FN_FIND-JGROUP,itext(0))),
 				pmatch(itext(0))
 			)
 		))]
@@ -1091,7 +1101,7 @@ $+job/untag *:
 -
 &BLETTER_APR Job Parent Object <JPO>=[name(%0)] has been approved by [name(%1)].
 -
-&BLETTER_ASN Job Parent Object <JPO>=[name(%0)] has been assigned to [switch(%2,nobody,name(%2))] by [name(%1)].
+&BLETTER_ASN Job Parent Object <JPO>=[name(%0)] has been assigned to [switch(%2,,nobody,name(%2))] by [name(%1)].
 -
 &BLETTER_CKI Job Parent Object <JPO>=[name(%0)] has been checked in by [name(%1)].
 -
@@ -1141,33 +1151,22 @@ $+job/untag *:
 -
 
 #
-# Generates list of all players. Not actually that cpu intensive
+# Generates list players in a +jgroup. 
 #
-# search() on MUX must be done in discreet chunks, otherwise games
-# with large databases will flood the function and break it.
-#
-&FN_ALLPLAYERS Job Database <JD>=
+&FN_JGROUPMEMBERS Job Database <JD>=
 	switch(
 		first(version()),
-		PennMUSH,lsearch(all,type,player),
-		setunion(iter(
-			lnum(1,add(div(first(stats(all)),1000),1)),
-			search(
-				type=player,
-				sub(mul(##,1000),1000),
-				dec(mul(##,1000))
-			)
-		))
-
+		PennMUSH,lsearch(all,eplayers,\[u(%0/ISMEMBER,##)\]),
+		search(eplayer=\[u(%0/ISMEMBER,##)\])
 	)
 -
 
 &FN_FIND-JGROUP Job Database <JD>=
-	[localize(ifelse(
+	localize(ifelse(
 		strmatch(name(setr(0,locate(%vb,%0,i))),%0),
 		%q0,
 		#-1
-	))]
+	))
 -
 
 #
@@ -1195,10 +1194,7 @@ $+job/untag *:
 		[switch(
 			loc(get(%0/assigned_to)),
 			%vb,
-			filter(
-				[get(%0/assigned_to)]/ISMEMBER,
-				u(%va/FN_ALLPLAYERS)					
-			),
+			u(FN_JGROUPMEMBERS,get(%0/assigned_to)),
 			get(%0/assigned_to)
 		)] [get(%0/tagged_for)],
 	%#),0)
@@ -1209,10 +1205,7 @@ $+job/untag *:
 #
 &MAP_SOURCE Job Database <JD>=
 	switch(%0,
-		+*,filter(
-			[u(%va/FN_FIND-JGROUP,%0)]/ISMEMBER,
-			u(%va/FN_ALLPLAYERS)					
-		),
+		+*,u(FN_JGROUPMEMBERS,u(%va/FN_FIND-JGROUP,%0)),
 		pmatch(%0)
 	)
 -
