@@ -1,26 +1,122 @@
+# ----------------------------------------------------------------
 #
-# BLETTERS
+# jgroups.txt and bletters.txt merge for 5.3
 #
-# The idea is to give the user control over the broadcast triggers that the user has
-# over the other LETTER attributes. BLETTERS are broadcast letters.
+# by widdis and Starfleet
 #
-# TRIG_BROADCAST accepts the following arguments:
-# %0 - Job DB#
-# %1 - Enactor DB#
-# %2 - Three-letter action code
-# %3 - (Optional) Wild - handled however needed in BLETTER_*
-# %4 - (Optional) Wild - handled however needed in BLETTER_*
+# ----------------------------------------------------------------
+
+&CMD_JGROUPS Job Global Object <JGO>=
+$+jgroups:
+	@switch 
+		[u(%va/HAS_ACCESS,%#)]
+		=
+		0*,{@pemit %#=Permission denied.}
+		,{
+			@pemit %#=[ljust(JGroup,15)]Description;
+			@pemit %#=
+				[iter(
+					sortby(%va/SORTBY_NAME,lcon(%vb)),
+					[ljust(name(##),15)][get(##/describe)],
+					%B,%R
+				)];
+		}
+-
+
+&CMD_JGROUP/CREATE Job Global Object <JGO>=
+$+jgroup/create +*=*:
+	@switch 
+		[u(%va/FN_WIZONLY,%#)]
+		[setq(0,u(%va/FN_FIND-JGROUP,%0))]
+		[not(isdbref(%q0))]
+		=
+		0*,{@pemit %#=Permission denied.},
+		10*,{@pemit %#=There is already a jgroup by that name.},
+		{
+			@pemit %#=You have created a jgroup named +[capstr(%0)].[setq(0,create(+[capstr(%0)],10))] Use %q0/ISMEMBER to define a function indicating membership in the jgroup.;
+			@tel %q0=%vb;
+			@desc %q0=[secure(%1)];
+			&ISMEMBER %q0=t\(member\(v\(MEMBERLIST\)\,\%0\)\);
+			@set %q0=inherit !safe !halted !no_command;
+		}
+-
+
+@switch [first(version())]
+	=PennMUSH,{
+		@edit Job Global Object <JGO>/CMD_JGROUP/CREATE=inherit !safe !halted,wizard !safe !halt
+	},
+	TinyMUSH,{
+		@edit Job Global Object <JGO>/CMD_JGROUP/CREATE=!no_command,commands
+	};
+-
+
+&CMD_JGROUP/DELETE Job Global Object <JGO>=
+$+jgroup/delete +*:
+	@switch 
+		[u(%va/FN_WIZONLY,%#)]
+		[setq(0,u(%va/FN_FIND-JGROUP,+%0))]
+		[isdbref(%q0)]
+		=
+		0*,{@pemit %#=Permission denied.},
+		10*,{@pemit %#=There is no jgroup by that name.},
+		{
+			@pemit %#=You have deleted the jgroup named +[capstr(%0)].;
+			@set %q0=DESTROY_OK;
+			@nuke %q0;@wait 0=@nuke %q0;
+		}
+-
+
+&CMD_JGROUP/INFO Job Global Object <JGO>=
+$+jgroup/info +*:
+	@switch 
+		[u(%va/FN_STAFFALL,%#)]
+		[setq(0,u(%va/FN_FIND-JGROUP,+%0))]
+		[isdbref(%q0)]
+		=
+		0*,{@pemit %#=Permission denied.},
+		10*,{@pemit %#=There is no jgroup by that name.},
+		{
+			@pemit %#=
+				[u(%va/FN_HEADER,JGroup Information For [name(%q0)])]%r
+				Description: [get(%q0/DESCRIBE)]%r
+				Members: [u(%va/FN_ITEMIZE,map(%va/MAP_NAME,
+					filter(%q0/ISMEMBER,u(%va/FN_ALLPLAYERS)),
+				%b,|),|)];
+			@pemit %#=[u(%va/FN_FOOTER)]
+		}
+-
+&CMD_JGROUP/MEMBER Job Global Object <JGO>=
+$+jgroup/member *=+*:
+	@switch 
+		[u(%va/FN_WIZONLY,%#)]
+		[setq(0,num(*%0))]
+		[setq(1,u(%va/FN_FIND-JGROUP,+%1))]
+		[isdbref(%q0)]
+		[isdbref(%q1)]
+		[u(%va/HAS_ACCESS,%q0)]
+		[strmatch(get(%q1/ISMEMBER),*MEMBERLIST*)]
+		[u(%q1/ISMEMBER,%q0)]
+		=
+		0*,{@pemit %#=Permission denied.},
+		10*,{@pemit %#=There is no player by that name.},
+		110*,{@pemit %#=There is no jgroup by that name.},
+		1110*,{@pemit %#=That player does not have +jobs access.},
+		11110*,{@pemit %#=Membership in that jgroup is unaffected by this command.},
+		111110*,
+		{
+			@pemit %#=You have added [name(%q0)] to membership in the [name(%q1)] jgroup.;
+			&memberlist %q1=setunion(get(%q1/memberlist),%q0);
+		},
+		{
+			@pemit %#=You have removed [name(%q0)] from membership in the [name(%q1)] jgroup.;
+			&memberlist %q1=setdiff(get(%q1/memberlist),%q0);
+		}
+-
+
+
 #
-# --------------------------------------------------------------------------------------
-# PER-BUCKET ACTION PERMISSIONS
+# Minimal functionality for now.  Does it deserve skin-based header?
 #
-# This patch also contains per-bucket action code permissions, if applicable.
-#
-# If <action>_ACCESS exists on the bucket, people cannot perform that action on a job
-# unless it returns 1. If it does not exist, it defaults to 1.
-#
-# --------------------------------------------------------------------------------------
-# Missing, located in jgroups file: CMD_JOB/ASSIGN, CMD_JOB/QUERY, CMD_JOB/SOURCE, CMD_JOB/TAG, CMD_JOB/UNTAG
 
 &CMD_JOB/ADD Job Global Object <JGO>=
 $+job/add *=*:
@@ -68,6 +164,46 @@ $+job/approve *=*:
 			@trigger %va/TRIG_ADD=%q0,[u(%va/fn_strtrunc,%1,get(%va/BUFFER))],%#,APR;
 			@trigger [parent(%q0)]/HOOK_APPROVE=%q0,%#;
 			@trigger %va/TRIG_DESTROY=%q0
+		}
+-
+&CMD_JOB/ASSIGN Job Global Object <JGO>=
+$+job/assign *=*:
+	@switch 
+		[u(%va/HAS_ACCESS,%#)]
+		[setq(1,switch(%1,
+			+*,u(%va/FN_FIND-JGROUP,%1),
+			pmatch(%1)
+		))]
+		[setq(2,switch(%1,NONE,1,0))]
+		[or(isdbref(%q1),%q2)]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
+		[isdbref(%q0)]
+		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
+		[not(u(%va/IS_LOCKED,%q0,%#))]
+		[udefault(%q0/ASN_ACCESS,1,%#)]
+		[ifelse(
+			%q2,
+			1,
+			u(%va/FN_ACCESSCHECK,parent(%q0),%q1)
+		)]
+		=0*,{@pemit %#=Permission denied.},
+		10*,{@pemit %#=There is no player or jgroup by that name.},
+		110*,{@pemit %#=That is not a valid job number.},
+		1110*,{@pemit %#=You do not have access to that job.},
+		11110*,{@pemit %#=That job is presently [ifelse(u(%va/fn_hasattrp,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		111110*,{@pemit %#=That action is not available on that job.},
+		1111110*,{@pemit %#=[name(%q1)] does not have access to that bucket.},
+		{
+			@pemit %#=You have assigned Job number %0 to [ifelse(isdbref(%q1),name(%q1),nobody)].;
+			&ASSIGNED_TO %q0=[ifelse(%q2,,%q1)];
+			@trigger %va/TRIG_ADD=%q0,
+				[ifelse(
+					%q2,
+					Assignment removed.,
+					Assigned to [name(%q1)]
+				)].,
+				%#,ASN,%q1;
+			@trigger %va/TRIG_BROADCAST=%q0,%#,ASN,[ifelse(%q2,,%q1)]
 		}
 -
 &CMD_JOB/CHECKOUT Job Global Object <JGO>=
@@ -352,8 +488,8 @@ $+job/edit */*=*/*:
 		{
 			&COMMENT_%1 %q0=[extract(%q1,1,4,|)]|[edit(last(%q1,|),edit(%2,|,@@PIPE@@),edit(%3,|,@@PIPE@@))];
 			@pemit %#=Edited: [last(u(%q0/COMMENT_%1),|)];
-			@trigger %va/TRIG_ADD=%q0,Comment %1 edited by %n.,%#,EDT,[secure(%1)];
-			@trigger %va/TRIG_BROADCAST=%q0,%#,EDT
+			@trigger %va/TRIG_ADD=%q0,Comment %1 edited by %n.,%#,EDT,[objeval(%#,secure(%1))];
+			@trigger %va/TRIG_BROADCAST=%q0,%#,EDT,[objeval(%#,secure(%1))]
 		}
 -
 
@@ -505,7 +641,7 @@ $+job/name *=*:
 		{
 			@pemit %#=You have changed the name of Job %0 to %1.;
 			&TITLE %q0=[secure(%1)];@trigger %va/TRIG_ADD=%q0,Renamed to '[secure(%1)]'.,%#,NAM;
-			@trigger %va/TRIG_BROADCAST=%q0,%#,NAM
+			@trigger %va/TRIG_BROADCAST=%q0,%#,NAM,[secure(%1)]
 		}
 -
 
@@ -582,6 +718,33 @@ $+job/publish *=*:
 		}
 -
 
+#
+# Query/Source/Tag/Untag a jgroup separates it into individuals
+#
+
+&CMD_JOB/QUERY Job Global Object <JGO>=
+$+job/query */*=*:
+	@switch 
+		[and(
+			u(%va/HAS_ACCESS,%#),
+			u(%va/MAIL_ACCESS,%#)
+		)]
+		=
+		0*,{@pemit %#=Permission denied.},
+		{
+			@switch 
+				[setq(1,map(%va/MAP_SOURCE,secure(%0)))]
+				[setq(2,member(%q1,#-1))]
+				[ifelse(gt(%q2,0),0,1)]
+				=
+				0,{@pemit %#='[extract(secure(%0),%q2,1)]' is not a valid player or jgroup.},
+				{
+					@pemit %#=You have sent a query to '%0' regarding '%1'.;
+					@trigger %va/TRIG_CREATE=%#,locate(%vc,QUERY,i),2,[u(%va/fn_strtrunc,secure(%1),30)],Queried [u(%va/FN_ITEMIZE,map(%va/MAP_NAME,%q1,%b,|),|)]:%r%r[u(%va/fn_strtrunc,%2,get(%va/BUFFER))],%q1,,0
+				}
+		}
+-
+
 &CMD_JOB/SET Job Global Object <JGO>=
 $+job/set *=*:
 	@switch 
@@ -624,8 +787,8 @@ $+job/source *=*:
 		0*,{@pemit %#=There is no job by that number.},
 		10*,{@pemit %#=Permission denied.},
 		110*,{@pemit %#=Permission denied.},
-		1110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
-		11110*,{@pemit %#='[extract(secure(%1),%q2,1)]' is not a valid player.},
+		1110*,{@pemit %#=That job is presently [ifelse(u(%va/fn_hasattrp,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		11110*,{@pemit %#='[extract(secure(%1),%q2,1)]' is not a valid player or jgroup.},
 		111110*,{@pemit %#=That action is not available for that job.},
 		{
 			&opened_by %q0=%q1;
@@ -634,6 +797,7 @@ $+job/source *=*:
 			@trigger %va/TRIG_BROADCAST=%q0,%#,SRC,%q1
 		}
 -
+
 
 &CMD_JOB/SUMSET Job Global Object <JGO>=
 $+job/sumset */*=*:
@@ -664,6 +828,72 @@ $+job/sumset */*=*:
 			@trigger %va/TRIG_BROADCAST=%q0,%#,SUM,[ucstr(%1)];
 			&%q3 %q0=%q1;
 			@trigger %va/TRIG_ADD=%q0,[ucstr(%1)] parameter updated to '%2',%#,SUM
+		}
+-
+&CMD_JOB/TAG Job Global Object <JGO>=
+$+job/tag *:
+	@switch 
+		[switch(strmatch(%0,*=*),
+			1,
+				[setq(8,secure(first(%0,=)))]
+				[setq(9,secure(rest(%0,=)))],
+			[setq(8,secure(%0))][setq(9,%#)]
+		)] 
+		[setq(7,iter(%q9,
+			switch(itext(0),
+				+*,filter(
+					[u(%va/FN_FIND-JGROUP,itext(0))]/ISMEMBER,
+					u(%va/FN_ALLPLAYERS)					
+				),
+				pmatch(itext(0))
+			)
+		))]
+		[setq(6,
+			u(%va/fn_trim,
+				squish(
+					iter(%q9,
+						if(
+							not(or(
+								isdbref(pmatch(itext(0)))),
+								u(%va/FN_FIND-JGROUP,itext(0))
+							),
+								I don't recognize '[itext(0)]' as a player or jgroup.
+						)
+					)
+				)
+			)
+		)]
+		[u(%va/HAS_ACCESS,%#)]
+		[setq(0,u(%va/FN_FIND-JOB,%q8))]
+		[isdbref(%q0)]
+		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
+		[not(u(%va/IS_LOCKED,%q0,%#))]
+		[udefault(%q0/TAG_ACCESS,1,%#)]
+		=
+		0*,{@pemit %#=Permission denied.},
+		10*,{@pemit %#=That is an invalid job number.},
+		110*,{@pemit %#=You do not have access to that job.},
+		1110*,{@pemit %#=That job is presently [ifelse(u(%va/fn_hasattrp,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		11110*,{@pemit %#=That action is not available for that job.},
+		{
+			@switch 
+			[gt(strlen(%q6),0)]=1,
+			{
+				@pemit %#=%q6
+			},{
+				@switch 
+				[strlen(setdiff(%q7,get(%q0/tagged_for)))]=0,
+				{
+					@pemit %#={[name(%q0)] is already tagged for the named player(s): [iter(%q7,name(##))]}
+				},{
+					&tagged_for %q0=[setunion(get(%q0/tagged_for),%q7)];
+					@trigger %va/TRIG_ADD=%q0,Added tags for [setr(5,u(%va/fn_itemize,iter(%q7,name(##),%b,|),|))],%#,TAG,%q7;
+					@trigger %va/TRIG_BROADCAST=%q0,%#,TAG,%q5;
+					@pemit %#={Job %q8 updated - tags added. Now tagged for: [u(%va/fn_itemize,
+						iter(get(%q0/tagged_for),name(##),%b,|),|
+					)]}
+				}
+			}
 		}
 -
 
@@ -720,8 +950,73 @@ $+job/unlock *:
 
 	}
 -
-
-
+&CMD_JOB/UNTAG Job Global Object <JGO>=
+$+job/untag *:
+	@switch 
+		[switch(strmatch(%0,*=*),
+			1,
+				[setq(8,secure(first(%0,=)))]
+				[setq(9,secure(rest(%0,=)))],
+			[setq(8,secure(%0))]
+			[setq(9,%#)]
+		)]
+		[setq(7,iter(%q9,
+			switch(itext(0),
+				+*,filter(
+					[u(%va/FN_FIND-JGROUP,itext(0))]/ISMEMBER,
+					u(%va/FN_ALLPLAYERS)					
+				),
+				pmatch(itext(0))
+			)
+		))]
+		[setq(6,
+			u(%va/fn_trim,
+				squish(
+					iter(%q9,
+						if(
+							not(or(
+								isdbref(pmatch(itext(0)))),
+								u(%va/FN_FIND-JGROUP,itext(0))
+							),
+								I don't recognize '[itext(0)]' as a player or jgroup.
+						)
+					)
+				)
+			)
+		)]
+		[u(%va/HAS_ACCESS,%#)]
+		[setq(0,u(%va/FN_FIND-JOB,%q8))]
+		[isdbref(%q0)]
+		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
+		[not(u(%va/IS_LOCKED,%q0,%#))]
+		[udefault(%q0/TAG_ACCESS,1,%#)]
+		=
+		0*,{@pemit %#=Permission denied.},
+		10*,{@pemit %#=That is an invalid job number.},
+		110*,{@pemit %#=You do not have access to that job.},
+		1110*,{@pemit %#=That job is presently [ifelse(u(%va/fn_hasattrp,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		11110*,{@pemit %#=That action is not available for that job.},
+		{
+			@switch 
+			[gt(strlen(%q6),0)]=1,
+			{
+				@pemit %#=%q6
+			},{
+				@switch 
+				[strlen(setinter(%q7,get(%q0/tagged_for)))]=0,
+				{
+					@pemit %#={[name(%q0)] is not tagged for any of the named player(s): [iter(%q7,name(##))]}
+				},{
+					&tagged_for %q0=[setdiff(get(%q0/tagged_for),%q7)];
+					@trigger %va/TRIG_ADD=%q0,Removed tags for [setr(5,u(%va/fn_itemize,iter(%q7,name(##),%b,|),|))],%#,TAG;
+					@trigger %va/TRIG_BROADCAST=%q0,%#,TAG,%q5;
+					@pemit %#={Job %q8 updated - tags removed. Now tagged for: [u(%va/fn_itemize,
+						iter(get(%q0/tagged_for),name(##),%b,|),|
+					)]}
+				}
+			}
+		}
+-
 &TRIG_CREATE Job Database <JD>=
 	@switch 
 		gt(words(lcon(%va)),u(%va/MAX_JOBS))
@@ -754,15 +1049,17 @@ $+job/unlock *:
 			think [u(FN_ADDSTAT,CRE,%va)][u(FN_ADDSTAT,CRE,parent(%q1))]
 		}
 -
-
-# TRIG_BROADCAST accepts the following arguments:
-# %0 - Job DB#
+# -------------------------------------------------------
+# TRIG_BROADCAST - Broadcasts a comment.
+#
+#
+# Accepts the following arguments:
+# %0 - Job DB# (or, if not a DB#, broadcast what is in %0)
 # %1 - Enactor DB#
 # %2 - Three-letter action code
 # %3 - (Optional) Wild - handled however needed in BLETTER_*
 # %4 - (Optional) Wild - handled however needed in BLETTER_*
 #
-
 &TRIG_BROADCAST Job Database <JD>=
 	@switch [isdbref(%0)]=
 		0,{
@@ -777,9 +1074,19 @@ $+job/unlock *:
 				[setq(0,%0)]
 				[filter(%va/FIL_BROADCAST,setunion(lwho(),))]
 				=
-				[ansi(hc,JOBS:)]%b[u(%0/BLETTER_%2,%0,%1,%2)]
+				[ansi(hc,JOBS:)]%b[u(%0/BLETTER_%2,%0,%1,%3,%4)]
 		}
 -
+#
+# Broadcast Letters
+#
+# Accepts:
+# %0 - Job DB#
+# %1 - Enactor DB#
+# %2 - Wild - handled however needed for that broadcast.
+# %3 - Wild - same as above
+#
+
 &BLETTER_ADD Job Parent Object <JPO>=Comments added to [name(%0)] by [name(%1)].
 -
 &BLETTER_APR Job Parent Object <JPO>=[name(%0)] has been approved by [name(%1)].
@@ -814,6 +1121,8 @@ $+job/unlock *:
 -
 &BLETTER_NAM Job Parent Object <JPO>=[name(%0)] has been renamed to '%2' by [name(%1)].
 -
+&BLETTER_OTH Job Parent Object <JPO>=[name(%0)] has been created by [name(%1)] in [name(parent(%0))]: %2
+-
 &BLETTER_PUB Job Parent Object <JPO>=[name(%0)]'s publication status has been modified by [name(%1)].
 -
 &BLETTER_SRC Job Parent Object <JPO>=[name(%0)]'s source has been changed by [name(%1)].
@@ -829,4 +1138,81 @@ $+job/unlock *:
 &BLETTER_UNL Job Parent Object <JPO>=[name(%0)] has been unlocked by [name(%1)].
 -
 &BLETTER_UNP Job Parent Object <JPO>=[name(%0)] has been unpublished by [name(%1)].
+-
+
+#
+# Generates list of all players. Not actually that cpu intensive
+#
+# search() on MUX must be done in discreet chunks, otherwise games
+# with large databases will flood the function and break it.
+#
+&FN_ALLPLAYERS Job Database <JD>=
+	switch(
+		first(version()),
+		PennMUSH,lsearch(all,type,player),
+		setunion(iter(
+			lnum(1,add(div(first(stats(all)),1000),1)),
+			search(
+				type=player,
+				sub(mul(##,1000),1000),
+				dec(mul(##,1000))
+			)
+		))
+
+	)
+-
+
+&FN_FIND-JGROUP Job Database <JD>=
+	[localize(ifelse(
+		strmatch(name(setr(0,locate(%vb,%0,i))),%0),
+		%q0,
+		#-1
+	))]
+-
+
+#
+# Necessary to keep jgroups from being purged by TRIG_CLEAN
+#
+
+&FIL_NOTPLAYER Job Database <JD>=
+	not(
+		or(
+			hastype(%0,player),
+			member(lcon(%vb),%0)
+		)
+	)
+-
+
+&FIL_ISPLAYER Job Database <JD>=
+	or(
+			hastype(%0,player),
+			member(lcon(%vb),%0)
+	)
+-
+
+&FIL_MINE Job Database <JD>=
+	gt(member(
+		[switch(
+			loc(get(%0/assigned_to)),
+			%vb,
+			filter(
+				[get(%0/assigned_to)]/ISMEMBER,
+				u(%va/FN_ALLPLAYERS)					
+			),
+			get(%0/assigned_to)
+		)] [get(%0/tagged_for)],
+	%#),0)
+-
+
+#
+# Expands player list for +job/source
+#
+&MAP_SOURCE Job Database <JD>=
+	switch(%0,
+		+*,filter(
+			[u(%va/FN_FIND-JGROUP,%0)]/ISMEMBER,
+			u(%va/FN_ALLPLAYERS)					
+		),
+		pmatch(%0)
+	)
 -
