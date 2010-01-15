@@ -12,16 +12,18 @@ $+jgroups:
 		[u(%va/HAS_ACCESS,%#)]
 		[words(lcon(%vb))]
 		=
-		0*,{@pemit %#=Permission denied.}
+		0*,{@pemit %#=Permission denied.},
 		00*,{@pemit %#=No jgroups have been defined.}
 		,{
-			@pemit %#=[ljust(JGroup,15)]Description;
+			@pemit %#=[u(%va/FN_HEADER,JGroup List)]%r
+				[ljust(JGroup,15)]Description;
 			@pemit %#=
 				[iter(
 					sortby(%va/SORTBY_NAME,lcon(%vb)),
 					[ljust(name(##),15)][get(##/Desc)],
 					%B,%R
 				)];
+			@pemit %#=[u(%va/FN_FOOTER)]
 		}
 -
 
