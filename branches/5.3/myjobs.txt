@@ -17,13 +17,14 @@ $+myjob/create */*=*:
 -
 
 &cmd_mybuckets Job Global Object <JGO>=
-+mybuckets:
-	@switch
+$+mybuckets:
+	@switch 
 		[not(haspower(%#,guest))]
 		=
 		0*,{@pemit %#=Permission denied.},
 		{
-			think [setq(0,parse(lcon(%vc),ifelse(u(%va/FN_HASATTRP,##,PUBLIC),##,%b)))]
+			@pemit %#=Test.;
+			think [setq(0,parse(lcon(%vc),ifelse(u(%va/FN_HASATTRP,##,PUBLIC),##,%b)))];
 			@pemit %#=[u(%va/FN_MYBUCKETHEADER)];
 			@pemit %#=[iter(%q0,u(%va/FN_BUCKETLIST,##),%B,%R)];
 			@pemit %#=[u(%va/FN_FOOTER)]
@@ -299,7 +300,7 @@ $+buckets:
 &DEFAULT_MYBUCKETHEADER Job Database <JD>=
 	[u(FN_HEADER,Public Bucket List)]
 	%r
-	[ansi(hc,[ljust(NAME,8)]
+	[ansi(hc,[ljust(NAME,8)])]
 	[ljust(Description,50)]%b
 	%r
 	[u(FN_BREAK)]
