@@ -23,7 +23,6 @@ $+mybuckets:
 		=
 		0*,{@pemit %#=Permission denied.},
 		{
-			@pemit %#=Test.;
 			think [setq(0,parse(lcon(%vc),ifelse(u(%va/FN_HASATTRP,##,PUBLIC),##,%b)))];
 			@pemit %#=[u(%va/FN_MYBUCKETHEADER)];
 			@pemit %#=[iter(%q0,u(%va/FN_BUCKETLIST,##),%B,%R)];
