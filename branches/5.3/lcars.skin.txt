@@ -158,7 +158,7 @@
 		[rjust(
 			[ifelse(
 				hasattr(%0,STAT_ART),
-				[div(fdiv(first(get(%0/STAT_ART)),rest(get(%0/STAT_ART))),86400)]d,
+				[round(fdiv(fdiv(first(get(%0/STAT_ART)),rest(get(%0/STAT_ART))),86400),0)]d,
 				-
 			)],
 			7
@@ -258,7 +258,7 @@
 	[ansi(h%q1,
 		[rjust([last(name(%0))],5)]%b
 		[iter(lnum(strlen(%q0)),
-			[u(%va/DISPLAY_[mid(%q0,itext(%0),1)],%0,%1)]
+			[u(%va/DISPLAY_[mid(%q0,itext(0),1)],%0,%1)]
 		)]
 	)]
 -
@@ -278,7 +278,7 @@
 			*%b%b
 			[ljust(Job#,5)]
 			[iter(lnum(strlen(%q1)),
-				u(HEADER_[mid(%q1,itext(%0),1)])
+				u(HEADER_[mid(%q1,itext(0),1)])
 			)]
 		)]
 	)
@@ -358,7 +358,7 @@
 		%r
 		[rjust(ansi(get(%va/LCARS_COLOR5),Players:),10)]
 		%r
-		[setq(y,iter(lattr(%0/COMMENT_*),extract(get(%0/itext(%0)),4,1,|)))]
+		[setq(y,iter(lattr(%0/COMMENT_*),extract(get(%0/itext(0)),4,1,|)))]
 		[u(%va/FN_COLUMNS,%qy,20,%b,5)]
 	)]
 -
