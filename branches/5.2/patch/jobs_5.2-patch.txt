@@ -45,10 +45,10 @@
 @fo me={@tel [switch(first(version()),PennMUSH,lsearch(all,eobjects,\[strmatch(name(##),Job Global Object <JGO>)\]),search(object=Job Global Object <JGO>))]}
 @@
 @set me=quiet
-@Desc here=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
-@Desc Job Database <JD>=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
-@Desc Job Parent Object <JPO>=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
-@Desc Job Tracker=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
+@Desc here=%r[table(sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
+@Desc Job Database <JD>=%r[table(sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
+@Desc Job Parent Object <JPO>=%r[table(sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
+@Desc Job Tracker=%r[table(sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
 @@
 @pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting up commands.
 @@
@@ -213,9 +213,6 @@
 &WHITEBG_BANNER Job Database <JD>=[setq(0,%0)][setq(x,u(%va/FN_ITEMIZE,map(MAP_NAME,get(%q0/OPENED_BY),%b,|),|))][ljust([rjust(ansi(c,Bucket:),10)] [u(%va/FN_BUCKETNAME,%q0)],40)][rjust(ansi(c,Due On:),12)] [ifelse(get(%q0/DUE_ON),ifelse(gt(secs(),get(%q0/DUE_ON)),OVERDUE!,convsecs(get(%q0/DUE_ON))),-)]%r[ljust([rjust(ansi(c,Title:),10)] [get(%q0/TITLE)],40)][rjust(ansi(c,Status:),12)] [switch(get(%q0/PRIORITY),1,Green,2,Yellow,3,Red)] %([switch(get(%q0/STATUS),0,On Hold,1,New,2,Underway,3,25%%,4,50%%,5,75%%,6,100%%,?)]%)%r[ljust([rjust(ansi(c,Opened On:),10)] [convsecs(get(%q0/OPENED_ON))],40)][rjust(ansi(c,Assigned To:),12)] [ifelse(isdbref(get(%q0/ASSIGNED_TO)),name(get(%q0/ASSIGNED_TO)),Nobody)]%r[rjust(ansi(c,Opened By:),10)] %qx
 @@
 @switch first(version())=RhostMUSH,{&TRIG_MAIL Job Tracker=@mail %[remove%(%%0,owner%(me%)%)%]=%%1/%%2},PennMUSH,{&TRIG_MAIL Job Tracker=@mail %[remove%(%%0,owner%(me%)%)%]=%%1/%%2},{&TRIG_MAIL Job Tracker=@mail/quick %[remove%(%%0,owner%(me%)%)%]/%%1=%%2}
-@cpattr Job Database <JD>/VA=Job Tracker/VA
-@cpattr Job Database <JD>/VB=Job Tracker/VB
-@cpattr Job Database <JD>/VC=Job Tracker/VC
 @@
 @pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 @@

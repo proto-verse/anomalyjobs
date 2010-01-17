@@ -55,10 +55,10 @@
 @@
 @create Job Global Object <JGO>=10
 @fo me={think [setq(0,create(Job Database <JD>,10))][setq(1,create(Job Tracker,10))][setq(2,create(Job Parent Object <JPO>,10))];&JOB_VA %#=%q0;&JOB_VB %#=%q1;&JOB_VC %#=%q2}
-@Desc Job Global Object <JGO>=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
-@Desc Job Database <JD>=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
-@Desc Job Parent Object <JPO>=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
-@Desc Job Tracker=%r[u(%va/fn_columns,sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
+@Desc Job Global Object <JGO>=%r[table(sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
+@Desc Job Database <JD>=%r[table(sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
+@Desc Job Parent Object <JPO>=%r[table(sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
+@Desc Job Tracker=%r[table(sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
 @@
 @pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting up commands.
 @@
@@ -445,9 +445,6 @@
 @@ -------------------------------------------------------------------
 @switch first(version())=RhostMUSH,{&TRIG_MAIL Job Tracker=@mail %[remove%(%%0,owner%(me%)%)%]=%%1/%%2},PennMUSH,{&TRIG_MAIL Job Tracker=@mail %[remove%(%%0,owner%(me%)%)%]=%%1/%%2},{&TRIG_MAIL Job Tracker=@mail/quick %[remove%(%%0,owner%(me%)%)%]/%%1=%%2}
 &TRIG_POST Job Tracker=+bbpost %0/%1=%2
-@cpattr %#/JOB_VA=Job Tracker/VA
-@cpattr %#/JOB_VB=Job Tracker/VB
-@cpattr %#/JOB_VC=Job Tracker/VC
 @@
 @@ -------------------------------------------------------------------
 @@ Job Parent Object <JPO>
