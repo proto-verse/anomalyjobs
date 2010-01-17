@@ -37,20 +37,3 @@
   for valid settings, use '+myjob/help <#>'
   
   See also: MYSUMMARIES
-& myjob/create
-  
-  [ansi(h,+myjob/create <bucket>/<title>=<Text>)]
-  
-  This command creates a new job in <bucket>, provided that you have access
-  to that bucket.
-  
-  See also: +mybuckets
-
-& mybuckets
-  
-  [ansi(h,+mybuckets)]
-  
-  This command displays a list of buckets in which you may create jobs.
-  A bucket is job category or job type.
-  
-  See also: +myjob/create

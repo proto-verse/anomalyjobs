@@ -1,35 +1,3 @@
-
-&CMD_MYJOB/CREATE Job Global Object <JGO>=
-$+myjob/create */*=*:
-	@switch 
-		[setq(0,u(%va/FN_FIND-BUCKET,%0))]
-		[not(haspower(%#,guest))]
-		[isdbref(%q0)]
-		[u(%va/FN_HASATTRP,%q0,PUBLIC)]
-		=
-		0*,{@pemit %#=Permission denied.},
-		10*,{@pemit %#=There is no bucket by that name. Type '[ansi(h,+mybuckets)]' to get a list of job categories in which you can create jobs.},
-		110*,{@pemit %#=You can't create a job in that bucket. Type '[ansi(h,+mybuckets)]' to get a list of job categories in which you can create jobs.},
-		{
-			@pemit [setq(1,inc(get(%va/JOBS_NUM)))]%#=You have created job number %q1 entitled '[u(%va/FN_STRTRUNC,%1,30)]'.;
-			@trigger %va/TRIG_CREATE=%#,%q0,1,[u(%va/FN_STRTRUNC,%1,30)],[u(%va/FN_STRTRUNC,%2,u(%va/BUFFER))],,,1
-		}
--
-
-&cmd_mybuckets Job Global Object <JGO>=
-$+mybuckets:
-	@switch 
-		[not(haspower(%#,guest))]
-		=
-		0*,{@pemit %#=Permission denied.},
-		{
-			think [setq(0,parse(lcon(%vc),ifelse(u(%va/FN_HASATTRP,##,PUBLIC),##,%b)))];
-			@pemit %#=[u(%va/FN_MYBUCKETHEADER)];
-			@pemit %#=[iter(%q0,u(%va/FN_BUCKETLIST,##),%B,%R)];
-			@pemit %#=[u(%va/FN_FOOTER)]
-		}
--		
-
 &CMD_MYJOB/ADD Job Global Object <JGO>=
 $+myjob/add *=*:
 	@switch 
@@ -49,6 +17,7 @@ $+myjob/add *=*:
 			@trigger %va/TRIG_BROADCAST=%q0,%#,ADD
 		}
 -
+
 &CMD_MYJOB/VIEW Job Global Object <JGO>=
 $+myjob *:
 	@switch 
@@ -97,6 +66,7 @@ $+myjob *:
 			@wait 0=@pemit %#=[u(%va/FN_FOOTER)]
 		}
 -
+
 &CMD_MYJOBS Job Global Object <JGO>=
 $+myjobs:
 	@switch 
@@ -124,6 +94,7 @@ $+myjobs:
 				@wait 0=@pemit %#=[u(%va/FN_FOOTER,[ansi(hr,*)] [ansi(hy,Denotes New Activity)])]
 		}
 -
+
 &CMD_MYJOB/SUMSET Job Global Object <JGO>=
 $+myjob/sumset */*=*:
 	@switch 
@@ -158,6 +129,7 @@ $+myjob/sumset */*=*:
 			@trigger %va/TRIG_ADD=%q0,[ucstr([objeval(%#,%1)])] parameter updated to '[objeval(%#,%2)]',%#,MYS
 		}
 -
+
 &CMD_JOB/HELP Job Global Object <JGO>=
 $+job/help *:
 	@switch 
@@ -175,6 +147,7 @@ $+job/help *:
 			@pemit %#=[u(%va/FN_FOOTER)]
 		}
 -
+
 &CMD_MYJOB/HELP Job Global Object <JGO>=
 $+myjob/help *:
 	@switch 
@@ -188,6 +161,7 @@ $+myjob/help *:
 			@pemit %#=[u(%va/FN_FOOTER)]
 		}
 -
+
 &CMD_BUCKET/HELP Job Global Object <JGO>=
 $+bucket/help *:
 	@switch 
@@ -208,6 +182,7 @@ $+bucket/help *:
 #
 # FIL_ISBUCKET is new here.
 #
+
 &CMD_BUCKETS Job Global Object <JGO>=
 $+buckets:
 	@switch 
@@ -226,10 +201,13 @@ $+buckets:
 # Database settings
 #
 # ------------------
+
 &FIL_ISBUCKET Job Database <JD>=member(get(me/VC),parent(%0))
 -
+
 &FN_MYJOBLIST Job Database <JD>=[u(FN_SKIN,MYJOBLIST,%0,%1,%2,%3)]
 -
+
 &DEFAULT_MYJOBLIST Job Database <JD>=
 	localize(
 		[ifelse(u(FN_ISNEW,%0,%1),[ansi(hr,*)]%b,%b%b)]
@@ -241,6 +219,7 @@ $+buckets:
 		)]
 	)
 -
+
 &DEFAULT_MYJOBSHEADER Job Database <JD>=
 	localize(
 		[u(FN_HEADER,
@@ -261,10 +240,13 @@ $+buckets:
 		[u(FN_BREAK)]
 	)
 -
+
 &FN_MYJOBSHEADER Job Database <JD>=[u(FN_SKIN,MYJOBSHEADER,%0,%1,%2,%3)]
 -
+
 &FN_MYBANNER Job Database <JD>=[u(FN_SKIN,MYBANNER,%0,%1,%2,%3)]
 -
+
 &DEFAULT_MYBANNER Job Database <JD>=
 	[setq(0,%0)]
 	[setq(x,u(%va/FN_ITEMIZE,map(MAP_NAME,get(%q0/OPENED_BY),%b,|),|))]
@@ -294,21 +276,13 @@ $+buckets:
 		[rjust(ansi(hc,Opened By:),10)]%b
 		%qx
 -
-&FN_MYBUCKETHEADER Job Database <JD>=[u(FN_SKIN,MYBUCKETHEADER,%0,%1,%2,%3)]
--
-&DEFAULT_MYBUCKETHEADER Job Database <JD>=
-	[u(FN_HEADER,Public Bucket List)]
-	%r
-	[ansi(hc,[ljust(NAME,8)])]
-	[ljust(Description,50)]%b
-	%r
-	[u(FN_BREAK)]
--
 
 &FN_MYSUMMARY Job Database <JD>=[u(FN_SKIN,MYSUMMARY,%0,%1,%2,%3)]
 -
+
 &DEFAULT_MYSUMMARY Job Database <JD>=%r[u(FN_BREAK,MySummary)]%r[u(parent(%0)/MYSUMMARY,%0)]
 -
+
 &CHROME_MYJOBSHEADER Job Database <JD>=
 	localize(
 		[u(FN_HEADER,Anomaly Jobs [u(VERSION)])]
@@ -324,6 +298,7 @@ $+buckets:
 		%r
 	)
 -
+
 &CHROME_MYJOBLIST Job Database <JD>=
 	localize(
 		[ifelse(
@@ -338,6 +313,7 @@ $+buckets:
 		)]
 	)
 -
+
 &WHITEBG_MYJOBSHEADER Job Database <JD>=
 	localize(
 		[u(FN_HEADER,Anomaly Jobs [u(VERSION)])]
@@ -354,6 +330,7 @@ $+buckets:
 		[u(FN_BREAK)]
 	)
 -
+
 &WHITEBG_MYBANNER Job Database <JD>=
 	[setq(0,%0)]
 	[setq(x,
