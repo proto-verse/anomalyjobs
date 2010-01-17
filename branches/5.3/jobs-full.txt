@@ -3831,13 +3831,14 @@ $+typo *:
 	[setq(0,%0)]
 	[setq(x,
 		u(%va/FN_ITEMIZE,
-			map(
-				MAP_NAME,
-				get(%q0/OPENED_BY),
-				%b,
-				|
-			),
+			map(MAP_NAME,get(%q0/OPENED_BY),%b,|),
 		|)
+	)]
+	[setq(y,
+		u(%va/FN_ITEMIZE,
+			map(MAP_NAME,get(%q0/TAGGED_FOR),%b,|),
+			|
+		)
 	)]
 	[ljust(
 		[rjust(
@@ -3891,6 +3892,7 @@ $+typo *:
 		Nobody
 	)]%r
 	[rjust(ansi(hc,Opened By:),10)]%b%qx
+	[if(words(%qy),%r[rjust(ansi(hc,Tagged:),10)]%b%qy)]
 -
 
 &DEFAULT_BREAK Job Database <JD>=
@@ -3996,10 +3998,6 @@ $+typo *:
 	[ifelse(
 		u(me/IS_PUBLISHED,%0),
 		u(me/FN_FLAG,Published),
-	)]
-	[ifelse(
-		u(me/IS_TAGGED,%0),
-		u(me/FN_FLAG,Tags),
 	)]
 -
 
@@ -4149,21 +4147,17 @@ $+typo *:
 			)]
 			[u(%va/fn_columns,map(%va/MAP_NAME,%qz,%b,|),20,|,11)],
 		)]
-		[ifelse(
-			u(%va/fn_hasattr,%0,TAGGED_FOR),
-			%r[rjust(ansi(hc,Tags:),10)]%b
-				%(Players this job has been tagged for%)%r
-				[u(%va/fn_columns,map(%va/MAP_NAME,get(%0/TAGGED_FOR),%b,|),20,|,11)],)]%r
-				[rjust(ansi(hc,Stats:),10)]%r
-				[u(%va/fn_columns,
-					iter(
-						ifelse(
-							u(%va/fn_hasattr,%0,LIST_STATS),
-							sort(get(%0/LIST_STATS)),
-						),
-						[first(##,|)]%b[last(##,|)],%b,|
-					),20,|,11
-				)]%r
+		%r
+		[rjust(ansi(hc,Stats:),10)]%r
+		[u(%va/fn_columns,
+			iter(
+				ifelse(
+					u(%va/fn_hasattr,%0,LIST_STATS),
+					sort(get(%0/LIST_STATS)),
+				),
+				[first(##,|)]%b[last(##,|)],%b,|
+			),20,|,11
+		)]%r
 	)]
 -
 
@@ -4181,13 +4175,14 @@ $+typo *:
 	[setq(0,%0)]
 	[setq(x,
 		u(%va/FN_ITEMIZE,
-			map(
-				MAP_NAME,
-				get(%q0/OPENED_BY),
-				%b,
-				|
-			),
+			map(MAP_NAME,get(%q0/OPENED_BY),%b,|),
 		|)
+	)]
+	[setq(y,
+		u(%va/FN_ITEMIZE,
+			map(MAP_NAME,get(%q0/TAGGED_FOR),%b,|),
+			|
+		)
 	)]
 	[ljust(
 		[rjust(ansi(hc,Bucket:),10)]%b
@@ -4238,6 +4233,7 @@ $+typo *:
 		Nobody
 	)]%r
 	[rjust(ansi(hc,Opened By:),10)]%b%qx
+	[if(words(%qy),%r[rjust(ansi(hc,Tagged:),10)]%b%qy)]
 -
 
 &CHROME_BREAK Job Database <JD>=switch(%0,,repeat(_,79),rjust(%[%0%],79,_))
@@ -4258,10 +4254,6 @@ $+typo *:
 				[ifelse(
 					u(me/IS_PUBLISHED,%0),
 					%bPUBLISHED%b,
-				)]
-				[ifelse(
-					u(me/IS_TAGGED,%0),
-					%bTAGS%b,
 				)]
 			)
 		),%b,%b-%b
@@ -4435,6 +4427,21 @@ $+typo *:
 	)]
 -
 
+&WHITEBG_FLAGS Job Database <JD>=
+	[ifelse(
+		u(me/IS_LOCKED,%0),
+		%[[ansi(r,ifelse(u(%va/fn_hasattrp,%0,CHECKOUT),CHECKED OUT,LOCKED))]%],
+	)]
+	[ifelse(
+		u(me/IS_PUBLIC,%0),
+		%[Myjobs%],
+	)]
+	[ifelse(
+		u(me/IS_PUBLISHED,%0),
+		%[Published%],
+	)]
+-
+
 &WHITEBG_FOOTER Job Database <JD>=
 	[ansi(x,switch(%0,,repeat(=,79),center(| [stripansi(%0)] |,79,=)))]
 -
@@ -4532,11 +4539,6 @@ $+typo *:
 			[setq(z,iter(get(%0/LIST_READERS),first(##,|)))]
 			[u(%va/fn_columns,map(%va/MAP_NAME,%qz,%b,|),20,|,11)],
 		)]
-		[ifelse(
-			u(%va/fn_hasattr,%0,TAGGED_FOR),
-			%r[rjust(ansi(c,Tags:),10)] %(Players this job has been tagged for%)%r
-			[u(%va/fn_columns,map(%va/MAP_NAME,get(%0/TAGGED_FOR),%b,|),20,|,11)],
-		)]%r
 		[rjust(ansi(c,Stats:),10)]%r
 		[u(%va/fn_columns,iter(
 			ifelse(
@@ -4551,7 +4553,17 @@ $+typo *:
 
 &WHITEBG_BANNER Job Database <JD>=
 	[setq(0,%0)]
-	[setq(x,u(%va/FN_ITEMIZE,map(MAP_NAME,get(%q0/OPENED_BY),%b,|),|))]
+	[setq(x,
+		u(%va/FN_ITEMIZE,
+			map(MAP_NAME,get(%q0/OPENED_BY),%b,|),
+		|)
+	)]
+	[setq(y,
+		u(%va/FN_ITEMIZE,
+			map(MAP_NAME,get(%q0/TAGGED_FOR),%b,|),
+			|
+		)
+	)]
 	[ljust([rjust(ansi(c,Bucket:),10)] [u(%va/FN_BUCKETNAME,%q0)],40)]
 	[rjust(ansi(c,Due On:),12)] [ifelse(
 		get(%q0/DUE_ON),
@@ -4585,7 +4597,8 @@ $+typo *:
 		name(get(%q0/ASSIGNED_TO)),
 		Nobody
 	)]%r
-	[rjust(ansi(c,Opened By:),10)] %qx
+	[rjust(ansi(c,Opened By:),10)]%b%qx
+	[if(words(%qy),%r[rjust(ansi(c,Tagged:),10)]%b%qy)]
 -
 
 # Version/Etc

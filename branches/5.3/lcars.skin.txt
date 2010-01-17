@@ -25,8 +25,14 @@
 &LCARS_BANNER Job Database <JD>=
 	[setq(0,%0)]
 	[setq(x,
-		itemize(
+		u(%va/FN_ITEMIZE,
 			map(MAP_NAME,get(%q0/OPENED_BY),%b,|),
+			|
+		)
+	)]
+	[setq(y,
+		u(%va/FN_ITEMIZE,
+			map(MAP_NAME,get(%q0/TAGGED_FOR),%b,|),
 			|
 		)
 	)]
@@ -81,7 +87,8 @@
 		Nobody
 	)]
 	%r
-	[rjust(ansi(get(%va/LCARS_COLOR5),Opened By:),10)] %qx
+	[rjust(ansi(get(%va/LCARS_COLOR5),Opened By:),10)]%b%qx
+	[if(words(%qy),%r[rjust(ansi(get(%va/LCARS_COLOR5),Tagged:),10)]%b%qy)]
 -
 &LCARS_BUCKETHEADER Job Database <JD>=
 	[u(FN_HEADER,Bucket List)]
@@ -351,15 +358,44 @@
 		%r
 		[repeat(-,79)]
 		[rjust(ansi(get(%va/LCARS_COLOR5),DB#:),10)]%b
-		%0
-		%r
+		%0[space(10)]
 		[rjust(ansi(get(%va/LCARS_COLOR5),Comments:),10)]%b
 		[setr(z,words(lattr(%0/COMMENT_*)))]
+		%r%r
+		[rjust(ansi(get(%va/LCARS_COLOR5),Players:),10)]%b
+		%(Players contributing to this job%)%r
+		[setq(y,
+			setunion(
+				iter(
+					lattr(%0/COMMENT_*),
+					extract(get(%0/##),4,1,|),%b,|
+				),,|
+			)
+		)]
+		[u(%va/fn_columns,%qy,20,|,11)]
+		[ifelse(
+			u(%va/fn_hasattr,%0,LIST_READERS),
+			%r[rjust(ansi(get(%va/LCARS_COLOR5),Readers:),10)]%b
+				%(Players who have read this job in the past%)%r
+			[setq(z,
+				iter(
+					get(%0/LIST_READERS),
+					first(##,|)
+				)
+			)]
+			[u(%va/fn_columns,map(%va/MAP_NAME,%qz,%b,|),20,|,11)],
+		)]
 		%r
-		[rjust(ansi(get(%va/LCARS_COLOR5),Players:),10)]
-		%r
-		[setq(y,iter(lattr(%0/COMMENT_*),extract(get(%0/itext(0)),4,1,|)))]
-		[u(%va/FN_COLUMNS,%qy,20,%b,5)]
+		[rjust(ansi(get(%va/LCARS_COLOR5),Stats:),10)]%r
+		[u(%va/fn_columns,
+			iter(
+				ifelse(
+					u(%va/fn_hasattr,%0,LIST_STATS),
+					sort(get(%0/LIST_STATS)),
+				),
+				[first(##,|)]%b[last(##,|)],%b,|
+			),20,|,11
+		)]%r
 	)]
 -
 &LCARS_SUMMARY Job Database <JD>=
