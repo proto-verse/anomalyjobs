@@ -7,14 +7,14 @@
   ----------------------------------------------------------------------------
   buckets       How to manage buckets.                                 06Jan30
   complete      How to complete and follow-through on +jobs.           06Jan30
-  config        How to configure Anomaly Jobs.                         06Jan30
-  commands      A list of commands at-a-glance. No details.            06Jan30
+  config        How to configure Anomaly Jobs.                         10Jan08
+  commands      A list of commands at-a-glance. No details.            10Jan08
   create        How to create +jobs and how users can create them.     06Jan30
   credits       The credits to Anomaly Jobs.                           06Jan30
   list          Viewing the +jobs list.                                06Jan30
   player        Player commands.                                       06Jan30
   publication   Job publication and player visibility.                 06Jan30
-  manage        Managing your +jobs board.                             06Jan30
+  manage        Managing your +jobs board.                             10Jan08
   reports       Getting statistics on the system.                      06Jan30
   tagging       Tagging jobs for yourself and others.                  06Jan30
 
@@ -41,7 +41,7 @@
   baccess       Setting bucket access parameters.                      06Jan30
   bconfig       Basic bucket configuration.                            06Jan30
   logging       How to set up job logging.                             06Jan30
-  uconfig       How to configure your personal jobs experience.        06Jan30
+  uconfig       How to configure your personal jobs experience.        10Jan08
   
                        Type '+jhelp <Topic>' for more.
 & advanced
@@ -55,7 +55,7 @@
   summary       How to set up a Bucket Summary                         06Jan30
   sumsetting    How to configure /sumset parameters.                   06Jan30
   trig_add      The 'add-to-job' trigger.                              06Jan30
-  trig_create   The job-creation trigger.                              06Jan30
+  trig_create   The job-creation trigger.                              10Jan08
   
                        Type '+jhelp <Topic>' for more.
 & letters
@@ -507,34 +507,35 @@
   HELP file can be set with +bucket/set.
 & commands
 
-  [1m+jobs[0m                                    : List jobs
-  [1m+jobs/[all|mine|pri][0m                     : List in <bucket>/all/yours/pri
-  [1m+jobs/clean[0m                              : Removes non-players from job data
-  [1m+jobs/compress[0m                           : Compresses job list (Wiz)
+  [1m+jobs[0m                                    : List jobs.
+  [1m+jobs/<all|mine|new>[0m                     : List all/yours/new jobs.
+  [1m+jobs/clean[0m                              : Remove non-players from job data.
+  [1m+jobs/compress[0m                           : Compresses job list. (Wiz)
   [1m+jobs/credits[0m                            : Display credit information.
   [1m+jobs/list <bucket>[0m                      : List all jobs in <bucket>.
   [1m+jobs/overdue[0m                            : List overdue jobs.
-  [1m+jobs/reports [<report>][0m                 : Get a report
+  [1m+jobs/reports [<report>][0m                 : Get a report.
   [1m+jobs/search <pattern>[0m                   : Search jobs for <pattern>.
-  [1m+jobs/<sort|date|new>[0m                    : Lists jobs by bucket/mod/new
+  [1m+jobs/<sort|date|pri>[0m                    : Lists jobs by bucket/mod/pri.
   [1m+jobs/who <player>[0m                       : Lists jobs assigned to player.
-  [1m+job <#>[0m                                 : View a job
+  [1m+job <#>[0m                                 : View a job.
   [1m+job/act <#>[0m                             : Display actions on a job.
   [1m+job/add <#>=<comments>[0m                  : Add comments to a job.
   [1m+job/all <#>[0m                             : Displays all comments in a job.
   [1m+job/approve <#>=<comment>[0m               : Approve a player request.
   [1m+job/assign <#>=<<player>|none>[0m          : Assign a job to player
-  [1m+job/clone <#>[0m                           : Clones a job.
-  [1m+job/complete <#>=<comment>[0m              : Complete a job.
-  [1m+job/create <bucket>/<title>=<comments>[0m  : Create a job manually.
-  [1m+job/delete <#>[0m                          : Delete a job (Wiz)
-
+  
   You can get details on each command with '+jhelp <command>/<switch>' without
   the + symbol. IE, '+jhelp jobs/all'.
 
   Continued in: commands2
 & commands2
-
+  [1m+job/checkin <#>[0m                         : Checks in a job
+  [1m+job/checkout <#>[0m                        : Checks out a job.
+  [1m+job/clone <#>[0m                           : Clones a job.
+  [1m+job/complete <#>=<comment>[0m              : Complete a job.
+  [1m+job/create <bucket>/<title>=<comments>[0m  : Create a job manually.
+  [1m+job/delete <#>[0m                          : Delete a job (Wiz)
   [1m+job/deny <#>=<comment>                  [0m: Deny a player request.
   [1m+job/due <#>=<<date>|none>               [0m: Set job due date.
   [1m+job/edit <#>/<entry#>=<old>/<new>       [0m: Edits a job.
@@ -546,6 +547,13 @@
   [1m+job/merge <source>=<destination>        [0m: Merge two jobs into <destination>
   [1m+job/name <#>=<name>                     [0m: Rename a job.
   [1m+job/publish <#>[=<comment>]             [0m: Publishes a job or <comment>.
+
+  You can get details on each command with '+jhelp <command>/<switch>' without
+  the + symbol. IE, '+jhelp jobs/all'.
+
+  Continued in: commands3
+& commands3
+
   [1m+job/query <players>/<title>=<query>     [0m: Sends a query to <players>.
   [1m+job/set <#>=<status>                    [0m: Set progress status on a job.
   [1m+job/source <#>=<player list>            [0m: Changes opened-by to <player list>.
@@ -562,7 +570,7 @@
   the + symbol. IE, '+jhelp jobs/all'.
 
   Continued in: commands3
-& commands3
+& commands4
 
   [1m+buckets[0m
   [1m+bucket/info <bucket>[0m
@@ -869,6 +877,17 @@
   in the thousands), it is prudent to compress your job list to make the
   numbers more manageable. When you compress the jobs, it renumbers all
   open jobs, one through X, and resets the next available job number.
+  
+  Continued in: manage4
+& manage 4
+  [1m+jobs/clean[0m
+  
+  This command will remove all non-players from job entries.
+  
+  A &TRIG_CLEAN trigger is provided on the Jobs Database object which may be
+  called from autonuke code or hooked to @nuke / @dest to execute this function 
+  automatically.  
+  
 & complete
   
   [1m+job/complete <#>=<comment>[0m
@@ -1413,7 +1432,7 @@
        %6=Assigned_To (null if you don't want to assign anyone)
        %7=Hook to run
        
-  Only 1-4 are required, and the others are optional.
+  Only 0-4 are required, and the others are optional.
        
   You should not have to worry about passing %7. If it is '1', then that
   means the job will run HOOK_CRE (+job/create), and any other value 
