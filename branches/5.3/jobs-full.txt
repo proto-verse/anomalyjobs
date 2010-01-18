@@ -1915,7 +1915,10 @@ $+myjob/help *:
 		0*,{@pemit %#=That is not a valid job. Type '[ansi(h,+jobs)]' for a list of valid jobs.},
 		{
 			@pemit %#=[u(%va/FN_HEADER,MyJob Help)];
-			@pemit %#=[u(%q0/MYHELP)];
+			@pemit %#=[ifelse(
+				u(%va/FN_HASATTR,parent(%q0),MYHELP),u(%q0/MYHELP),
+				No +myjob help has been defined for that bucket.
+			)];
 			@pemit %#=[u(%va/FN_FOOTER)]
 		}
 -
