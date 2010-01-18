@@ -305,7 +305,7 @@ $+jgroups:
 		[words(lcon(%vb))]
 		=
 		0*,{@pemit %#=Permission denied.},
-		00*,{@pemit %#=No jgroups have been defined.}
+		10*,{@pemit %#=No jgroups have been defined.}
 		,{
 			@pemit %#=[u(%va/FN_HEADER,JGroup List)]%r
 				[ljust(JGroup,15)]Description;
@@ -325,11 +325,13 @@ $+jgroup/create *=*:
 		[u(%va/FN_WIZONLY,%#)]
 		[setq(0,u(%va/FN_FIND-JGROUP,%0))]
 		[not(isdbref(%q0))]
-		[not(strmatch(%0,+*))]
+		[strmatch(%0,+*)]
+		[eq(words(%0),1)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=There is already a jgroup by that name.},
 		110*,{@pemit %#=Jgroup names must begin with +.},
+		1110*,{@pemit %#=Jgroup names may not contain spaces.},
 		{
 			@pemit %#=You have created a jgroup named %0.[setq(0,create(%0,10))] Use %q0/ISMEMBER to define a function indicating membership in the jgroup.;
 			@tel %q0=%vb;
