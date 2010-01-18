@@ -5,6 +5,7 @@
 #		jobs-select (Minion@Crossroads)
 #		bletters (Starfleet)
 #		jgroups (Minion@Crossroads)
+#		myjobs (Starfleet)
 #	
 
 @pemit %#=[ansi(hc,ANOMALY JOBS:)] Please wait.
@@ -193,7 +194,9 @@ $+bucket/help *:
 		10*,{@pemit %#=That is not a valid bucket. Type '[ansi(h,+buckets)]' for a list of valid buckets.},
 		{
 			@pemit %#=[u(%va/FN_HEADER,Bucket Help For [name(%q0)])];
-			@pemit %#=[u(%q0/HELP)];
+			@pemit %#=
+				[u(%q0/HELP)]
+				[ifelse(u(%va/FN_HASATTRP,%q0,MYHELP),%r[u(%va/FN_BREAK,[ansi(c,Myjob Help)])]%r[u(%q0/MYHELP)],)];
 			@pemit %#=[u(%va/FN_FOOTER)]
 		}
 -
@@ -274,23 +277,12 @@ $+buckets:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
 		=
-		0*,{@pemit %#=Permission denied.}
-		,{
+		0*,{@pemit %#=Permission denied.},
+		{
 			@pemit %#=[u(%va/FN_BUCKETHEADER)];
-			think [setq(x,sortby(%va/SORTBY_NAME,lcon(%vc)))];
-			@pemit %#=
-				[iter(
-					filter(%va/FIL_ACCESS,%qx),
-					u(%va/FN_BUCKETLIST,##),
-					%B,%R
-				)];
-			@pemit %#=
-				[u(%va/FN_FOOTER,
-					[ifelse(
-						u(%va/FN_STAFFALL,%#),
-						ansi(hy,V=Viewing H=Hidden P=Published M=Myjobs L=Locked S=Summary),
-					)]
-				)]
+			think [setq(x,sortby(%va/SORTBY_NAME,filter(%va/FIL_ISBUCKET,lcon(%vc))))];
+			@pemit %#=[iter(filter(%va/FIL_ACCESS,%qx),u(%va/FN_BUCKETLIST,##),%B,%R)];
+			@pemit %#=[u(%va/FN_FOOTER,[ifelse(u(%va/FN_STAFFALL,%#),ansi(hy,V=Viewing H=Hidden P=Published M=Myjobs L=Locked S=Summary),)])]
 		}
 -
 
@@ -903,6 +895,24 @@ $+job/esc *=*:
 			&PRIORITY %q0=%q1;
 			@trigger %va/TRIG_ADD=%q0,Priority To %q2.,%#,ESC,ucstr(secure(%1));
 			@trigger %va/TRIG_BROADCAST=%q0,%#,ESC,%q2
+		}
+-
+
+&CMD_JOB/HELP Job Global Object <JGO>=
+$+job/help *:
+	@switch 
+		[setq(0,parent(u(%va/FN_FIND-JOB,%0)))]
+		[u(%va/FN_ACCESSCHECK,%q0,%#)]
+		[isdbref(%q0)]
+		=
+		0*,{@pemit %#=Permission denied.},
+		10*,{@pemit %#=That is not a valid job. Type '[ansi(h,+jobs)]' for a list of valid jobs.},
+		{
+			@pemit %#=[u(%va/FN_HEADER,Job Help For Bucket [name(%q0)])];
+			@pemit %#=
+				[u(%q0/HELP)]
+				[ifelse(u(%va/FN_HASATTRP,%q0,MYHELP),%r[u(%va/FN_BREAK,[ansi(c,Myjob Help)])]%r[u(%q0/MYHELP)],)];
+			@pemit %#=[u(%va/FN_FOOTER)]
 		}
 -
 
@@ -1874,108 +1884,147 @@ $+jobs/who:
 &CMD_MYJOB/ADD Job Global Object <JGO>=
 $+myjob/add *=*:
 	@switch 
-	[not(haspower(%#,guest))]
-	[setq(0,u(%va/FN_FIND-JOB,%0))]
-	[isdbref(%q0)]
-	[and(
-		u(%va/IS_PUBLIC,%q0),
-		match(
-			get(%q0/opened_by),
-			%#
-		)
-	)]
-	[not(u(%va/fn_hasattr,%q0,LOCKED))]
-	=
-	0*,{@pemit %#={This command is not available to guests.}},
-	10*,{@pemit %#={That is an invalid job number.}},
-	110*,{@pemit %#=Job %0 is not yours. You can only modify your own jobs.},
-	1110*,{@pemit %#=That job is locked and cannot be changed at this time.},
-	{
-		@pemit %#=Comments to job number %0 added.;
-		@trigger %va/TRIG_ADD=%q0,%1,%#,ADD;
-		@trigger %va/TRIG_BROADCAST=[parent(%q0)],Comments added to job %0 by %n.
-	}
+		[not(haspower(%#,guest))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
+		[isdbref(%q0)]
+		[and(u(%va/IS_PUBLIC,%q0),match(get(%q0/opened_by),%#))]
+		[not(u(%va/fn_hasattr,%q0,LOCKED))]
+		=
+		0*,{@pemit %#=This command is not available to guests.},
+		10*,@pemit %#={That is an invalid job number.},
+		110*,{@pemit %#=Job %0 is not yours. You can only modify your own jobs.},
+		1110*,{@pemit %#=That job is locked and cannot be changed at this time.},
+		{
+			@pemit %#=Comments to job number %0 added.;
+			@trigger %va/TRIG_ADD=%q0,%1,%#,ADD;
+			@trigger %va/TRIG_BROADCAST=%q0,%#,ADD
+		}
+-
+
+&CMD_MYJOB/HELP Job Global Object <JGO>=
+$+myjob/help *:
+	@switch 
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
+		[isdbref(%q0)]
+		=
+		0*,{@pemit %#=That is not a valid job. Type '[ansi(h,+jobs)]' for a list of valid jobs.},
+		{
+			@pemit %#=[u(%va/FN_HEADER,MyJob Help)];
+			@pemit %#=[u(%q0/MYHELP)];
+			@pemit %#=[u(%va/FN_FOOTER)]
+		}
+-
+
+&CMD_MYJOB/SUMSET Job Global Object <JGO>=
+$+myjob/sumset */*=*:
+	@switch 
+		[not(haspower(%#,guest))]
+		[isdbref(setr(0,u(%va/FN_FIND-JOB,%0)))]
+		[u(%va/FN_HASATTRP,%q0,MYACCESS_[objeval(%#,%1)])]
+		[and(u(%va/CONFIG_ACCESS,%#),u(%q0/MYACCESS_[objeval(%#,%1)],%#))]
+		[not(u(%va/IS_LOCKED,%q0,%#))]
+		[u(%q0/MYPROCESS_[objeval(%#,%1)],objeval(%#,%2),%q0,%#)]
+		=
+		0*,{@pemit %#=Permission denied.},
+		10*,{@pemit %#=There is no such job. See '[ansi(h,+jobs)]' for a list of valid jobs.},
+		110*,
+			{
+				@pemit %#='%1' is not a valid parameter. Valid parameters for [name(%q0)] are 
+					[u(%va/FN_ITEMIZE,
+						map(%va/MAP_PARAMS,
+						lattr(parent(%q0)/MYPROCESS_*))
+					)]
+					.
+			},
+		1110*,{@pemit %#=You either can not use the +myjob/sumset command, or set that parameter.},
+		11110*,
+			{	
+				@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to%b
+					[name(first(get(%q0/CHECKOUT)))],locked)]
+			},
+		111110*,{@pemit %#=[u(%q0/MYERROR_[objeval(%#,%1)]%q2)]},
+		{
+			@trigger %va/TRIG_BROADCAST=%q0,%#,MYS,[ucstr([objeval(%#,%1)])];
+			&%q3 %q0=%q1;
+			@trigger %va/TRIG_ADD=%q0,[ucstr([objeval(%#,%1)])] parameter updated to '[objeval(%#,%2)]',%#,MYS
+		}
 -
 
 &CMD_MYJOB/VIEW Job Global Object <JGO>=
 $+myjob *:
 	@switch 
-	[not(haspower(%#,guest))]
-	[setq(0,u(%va/FN_FIND-JOB,%0))]
-	[isdbref(%q0)]
-	[or(
-		gt(
-			member(get(%q0/TAGGED_FOR),%#),
-			0
-		),
-		u(%va/IS_TRANSPARENT,%q0),
-		and(
-			get(%q0/PUBLIC),
-			match(get(%q0/OPENED_BY),%#)
-		)
-	)]
-	=
-	0*,{@pemit %#=Permission denied.},
-	10*,{@pemit %#=That is not a valid job number.},
-	110*,{@pemit %#=Job %0 is not yours. You can only view your own jobs.},
-	{
-		@pemit %#=
-			[center(| [ansi(hy,View Job Number %0)] |,79,=)]%r
-			[ulocal(%va/DISPLAY_MYHEADERS,%q0)];
-		@dolist 
-			[u(%va/fn_trim,
-				squish(
-					iter(
-						filter(%va/FIL_COMMENTS,sortby(%va/SORTBY_COMMENTS,lattr(%q0/COMMENT_*))),
-						switch(
-							or(
-								u(%q0/PUBLISH),
-								hasflag(%q0/##,no_inherit),
-								gt(member(get(%q0/TAGGED_FOR),%#),0),
-								strmatch(extract(get(%q0/##),3,1,|),%#)
-							),
-							1,
-								##
+		[not(haspower(%#,guest))]
+		[setq(0,u(%va/FN_FIND-JOB,%0))]
+		[isdbref(%q0)]
+		[or(
+			gt(member(get(%q0/TAGGED_FOR),%#),0),
+			u(%va/IS_TRANSPARENT,%q0),
+			and(
+				get(%q0/PUBLIC),
+				match(get(%q0/OPENED_BY),%#)
+			)
+		)]
+		=
+		0*,{@pemit %#=Permission denied.},
+		10*,{@pemit %#=That is not a valid job number.},
+		110*,{@pemit %#=Job %0 is not yours. You can only view your own jobs.},
+		{
+			@pemit %#=
+				[u(%va/FN_READERS,%q0,%#)]
+				[u(%va/FN_HEADER,View [name(%q0)])]
+				%r
+				[u(%va/FN_MYBANNER,%q0)]
+				[ifelse(u(%va/FN_HASATTRP,%q0,MYSUMMARY),
+					[ulocal(%va/FN_MYSUMMARY,%q0,%#)],
+				)];
+			@dolist 
+				[u(%va/FN_TRIM,
+					squish(
+						iter(
+							filter(%va/FIL_COMMENTS,lattr(%q0/COMMENT_*)),
+							switch(
+								or(
+									u(%q0/PUBLISH),
+									hasflag(%q0/##,no_inherit),
+									gt(member(get(%q0/TAGGED_FOR),%#),0),
+									strmatch(extract(get(%q0/##),3,1,|),%#)
+								),
+								1,
+							##)
 						)
 					)
-				)
-			)]
-		={
-			@pemit %#=
-				[repeat(-,79)]%r
-				[ansi(h,[extract(get(%q0/##),4,1,|)] added on [convsecs(extract(get(%q0/##),2,1,|))]:)] 
-				[edit(last(get(%q0/##),|),@@PIPE@@,|)];
-			@wait 0=@pemit %#=[repeat(=,79)]
+				)]
+				={@pemit %#=[u(%va/FN_READJOB,##,%q0)]};
+			@wait 0=@pemit %#=[u(%va/FN_FOOTER)]
 		}
-	}
 -
 
 &CMD_MYJOBS Job Global Object <JGO>=
 $+myjobs:
-	@switch [haspower(%#,guest)]=1,{
-		@pemit %#=Sorry, this command is not available to guests.
-	},{
-		@pemit %#={[u(%va/MYJOBS_HEADER)]};
-		@dolist 
-			revwords(lcon(%va))
-		={
-			@pemit %#=
-				[ifelse(
-					or(
-						gt(member(get(##/TAGGED_FOR),%#),0),
-						[or(
-							and(
-								get([parent(##)]/PUBLIC),
-								match(get(##/OPENED_BY),%#)
-							),
-							u(%va/IS_TRANSPARENT,##)
+	@switch 
+		[haspower(%#,guest)]
+		=
+		1,@pemit %#={Sorry, this command is not available to guests.},
+		{
+			@pemit %#=[u(%va/FN_MYJOBSHEADER,%#)];
+			@dolist revwords(lcon(%va))=
+				{
+					@pemit %#=[ifelse(
+						or(
+							gt(member(get(##/TAGGED_FOR),%#),0),
+							[or(
+								and(
+									get([parent(##)]/PUBLIC),
+									match(get(##/OPENED_BY),%#)
+								),
+								u(%va/IS_TRANSPARENT,##)
+							)]
+						),
+						[u(%va/FN_MYJOBLIST,##,%#)],
 						)]
-					),
-						[u(%va/DISPLAY_MYJOB,##)],
-				)]
-		};
-		@wait 0=@pemit %#=[repeat(=,79)]
-	}
+				};
+				@wait 0=@pemit %#=[u(%va/FN_FOOTER,[ansi(hr,*)] [ansi(hy,Denotes New Activity)])]
+		}
 -
 
 &CMD_PITCH Job Global Object <JGO>=
@@ -2384,6 +2433,9 @@ $+typo *:
 -
 
 &FIL_GOING Job Database <JD>=[not(default(%0/GOING,0))]
+-
+
+&FIL_ISBUCKET Job Database <JD>=member(get(me/VC),parent(%0))
 -
 
 &FIL_ISPLAYER Job Database <JD>=
@@ -2840,6 +2892,18 @@ $+typo *:
 		),
 		isdbref(parent(%0))
 	)]
+-
+
+&FN_MYBANNER Job Database <JD>=[u(FN_SKIN,MYBANNER,%0,%1,%2,%3)]
+-
+
+&FN_MYJOBLIST Job Database <JD>=[u(FN_SKIN,MYJOBLIST,%0,%1,%2,%3)]
+-
+
+&FN_MYJOBSHEADER Job Database <JD>=[u(FN_SKIN,MYJOBSHEADER,%0,%1,%2,%3)]
+-
+
+&FN_MYSUMMARY Job Database <JD>=[u(FN_SKIN,MYSUMMARY,%0,%1,%2,%3)]
 -
 
 &FN_NEW_JOBS Job Database <JD>=[setdiff(map(%va/MAP_NEW,lcon(%va)),u(%0/JOBSR))]
@@ -4366,6 +4430,72 @@ $+typo *:
 		[u(FN_BREAK)])
 -
 
+&DEFAULT_MYJOBLIST Job Database <JD>=
+	localize(
+		[ifelse(u(FN_ISNEW,%0,%1),[ansi(hr,*)]%b,%b%b)]
+			%b
+			[setq(1,TDAS)]
+			[ansi(n,[rjust([last(name(%0))],5)]
+			%b
+			[iter(lnum(strlen(%q1)),u(DISPLAY_[mid(%q1,##,1)],%0,%1))]
+		)]
+	)
+-
+
+&DEFAULT_MYJOBSHEADER Job Database <JD>=
+	localize(
+		[u(FN_HEADER,
+			Anomaly Jobs [u(VERSION)]
+		)]
+		%r
+		[setq(1,TDAS)]
+		[ansi(ch,ljust(
+				%b
+				*
+				%b
+				%b
+				[ljust(Job#,5)]
+				[iter(lnum(strlen(%q1)),u(HEADER_[mid(%q1,##,1)]))],
+			79)
+		)]
+		%r
+		[u(FN_BREAK)]
+	)
+-
+
+&DEFAULT_MYBANNER Job Database <JD>=
+	[setq(0,%0)]
+	[setq(x,u(%va/FN_ITEMIZE,map(MAP_NAME,get(%q0/OPENED_BY),%b,|),|))]
+	[ljust(
+		[rjust(ansi(hc,Bucket:),10)]%b
+		[u(%va/FN_BUCKETNAME,%q0)],40)]
+		[rjust(ansi(hc,Due On:),12)]%b
+		[ifelse(get(%q0/DUE_ON),
+			ifelse(gt(secs(),get(%q0/DUE_ON)),
+				OVERDUE!,
+				convsecs(get(%q0/DUE_ON))),
+			-
+		)]
+		%r
+		[ljust(
+			[rjust(ansi(hc,Title:),10)]%b
+			[get(%q0/TITLE)],40)]
+			[rjust(ansi(hc,Assigned To:),12)]%b
+			[ifelse(isdbref(get(%q0/ASSIGNED_TO)),name(get(%q0/ASSIGNED_TO)),Nobody)]
+			%r
+			[ljust([rjust(ansi(hc,Opened On:),10)]%b
+			[convsecs(get(%q0/OPENED_ON))]
+		,40)]
+		[rjust(ansi(hc,Status:),12)]%b
+		[switch(get(%q0/PRIORITY),1,Green,2,Yellow,3,Red)]%b
+		%r
+		[rjust(ansi(hc,Opened By:),10)]%b
+		%qx
+-
+
+&DEFAULT_MYSUMMARY Job Database <JD>=%r[u(FN_BREAK,MySummary)]%r[u(parent(%0)/MYSUMMARY,%0)]
+-
+
 &DEFAULT_READ Job Database <JD>=
 	[repeat(-,79)]%r
 	[ifelse(
@@ -4622,6 +4752,37 @@ $+typo *:
 		)])%r
 -
 
+&CHROME_MYJOBSHEADER Job Database <JD>=
+	localize(
+		[u(FN_HEADER,Anomaly Jobs [u(VERSION)])]
+		%r
+		[setq(1,TDAS)]
+		[ansi(Chcu,
+			ljust(
+				%b*%b%b
+				[ljust(Job#,5)]
+				[iter(lnum(strlen(%q1)),u(HEADER_[mid(%q1,##,1)]))]
+			,79)
+		)]
+		%r
+	)
+-
+
+&CHROME_MYJOBLIST Job Database <JD>=
+	localize(
+		[ifelse(
+			u(FN_ISNEW,%0,%1),
+			[ansi(r,*)]%b,
+			%b%b
+		)]%b
+		[setq(1,TDAS)]
+		[ansi(hx,
+			[rjust([last(name(%0))],5)]%b
+			[iter(lnum(strlen(%q1)),u(DISPLAY_[mid(%q1,##,1)],%0,%1))]
+		)]
+	)
+-
+
 &CHROME_READ Job Database <JD>=
 	%r[ansi(u,
 			[ifelse(
@@ -4743,9 +4904,63 @@ $+typo *:
 	)]
 -
 
+&WHITEBG_MYJOBSHEADER Job Database <JD>=
+	localize(
+		[u(FN_HEADER,Anomaly Jobs [u(VERSION)])]
+		%r
+		[setq(1,TDAS)]
+		[ansi(c,
+			ljust(
+				%b*%b%b
+				[ljust(Job#,5)]
+				[iter(lnum(strlen(%q1)),u(HEADER_[mid(%q1,##,1)]))]
+			,79)
+		)]
+		%r
+		[u(FN_BREAK)]
+	)
+-
+
+&WHITEBG_MYBANNER Job Database <JD>=
+	[setq(0,%0)]
+	[setq(x,
+		u(%va/FN_ITEMIZE,map(MAP_NAME,get(%q0/OPENED_BY),%b,|),|)
+	)]
+	[ljust([rjust(ansi(c,Bucket:),10)]%b[u(%va/FN_BUCKETNAME,%q0)],40)]
+		
+	[rjust(ansi(c,Due On:),12)]%b
+	[ifelse(
+		get(%q0/DUE_ON),
+		ifelse(
+			gt(secs(),get(%q0/DUE_ON)),
+			OVERDUE!,
+			convsecs(get(%q0/DUE_ON))
+		),
+	-
+	)]
+	%r
+	[ljust(
+		[rjust(ansi(c,Title:),10)]%b
+		[get(%q0/TITLE)],40)]
+		[rjust(ansi(c,Assigned To:),12)]%b
+		[ifelse(isdbref(get(%q0/ASSIGNED_TO)),name(get(%q0/ASSIGNED_TO)),Nobody)]
+		%r
+		[ljust(
+			[rjust(ansi(c,Opened On:),10)]%b
+			[convsecs(get(%q0/OPENED_ON))],
+			40
+		)]
+		[rjust(ansi(c,Status:),12)]%b
+		[switch(get(%q0/PRIORITY),1,Green,2,Yellow,3,Red)]%b
+		%r
+		[rjust(ansi(c,Opened By:),10)]%b
+		%qx
+-
+
 &WHITEBG_HEADER Job Database <JD>=
 	[ansi(x,switch(%0,,[repeat(=,79)],[center(| [stripansi(%0)] |,79,=)]))]
 -
+
 &WHITEBG_READ Job Database <JD>=
 	[repeat(-,79)]%r
 	[ifelse(

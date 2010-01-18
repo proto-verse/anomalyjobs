@@ -411,6 +411,12 @@
   date and it will revert to a yellow priority.
   
   This command triggers the ESC hooks.
+& job/help
+
+  [ansi(h,+job/help <#>)]
+  
+  This command displays the HELP attribute on the bucket that the job is in. If
+  any MYHELP exists, it will be displayed as well.
 & job/last
 
   [ansi(h,+job/last <#>=<X>)]
@@ -648,13 +654,13 @@
   [ansi(h,+job/due <#>=<<date>|none>               )]: Set job due date.
   [ansi(h,+job/edit <#>/<entry#>=<old>/<new>       )]: Edits a job.
   [ansi(h,+job/esc <#>=<green|yellow|red>          )]: Escalate a job
+  [ansi(h,+job/help <#>                            )]: Display help for a job's bucket.
   [ansi(h,+job/last <#>=<X>                        )]: List last <X> entries in <#>.
   [ansi(h,+job/lock <#>                            )]: Locks a job and prevents changes.
   [ansi(h,+job/log <#>                             )]: Logs a job
   [ansi(h,+job/mail <#>=<message>                  )]: Mails opener with <message>.
   [ansi(h,+job/merge <source>=<destination>        )]: Merge two jobs into <destination>
   [ansi(h,+job/name <#>=<name>                     )]: Rename a job.
-  [ansi(h,+job/publish <#>[=<comment>]             )]: Publishes a job or <comment>.
 
   You can get details on each command with '+jhelp <command>/<switch>' without
   the + symbol. IE, '+jhelp jobs/all'.
@@ -662,6 +668,7 @@
   Continued in: commands3
 & commands3
 
+  [ansi(h,+job/publish <#>[=<comment>]             )]: Publishes a job or <comment>.
   [ansi(h,+job/query <players>/<title>=<query>     )]: Sends a query to <players>.
   [ansi(h,+job/set <#>=<status>                    )]: Set progress status on a job.
   [ansi(h,+job/source <#>=<player list>            )]: Changes opened-by to <player list>.
@@ -748,6 +755,47 @@
   
   Jobs can be tagged by staff for you to see. In those instances, you can see
   all comments added, not just those you have added.
+
+  [ansi(h,+myjob/help <#>)]
+  [ansi(h,+myjob/sumset <#>/<setting>=<value>)]
+
+  If staff has set a MYHELP attribute on the bucket, +myjob/help will display
+  it, as well as special summary settings, which may be set with 
+  +myjob/sumset.
+& myjob/help
+
+  [ansi(h,+myjob/help <#>)]
+  
+  This command displays the MYHELP attribute on the bucket that the job is in.
+  If there are any special sumsettings (summary settings) for the job, the help
+  for it will be located here.
+
+  See also: MYSUMMARIES, MYJOB/SUMSET
+& mysummaries
+
+  The 'MySummary' block is information that all players can see by looking at
+  the job in +myjobs. The job could also potentially have settings associated 
+  to it (See: myjob/sumset).
+  
+  The MYSUMMARY attribute follows the exact same rules as the SUMMARY does 
+  (see '+jhelp SUMMARIES'). The only difference is that for any /sumset 
+  settings, the names of the attributes are:
+  
+  	MYACCESS_<setting>
+  	MYPROCESS_<setting>
+  	MYERROR_<setting>
+  
+  See also: SUMMARIES, SUMSETTING
+& myjob/sumset
+  
+  [ansi(h,+myjob/sumset <#>/<setting>=<value>)]
+  
+  This command will set a 'summary setting' on job <#>. If a header called
+  'MySummary', then there might be settings available for it. In order to check
+  for valid settings, use '+myjob/help <#>'
+  
+  See also: MYSUMMARIES
+
 & publication
 
   Jobs that are in buckets that are flagged to be Myjobs accessible, or
