@@ -2,11 +2,11 @@
 # Branch to merge all 5.3 changes into single file
 #
 # Files merged:  
-#		jobs-select (Minion@Crossroads)
-#		bletters (Starfleet)
-#		jgroups (Minion@Crossroads)
-#		myjobs (Starfleet)
-#	
+#   jobs-select (Minion@Crossroads)
+#   bletters (Starfleet)
+#   jgroups (Minion@Crossroads)
+#   myjobs (Starfleet)
+#
 
 @pemit %#=[ansi(hc,ANOMALY JOBS:)] Please wait.
 -
@@ -14,7 +14,7 @@
 @set me=quiet
 -
 
-@pemit %#=[repeat(=,79)]%r%r[center(ansi(hc,Setting up Anomaly Jobs v5.2),79)]%r%r[repeat(=,79)]
+@pemit %#=[repeat(=,79)]%r%r[center(ansi(hc,Setting up Anomaly Jobs v5.3),79)]%r%r[repeat(=,79)]
 -
 
 @pemit %#=[ansi(hc,ANOMALY JOBS:)] Creating objects.
@@ -57,7 +57,7 @@
 -
 
 @aconnect Job Global Object <JGO>=
-	@switch [u(%va/HAS_ACCESS,%#)]=1,{+jobs/new},{+myjobs}
+	@switch [u(%va/HAS_ACCESS,%#)]=1,{@fo %#=+jobs/new},{@fo %#=+myjobs}
 -
 
 &CMD_BUCKET/ACCESS Job Global Object <JGO>=
@@ -5120,10 +5120,10 @@ $+typo *:
 &RELEASE Job Database <JD>=Dec ??, 2009
 -
 
-&VERSION Job Database <JD>=v5.2
+&VERSION Job Database <JD>=v5.3
 -
 
-&VERSION Job Parent Object <JPO>=v5.2
+&VERSION Job Parent Object <JPO>=v5.3
 -
 
 # Job Tracker Setup
