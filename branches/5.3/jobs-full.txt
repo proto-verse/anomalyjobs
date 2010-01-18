@@ -2150,28 +2150,28 @@ $+typo *:
 &DATA_CHARS2 Job Database <JD>=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ `1234567890-=~!@#$%^&*()_[]\{}|;':",./<>?
 -
 
-&DISPLAY_# Job Database <JD>=[ljust(%0,8)]
+&DISPLAY_# Job Database <JD>=[u(FN_STRTRUNC,ljust(%0,default(%#/JOBSWIDTH_#,8)),default(%#/JOBSWIDTH_#,8))]
 -
 
 &DISPLAY_A Job Database <JD>=
-	[ljust(
+	[u(FN_STRTRUNC,ljust(
 		ifelse(
 			isdbref(get(%0/ASSIGNED_TO)),
 				name(get(%0/ASSIGNED_TO)),
 			-
 		),
-		16
-	)]
+		default(%#/JOBSWIDTH_A,16)
+	),default(%#/JOBSWIDTH_A,16))]
 -
 
-&DISPLAY_B Job Database <JD>=[ljust(u(%va/FN_BUCKETNAME,%0),5)]
+&DISPLAY_B Job Database <JD>=[u(FN_STRTRUNC,ljust(u(%va/FN_BUCKETNAME,%0),default(%#/JOBSWIDTH_B,5)),default(%#/JOBSWIDTH_B,5))]
 -
 
-&DISPLAY_C Job Database <JD>=[ljust(u(%va/FN_SHORT_DATE,convsecs(get(%0/OPENED_ON))),8)]
+&DISPLAY_C Job Database <JD>=[u(FN_STRTRUNC,ljust(u(%va/FN_SHORT_DATE,convsecs(get(%0/OPENED_ON))),default(%#/JOBSWIDTH_C,8)),default(%#/JOBSWIDTH_C,8))]
 -
 
 &DISPLAY_D Job Database <JD>=
-	[ljust(
+	[u(FN_STRTRUNC,ljust(
 		switch(
 			get(%0/STATUS),
 			0,
@@ -2186,28 +2186,31 @@ $+typo *:
 				--------
 			)
 		),
-		8
-	)]
+		default(%#/JOBSWIDTH_D,8)
+	),default(%#/JOBSWIDTH_D,8))]
 -
 
 &DISPLAY_F Job Database <JD>=
-	[ifelse(u(me/IS_LOCKED,%0),ifelse(u(%va/fn_hasattrp,%0,CHECKOUT),C,L),-)]
-	[ifelse(u(me/IS_PUBLIC,%0),M,-)]
-	[ifelse(u(me/IS_TAGGED,%0),T,-)]
-	[ifelse(u(me/IS_PUBLISHED,%0),P,-)]
+	[u(FN_STRTRUNC,ljust(
+		[ifelse(u(me/IS_LOCKED,%0),ifelse(u(%va/fn_hasattrp,%0,CHECKOUT),C,L),-)]
+		[ifelse(u(me/IS_PUBLIC,%0),M,-)]
+		[ifelse(u(me/IS_TAGGED,%0),T,-)]
+		[ifelse(u(me/IS_PUBLISHED,%0),P,-)],
+		default(%#/JOBSWIDTH_F,4)
+	),default(%#/JOBSWIDTH_F,4))]
 -
 
-&DISPLAY_M Job Database <JD>=[ljust(u(%va/FN_SHORT_DATE,convsecs(get(%0/MODIFIED_ON))),8)]
+&DISPLAY_M Job Database <JD>=[u(FN_STRTRUNC,ljust(u(%va/FN_SHORT_DATE,convsecs(get(%0/MODIFIED_ON))),default(%#/JOBSWIDTH_M,8)),default(%#/JOBSWIDTH_M,8))]
 -
 
-&DISPLAY_O Job Database <JD>=[ljust(name(first(get(%0/OPENED_BY))),16)]
+&DISPLAY_O Job Database <JD>=[u(FN_STRTRUNC,ljust(name(first(get(%0/OPENED_BY))),default(%#/JOBSWIDTH_O,16)),default(%#/JOBSWIDTH_O,16))]
 -
 
 &DISPLAY_P Job Database <JD>=[ifelse(u(me/IS_LOCKED,%0),ifelse(u(%va/fn_hasattrp,%0,CHECKOUT),C,L),-)]
 -
 
 &DISPLAY_S Job Database <JD>=
-	[center(
+	[u(FN_STRTRUNC,center(
 		switch(
 			[u(%va/fn_hasattrp,%0,LOCKED)][u(%va/fn_hasattrp,%0,CHECKOUT)][get(%0/STATUS)],
 			1*,LOCKED,
@@ -2221,11 +2224,11 @@ $+typo *:
 			006,COMPLETE,
 			NEW
 		),
-		8
-	)]
+		default(%#/JOBSWIDTH_S,8)
+	),default(%#/JOBSWIDTH_S,8))]
 -
 
-&DISPLAY_T Job Database <JD>=[ljust(mid(get(%0/TITLE),0,30),30)]
+&DISPLAY_T Job Database <JD>=[u(FN_STRTRUNC,ljust(mid(get(%0/TITLE),0,30),default(%#/JOBSWIDTH_T,30)),default(%#/JOBSWIDTH_T,30))]
 -
 
 &DISPLAY_MYHEADERS Job Database <JD>=
@@ -2239,7 +2242,7 @@ $+typo *:
 	[ljust(
 		[rjust(ansi(hc,Bucket:),10)] 
 			[u(%va/FN_BUCKETNAME,%q0)],
-		40
+		div(u(FN_FLEXWIDTH,80),2)
 	)]
 	[rjust(ansi(hc,Due On:),12)] 
 	[ifelse(
@@ -2253,7 +2256,7 @@ $+typo *:
 	)]%r
 	[ljust(
 		[rjust(ansi(hc,Title:),10)] 
-			[get(%q0/TITLE)],40)]
+			[get(%q0/TITLE)],div(u(FN_FLEXWIDTH,80),2))]
 			[rjust(ansi(hc,Assigned To:),12)] 
 			[ifelse(
 				isdbref(get(%q0/ASSIGNED_TO)),
@@ -2263,7 +2266,7 @@ $+typo *:
 			[ljust(
 				[rjust(ansi(hc,Opened On:),10)] 
 					[convsecs(get(%q0/OPENED_ON))],
-				40
+				div(u(FN_FLEXWIDTH,80),2)
 			)]
 			[rjust(ansi(hc,Status:),12)] 
 			[switch(
@@ -2276,33 +2279,11 @@ $+typo *:
 		10
 	)] %qx
 -
-
-&DISPLAY_MYJOB Job Database <JD>=
-	[rjust([last(name(%0))],6)]%b%b
-	[ljust(mid(get(%0/TITLE),0,40),40)]%b
-	[ljust(
-		ifelse(
-			isdbref(get(%0/ASSIGNED_TO)),
-				name(get(%0/ASSIGNED_TO)),
-			Nobody
-		),
-		16
-	)]%b
-	[center(
-		switch(
-			get(%0/STATUS),
-			0,ON HOLD,
-			1,NEW,
-			2,UNDERWAY,
-			3,1/4 DONE,
-			4,1/2 DONE,
-			5,3/4 DONE,
-			6,COMPLETE,
-			NEW
-		),
-		8
-	)]
--
+#
+# SUPERCEDED BY <skin>_MYJOBLIST
+# THIS IS NOT CALLED ANYMORE AND SHOULD BE REMOVED
+#
+# &DISPLAY_MYJOB Job Database <JD>
 
 &DISPLAY_BUCKET Job Database <JD>=
 	[rjust(ansi(h,Name:),20)] [name(%q0)] 
@@ -2807,7 +2788,8 @@ $+typo *:
 &FN_FLAGS Job Database <JD>=[u(FN_SKIN,FLAGS,%0,%1,%2,%3)]
 -
 
-&FN_FLEXWIDTH Job Database <JD>=add(%0,switch([width(%1)],#-1,0,sub(width(%1),80)))
+&FN_FLEXWIDTH Job Database <JD>=
+	add(%0,switch(default(%#/JOBSWIDTH,[width(%#)]),#-1,0,sub(default(%#/JOBSWIDTH,width(%#)),80)))
 -
 
 &FN_FOOTER Job Database <JD>=[u(FN_SKIN,FOOTER,%0,%1,%2,%3)]
@@ -3081,34 +3063,34 @@ $+typo *:
 &FOREACH_COLORPIE Job Database <JD>=setq(p,edit(%qp,%[%0,%]))
 -
 
-&HEADER_# Job Database <JD>=[ljust(DB#,8)]
+&HEADER_# Job Database <JD>=[u(FN_STRTRUNC,ljust(DB#,default(%#/JOBSWIDTH_#,8)),default(%#/JOBSWIDTH_#,8))]
 -
 
-&HEADER_A Job Database <JD>=[ljust(Assigned To,16)]
+&HEADER_A Job Database <JD>=[u(FN_STRTRUNC,ljust(Assigned To,default(%#/JOBSWIDTH_A,16)),default(%#/JOBSWIDTH_A,16))]
 -
 
-&HEADER_B Job Database <JD>=[ljust(Type,5)]
+&HEADER_B Job Database <JD>=[u(FN_STRTRUNC,ljust(Type,default(%#/JOBSWIDTH_B,5)),default(%#/JOBSWIDTH_B,5))]
 -
 
-&HEADER_C Job Database <JD>=[ljust(Opened,8)]
+&HEADER_C Job Database <JD>=[u(FN_STRTRUNC,ljust(Opened,default(%#/JOBSWIDTH_C,8)),default(%#/JOBSWIDTH_C,8))]
 -
 
-&HEADER_D Job Database <JD>=[ljust(Due On,8)]
+&HEADER_D Job Database <JD>=[u(FN_STRTRUNC,ljust(Due On,default(%#/JOBSWIDTH_D,8)),default(%#/JOBSWIDTH_D,8))]
 -
 
-&HEADER_F Job Database <JD>=[ljust(Flag,4)]
+&HEADER_F Job Database <JD>=[u(FN_STRTRUNC,ljust(Flag,default(%#/JOBSWIDTH_F,4)),default(%#/JOBSWIDTH_F,4))]
 -
 
-&HEADER_M Job Database <JD>=[ljust(Modified,8)]
+&HEADER_M Job Database <JD>=[u(FN_STRTRUNC,ljust(Modified,default(%#/JOBSWIDTH_M,8)),default(%#/JOBSWIDTH_M,8))]
 -
 
-&HEADER_O Job Database <JD>=[ljust(Opened By,16)]
+&HEADER_O Job Database <JD>=[u(FN_STRTRUNC,ljust(Opened By,default(%#/JOBSWIDTH_O,16)),default(%#/JOBSWIDTH_O,16))]
 -
 
-&HEADER_S Job Database <JD>=[ljust(Status,8)]
+&HEADER_S Job Database <JD>=[u(FN_STRTRUNC,ljust(Status,default(%#/JOBSWIDTH_S,8)),default(%#/JOBSWIDTH_S,8))]
 -
 
-&HEADER_T Job Database <JD>=[ljust(Title,30)]
+&HEADER_T Job Database <JD>=[u(FN_STRTRUNC,ljust(Title,default(%#/JOBSWIDTH_T,30)),default(%#/JOBSWIDTH_T,30))]
 -
 
 &IS_HIDDEN Job Database <JD>=[udefault(%0/HIDDEN,0)]
@@ -4469,7 +4451,7 @@ $+typo *:
 				%b
 				[ljust(Job#,5)]
 				[iter(lnum(strlen(%q1)),u(HEADER_[mid(%q1,##,1)]))],
-			u(FN_FLEXWIDTH,79))
+			[u(FN_FLEXWIDTH,79)])
 		)]
 		%r
 		[u(FN_BREAK)]
@@ -4481,7 +4463,7 @@ $+typo *:
 	[setq(x,u(%va/FN_ITEMIZE,map(MAP_NAME,get(%q0/OPENED_BY),%b,|),|))]
 	[ljust(
 		[rjust(ansi(hc,Bucket:),10)]%b
-		[u(%va/FN_BUCKETNAME,%q0)],40)]
+		[u(%va/FN_BUCKETNAME,%q0)],div(u(FN_FLEXWIDTH,80),2))]
 		[rjust(ansi(hc,Due On:),12)]%b
 		[ifelse(get(%q0/DUE_ON),
 			ifelse(gt(secs(),get(%q0/DUE_ON)),
