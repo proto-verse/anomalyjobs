@@ -626,6 +626,11 @@ $+job/checkin *:
 		}
 -
 
+&CMD_JOB/CLAIM Job Global Object <JGO>=
+$+job/claim *:
+	@fo %#=+job/assign %0=%#
+-
+
 &CMD_JOB/CLONE Job Global Object <JGO>=
 $+job/clone *:
 	@switch 
@@ -2435,7 +2440,7 @@ $+typo *:
 &FIL_GOING Job Database <JD>=[not(default(%0/GOING,0))]
 -
 
-&FIL_ISBUCKET Job Database <JD>=member(get(me/VC),parent(%0))
+&FIL_ISBUCKET Job Database <JD>=member(%vc,parent(%0))
 -
 
 &FIL_ISPLAYER Job Database <JD>=
@@ -3881,7 +3886,7 @@ $+typo *:
 &SORTBY_PRI Job Database <JD>=[comp(get(%0/PRIORITY),get(%1/PRIORITY))]
 -
 
-&SORTBY_SORT Job Database <JD>=[comp(parent(%0),parent(%1))]
+&SORTBY_SORT Job Database <JD>=[comp(name(parent(%0)),name(parent(%1)))]
 -
 
 &TRIG_ADD Job Database <JD>=

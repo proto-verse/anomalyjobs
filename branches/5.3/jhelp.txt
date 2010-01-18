@@ -156,7 +156,7 @@
   [ansi(h,+jobs/select <expression>)]
 
   In the simplest cases, +jobs/select <text> returns the same list of jobs
-  as the eqivalent +jobs/<text> command, such as:
+  as the equivalent +jobs/<text> command, such as:
     +jobs/select new         (same as +jobs/new)
     +jobs/select mine        (same as +jobs/mine)
     +jobs/select overdue     (same as +jobs/overdue)
@@ -171,7 +171,7 @@
   would return a list of jobs that appeared in both +jobs/new AND +jobs/mine.
   
   The <expression> may be a single selection criterion or combination of 
-  several using the boolean logic operators AND, OR, or NOT (&, |, or !), 
+  several using the Boolean logic operators AND, OR, or NOT (&, |, or !), 
   along with parentheses if needed, such as:
   	+jobs/select (new | overdue) & ! who=none
   which would list jobs that are either new or overdue, and not unassigned.
@@ -365,6 +365,11 @@
   
   This command assigns <player> as being responsible for Job <#>. It triggers
   the ASN hooks.
+& job/claim
+
+  [ansi(h,+job/claim <#>)]
+  
+  This command assigns Job <#> to yourself. It triggers the ASN hooks.
 & job/clone
 
   [ansi(h,+job/clone <#>)]
@@ -436,7 +441,7 @@
 
   [ansi(h,+job/log <#>)]
   
-  This command dumps Job <#> into it's bucket's LOGFILE setting. It also runs
+  This command dumps Job <#> into its bucket's LOGFILE setting. It also runs
   the LOG hooks.
   
   See also: logging
@@ -636,38 +641,39 @@
   [ansi(h,+job/add <#>=<comments>)]                  : Add comments to a job.
   [ansi(h,+job/all <#>)]                             : Displays all comments in a job.
   [ansi(h,+job/approve <#>=<comment>)]               : Approve a player request.
-  [ansi(h,+job/assign <#>=<<player>|none>)]          : Assign a job to player
+  [ansi(h,+job/assign <#>=<<player>|none>)]          : Assign a job to player.
   
   You can get details on each command with '+jhelp <command>/<switch>' without
-  the + symbol. IE, '+jhelp jobs/all'.
+  the + symbol. i.e., '+jhelp jobs/all'.
 
   Continued in: commands2
 & commands2
 
   [ansi(h,+job/checkin <#>)]                         : Checks in a job
   [ansi(h,+job/checkout <#>)]                        : Checks out a job.
+  [ansi(h,+job/claim <#>)]                           : Assign a job to yourself.
   [ansi(h,+job/clone <#>)]                           : Clones a job.
   [ansi(h,+job/complete <#>=<comment>)]              : Complete a job.
   [ansi(h,+job/create <bucket>/<title>=<comments>)]  : Create a job manually.
-  [ansi(h,+job/delete <#>)]                          : Delete a job (Wiz)
+  [ansi(h,+job/delete <#>)]                          : Delete a job. (Wiz)
   [ansi(h,+job/deny <#>=<comment>                  )]: Deny a player request.
   [ansi(h,+job/due <#>=<<date>|none>               )]: Set job due date.
   [ansi(h,+job/edit <#>/<entry#>=<old>/<new>       )]: Edits a job.
-  [ansi(h,+job/esc <#>=<green|yellow|red>          )]: Escalate a job
+  [ansi(h,+job/esc <#>=<green|yellow|red>          )]: Escalate a job's priority.
   [ansi(h,+job/help <#>                            )]: Display help for a job's bucket.
   [ansi(h,+job/last <#>=<X>                        )]: List last <X> entries in <#>.
   [ansi(h,+job/lock <#>                            )]: Locks a job and prevents changes.
-  [ansi(h,+job/log <#>                             )]: Logs a job
+  [ansi(h,+job/log <#>                             )]: Logs a job.
   [ansi(h,+job/mail <#>=<message>                  )]: Mails opener with <message>.
-  [ansi(h,+job/merge <source>=<destination>        )]: Merge two jobs into <destination>
-  [ansi(h,+job/name <#>=<name>                     )]: Rename a job.
+  [ansi(h,+job/merge <source>=<destination>        )]: Merge <source> into <destination>.
 
   You can get details on each command with '+jhelp <command>/<switch>' without
-  the + symbol. IE, '+jhelp jobs/all'.
+  the + symbol. i.e., '+jhelp jobs/all'.
 
   Continued in: commands3
 & commands3
 
+  [ansi(h,+job/name <#>=<name>                     )]: Rename a job.
   [ansi(h,+job/publish <#>[=<comment>]             )]: Publishes a job or <comment>.
   [ansi(h,+job/query <players>/<title>=<query>     )]: Sends a query to <players>.
   [ansi(h,+job/set <#>=<status>                    )]: Set progress status on a job.
@@ -676,13 +682,13 @@
   [ansi(h,+job/sumset <#>/<set>=<value>            )]: Changes a job SUMMARY setting.
   [ansi(h,+job/tag <#>                             )]: Tags a job for you.
   [ansi(h,+job/tag <#>=<player>                    )]: Tags a job for <player>.
-  [ansi(h,+job/trans <#>=<bucket>                  )]: Transfer a job
+  [ansi(h,+job/trans <#>=<bucket>                  )]: Transfer (or undelete) a job.
   [ansi(h,+job/unlock <#>                          )]: Unlocks a job.
   [ansi(h,+job/untag <#>                           )]: Untags a job.
   [ansi(h,+job/untag <#>=<player list>             )]: Untags a job for <player list>.
 
   You can get details on each command with '+jhelp <command>/<switch>' without
-  the + symbol. IE, '+jhelp jobs/all'.
+  the + symbol. i.e., '+jhelp jobs/all'.
 
   Continued in: commands3
 & commands4
@@ -704,7 +710,7 @@
   [ansi(h,+jgroup/member <player>=<jgroup>)]
   
   You can get details on each command with '+jhelp <command>/<switch>' without
-  the + symbol. IE, '+jhelp jobs/all'.
+  the + symbol. i.e., '+jhelp jobs/all'.
 & pitch
 
   [ansi(h,+pitch <title>=<description>)]
@@ -778,7 +784,7 @@
   to it (See: myjob/sumset).
   
   The MYSUMMARY attribute follows the exact same rules as the SUMMARY does 
-  (see '+jhelp SUMMARIES'). The only difference is that for any /sumset 
+  (see 'summaries'). The only difference is that for any /sumset 
   settings, the names of the attributes are:
   
   	MYACCESS_<setting>
@@ -988,8 +994,8 @@
   
   If you tag a job to a player that does not have access to the jobs system, 
   then the job will show up in +myjobs, and they will have FULL ACCESS to that
-  job (IE, they will be able to read all entries, and they will be able to add
-  to that job), no matter if the job is in a public bucket or not.
+  job (i.e., they will be able to read all entries, and they will be able to 
+  add to that job), no matter if the job is in a public bucket or not.
   
 & manage
   
@@ -1087,6 +1093,9 @@
   
   The /delete is only usable by a WIZARD character. The /complete, /approve 
   and /deny commands can all be individually locked.
+  
+  Jobs will be permanently deleted 60 seconds after closing. To restore an
+  inadvertently deleted job, use +job/trans to move it back to a bucket.
 & uconfig
 
   Your personal jobs list can be configured. By setting a list of flags on 
@@ -1143,7 +1152,7 @@
   will return you to the default behavior.
   
   There are two methods by which you can track new job activity. The new
-  method is similar to Myrddin's BBS (ie, once you read a job, it is no
+  method is similar to Myrddin's BBS (i.e., once you read a job, it is no
   longer 'new' to you). The old method (new activity since your last log
   out is new until you log out again) is the default.
   
@@ -1580,7 +1589,7 @@
   <attribute> is the attribute to set on the job object if the input is
   accepted. <data> is the data that is getting set (null will clear the attr).
   At the end of the two registers, you should test the input and return 1 if
-  the input was acceptible, and 0 if it was not.
+  the input was acceptable, and 0 if it was not.
   
   Only if this returns 1 does <attribute> get set to <data>.
   
@@ -1635,8 +1644,8 @@
        %%4=Wild (as above)
        
   Only %%0 is mandatory, and is a special case. If %%0 is a DB#, it will go
-  through the BLETTER process (see +jhelp bletter). If %%0 is not a DB#, it
-  will arbitrarily broadcast whatever you send to it.
+  through the BLETTER process (see 'bletter'). If %%0 is not a DB#, it will
+  broadcast whatever you send to it.
   
   See Also: bletter
 & trig_create
