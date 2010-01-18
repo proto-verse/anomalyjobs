@@ -12,13 +12,13 @@
 # ----------------------------------------------------------------
 &LCARS_BREAK Job Database <JD>=
 	[switch(%0,,
-		[ansi(get(%va/LCARS_COLOR1),%b[repeat(_,77)])]
+		[ansi(get(%va/LCARS_COLOR1),%b[repeat(_,u(FN_FLEXWIDTH,77))])]
 		%r
-		[ansi(get(%va/LCARS_COLOR1),|[repeat(_,77)]|)],
-		[ansi(get(%va/LCARS_COLOR1),%b[repeat(_,77)])]
+		[ansi(get(%va/LCARS_COLOR1),|[repeat(_,u(FN_FLEXWIDTH,77))]|)],
+		[ansi(get(%va/LCARS_COLOR1),%b[repeat(_,u(FN_FLEXWIDTH,77))])]
 		%r
 		[ansi(get(%va/LCARS_COLOR1),|)]
-		[ansi(get(%va/LCARS_COLOR1),rjust(ansi(get(%va/LCARS_COLOR2),stripansi(%0)),77,_))]
+		[ansi(get(%va/LCARS_COLOR1),rjust(ansi(get(%va/LCARS_COLOR2),stripansi(%0)),u(FN_FLEXWIDTH,77),_))]
 		[ansi(get(%va/LCARS_COLOR1),|)]
 	)]
 -
@@ -39,7 +39,7 @@
 	[ljust(
 		[rjust(ansi(get(%va/LCARS_COLOR5),Bucket:),10)]%b
 		[u(%va/FN_BUCKETNAME,%q0)],
-		40
+		div(u(FN_FLEXWIDTH,80),2)
 	)]
 	[rjust(ansi(get(%va/LCARS_COLOR5),Due On:),12)]%b
 	[ifelse(get(%q0/DUE_ON),
@@ -54,7 +54,7 @@
 	[ljust(
 		[rjust(ansi(get(%va/LCARS_COLOR5),Title:),10)]%b
 		[get(%q0/TITLE)],
-		40
+		div(u(FN_FLEXWIDTH,80),2)
 	)]
 	[rjust(ansi(get(%va/LCARS_COLOR5),Status:),12)]%b
 	[switch(get(%q0/PRIORITY),
@@ -78,7 +78,7 @@
 	[ljust(
 		[rjust(ansi(get(%va/LCARS_COLOR5),Opened On:),10)]%b
 		[convsecs(get(%q0/OPENED_ON))],
-		40
+		div(u(FN_FLEXWIDTH,80),2)
 	)]
 	[rjust(ansi(get(%va/LCARS_COLOR5),Assigned To:),12)]%b
 	[ifelse(
@@ -98,7 +98,7 @@
 		[ansi(get(%va/LCARS_COLOR5),
 			[ljust(Name,9)]
 			[ljust(Flags,6)]%b%b
-			[ljust(Description,30)]
+			[ljust(Description,u(FN_FLEXWIDTH,30))]
 			[rjust(#Rpts,5)]
 			[rjust(Pct,5)]
 			[space(3)]
@@ -108,7 +108,7 @@
 		)],
 		[ansi(get(%va/LCARS_COLOR5),
 			[ljust(NAME,8)]
-			[ljust(Description,50)]%b
+			[ljust(Description,u(FN_FLEXWIDTH,50))]%b
 			[rjust(Viewing,20)]
 		)]
 	)]
@@ -155,7 +155,7 @@
 			-
 		)]
 		%b%b
-		[u(%va/FN_STRTRUNC,ljust(get(%0/DESC),40),30)]
+		[u(%va/FN_STRTRUNC,ljust(get(%0/DESC),u(FN_FLEXWIDTH,30)),u(FN_FLEXWIDTH,30))]
 		[rjust(words(children(%0)),5)]
 		[rjust(mul(round(fdiv(words(children(%0)),words(lcon(%va))),2),100)%%,5)]%b%b
 		[rjust(get(%0/POST_COMPLETE),2)]%b
@@ -171,7 +171,7 @@
 			7
 		)],
 		[ljust(name(%0),6)]%b%b
-		[u(%va/FN_STRTRUNC,ljust(get(%0/DESC),50),50)]%b
+		[u(%va/FN_STRTRUNC,ljust(get(%0/DESC),u(FN_FLEXWIDTH,50)),u(FN_FLEXWIDTH,50))]%b
 		[rjust(
 			ifelse(
 				u(%va/FN_MONITORCHECK,%0,%#),
@@ -212,24 +212,24 @@
 -
 &LCARS_FOOTER Job Database <JD>=
 	[switch(%0,,
-		[ansi(get(%va/LCARS_COLOR1),%b[repeat(_,77)])]
+		[ansi(get(%va/LCARS_COLOR1),%b[repeat(_,u(FN_FLEXWIDTH,77))])]
 		%r
-		[ansi(get(%va/LCARS_COLOR1),|[repeat(_,77)]|)],
-		[ansi(get(%va/LCARS_COLOR1),%b[repeat(_,77)])]
+		[ansi(get(%va/LCARS_COLOR1),|[repeat(_,u(FN_FLEXWIDTH,77))]|)],
+		[ansi(get(%va/LCARS_COLOR1),%b[repeat(_,u(FN_FLEXWIDTH,77))])]
 		%r
 		[ansi(get(%va/LCARS_COLOR1),|)]
-		[ansi(get(%va/LCARS_COLOR1),rjust(ansi(get(%va/LCARS_COLOR2),stripansi(%0)),77,_))]
+		[ansi(get(%va/LCARS_COLOR1),rjust(ansi(get(%va/LCARS_COLOR2),stripansi(%0)),u(FN_FLEXWIDTH,77),_))]
 		[ansi(get(%va/LCARS_COLOR1),|)]
 	)]
 -
 &LCARS_HEADER Job Database <JD>=
 	[ansi(get(%va/LCARS_COLOR1),.-----.)]
 	%r
-	[ansi(get(%va/LCARS_COLOR1),|[space(5)]|)][ansi(get(%va/LCARS_COLOR4),rjust(%0,70))]
+	[ansi(get(%va/LCARS_COLOR1),|[space(5)]|)][ansi(get(%va/LCARS_COLOR4),rjust(%0,u(FN_FLEXWIDTH,70)))]
 	%r
-	[ansi(get(%va/LCARS_COLOR1),|[space(6)]`-[repeat(_,69)])]
+	[ansi(get(%va/LCARS_COLOR1),|[space(6)]`-[repeat(_,u(FN_FLEXWIDTH,69))])]
 	%r
-	[ansi(get(%va/LCARS_COLOR1),`-[repeat(_,76)]|)]
+	[ansi(get(%va/LCARS_COLOR1),`-[repeat(_,u(FN_FLEXWIDTH,76))]|)]
 -
 &LCARS_JOBLIST Job Database <JD>=
 	[setq(0,
@@ -281,12 +281,15 @@
 				)
 			)]
 		)]
-		[ansi(get(%va/LCARS_COLOR3),
+		[setq(2,
 			*%b%b
 			[ljust(Job#,5)]
 			[iter(lnum(strlen(%q1)),
 				u(HEADER_[mid(%q1,itext(0),1)])
 			)]
+		)]
+		[ansi(get(%va/LCARS_COLOR3),
+			ljust(%q2,u(FN_FLEXWIDTH,79))
 		)]
 	)
 -
@@ -333,8 +336,8 @@
 			)]
 			[ansi(get(%va/LCARS_COLOR1),%])]
 		)]
-		[setq(y,sub(64,add(strlen(%q0),strlen(%q1),1)))]
-		%b%b%b[ansi(get(%va/LCARS_COLOR1),repeat(_,75))]
+		[setq(y,sub(u(FN_FLEXWIDTH,64),add(strlen(%q0),strlen(%q1),1)))]
+		%b%b%b[ansi(get(%va/LCARS_COLOR1),repeat(_,u(FN_FLEXWIDTH,75)))]
 		%r
 		[ansi(get(%va/LCARS_COLOR1),.-~)]
 		[space(4)]
@@ -346,7 +349,7 @@
 		[ansi(get(%va/LCARS_COLOR1),rjust(%q2,%qy,_))]
 		[ansi(get(%va/LCARS_COLOR1),|)]
 		%r
-		[u(%va/FN_WRAP-L,edit(last(get(%1/%0),|),@@PIPE@@,|),69,ansi(get(%va/LCARS_COLOR1),|[space(5)]|%b%b))]
+		[u(%va/FN_WRAP-L,edit(last(get(%1/%0),|),@@PIPE@@,|),u(FN_FLEXWIDTH,69),ansi(get(%va/LCARS_COLOR1),|[space(5)]|%b%b))]
 		%r
 		[ansi(get(%va/LCARS_COLOR1),|_____|)]
 	)
@@ -356,7 +359,7 @@
 &LCARS_STAFFSUM Job Database <JD>=
 	[localize(
 		%r
-		[repeat(-,79)]
+		[repeat(-,u(FN_FLEXWIDTH,79))]
 		[rjust(ansi(get(%va/LCARS_COLOR5),DB#:),10)]%b
 		%0[space(10)]
 		[rjust(ansi(get(%va/LCARS_COLOR5),Comments:),10)]%b

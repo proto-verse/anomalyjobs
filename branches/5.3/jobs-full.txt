@@ -2805,6 +2805,9 @@ $+typo *:
 &FN_FLAGS Job Database <JD>=[u(FN_SKIN,FLAGS,%0,%1,%2,%3)]
 -
 
+&FN_FLEXWIDTH Job Database <JD>=add(%0,switch([width(%1)],#-1,0,sub(width(%1),80)))
+-
+
 &FN_FOOTER Job Database <JD>=[u(FN_SKIN,FOOTER,%0,%1,%2,%3)]
 -
 
@@ -4197,7 +4200,7 @@ $+typo *:
 			10
 		)]%b
 		[u(%va/FN_BUCKETNAME,%q0)],
-		40
+		div(u(FN_FLEXWIDTH,80),2)
 	)]
 	[rjust(ansi(hc,Due On:),12)]%b
 	[ifelse(
@@ -4212,7 +4215,7 @@ $+typo *:
 	[ljust(
 		[rjust(ansi(hc,Title:),10)]%b
 		[get(%q0/TITLE)]
-		,40
+		,div(u(FN_FLEXWIDTH,80),2)
 	)]
 	[rjust(ansi(hc,Status:),12)]%b
 	[switch(
@@ -4234,7 +4237,7 @@ $+typo *:
 	)]%)%r
 	[ljust(
 		[rjust(ansi(hc,Opened On:),10)] [convsecs(get(%q0/OPENED_ON))],
-		40
+		div(u(FN_FLEXWIDTH,80),2)
 	)]
 	[rjust(ansi(hc,Assigned To:),12)]%b
 	[ifelse(
@@ -4249,8 +4252,8 @@ $+typo *:
 &DEFAULT_BREAK Job Database <JD>=
 	switch(
 		%0,
-		,repeat(-,79),
-		rjust(%[%0%],79,-)
+		,repeat(-,u(FN_FLEXWIDTH,79)),
+		rjust(%[%0%],u(FN_FLEXWIDTH,79),-)
 	)
 -
 
@@ -4261,7 +4264,7 @@ $+typo *:
 		[ansi(hc,
 			[ljust(Name,9)]
 			[ljust(Flags,6)]%b%b
-			[ljust(Description,30)]
+			[ljust(Description,u(FN_FLEXWIDTH,30))]
 			[rjust(#Jobs,5)]
 			[rjust(Pct,5)]
 			[space(3)]C%b%bA%b%bD%b%bDue
@@ -4270,7 +4273,7 @@ $+typo *:
 		)],
 		[ansi(hc,
 			[ljust(NAME,8)]
-			[ljust(Description,50)]%b
+			[ljust(Description,u(FN_FLEXWIDTH,50))]%b
 			[rjust(Viewing,20)]
 		)]
 	)]%r
@@ -4288,7 +4291,7 @@ $+typo *:
 			[ifelse(u(%va/IS_PUBLIC,%0),M,-)]
 			[ifelse(u(%va/IS_PUBLISHED,%0),P,-)]
 			[ifelse(u(%va/IS_SUMMARY,%0),S,-)]%b%b
-			[u(%va/fn_strtrunc,ljust(get(%0/DESC),40),30)]
+			[u(%va/fn_strtrunc,ljust(get(%0/DESC),u(FN_FLEXWIDTH,30)),u(FN_FLEXWIDTH,30))]
 			[rjust(words(children(%0)),5)]
 			[rjust(
 				mul(
@@ -4325,7 +4328,7 @@ $+typo *:
 				7
 			)],
 		[ljust(name(%0),6)]%b%b
-			[u(%va/fn_strtrunc,ljust(get(%0/DESC),50),50)]%b
+			[u(%va/fn_strtrunc,ljust(get(%0/DESC),u(FN_FLEXWIDTH,50)),u(FN_FLEXWIDTH,50))]%b
 			[rjust(
 				ifelse(
 					u(%va/FN_MONITORCHECK,%0,%#),
@@ -4355,16 +4358,16 @@ $+typo *:
 &DEFAULT_FOOTER Job Database <JD>=
 	[switch(
 		%0,
-		,repeat(=,79),
-		center(| %0 |,79,=)
+		,repeat(=,u(FN_FLEXWIDTH,79)),
+		center(| %0 |,u(FN_FLEXWIDTH,79),=)
 	)]
 -
 
 &DEFAULT_HEADER Job Database <JD>=
 	[switch(
 		%0,
-		,[repeat(=,79)],
-		[center(| [ansi(hy,%0)] |,79,=)]
+		,[repeat(=,u(FN_FLEXWIDTH,79))],
+		[center(| [ansi(hy,%0)] |,u(FN_FLEXWIDTH,79),=)]
 	)]
 -
 
@@ -4464,7 +4467,7 @@ $+typo *:
 				%b
 				[ljust(Job#,5)]
 				[iter(lnum(strlen(%q1)),u(HEADER_[mid(%q1,##,1)]))],
-			79)
+			u(FN_FLEXWIDTH,79))
 		)]
 		%r
 		[u(FN_BREAK)]
@@ -4487,13 +4490,17 @@ $+typo *:
 		%r
 		[ljust(
 			[rjust(ansi(hc,Title:),10)]%b
-			[get(%q0/TITLE)],40)]
-			[rjust(ansi(hc,Assigned To:),12)]%b
-			[ifelse(isdbref(get(%q0/ASSIGNED_TO)),name(get(%q0/ASSIGNED_TO)),Nobody)]
-			%r
-			[ljust([rjust(ansi(hc,Opened On:),10)]%b
-			[convsecs(get(%q0/OPENED_ON))]
-		,40)]
+			[get(%q0/TITLE)],
+			div(u(FN_FLEXWIDTH,80),2)
+		)]
+		[rjust(ansi(hc,Assigned To:),12)]%b
+		[ifelse(isdbref(get(%q0/ASSIGNED_TO)),name(get(%q0/ASSIGNED_TO)),Nobody)]
+		%r
+		[ljust(
+			[rjust(ansi(hc,Opened On:),10)]%b
+			[convsecs(get(%q0/OPENED_ON))],
+			div(u(FN_FLEXWIDTH,80),2)
+		)]
 		[rjust(ansi(hc,Status:),12)]%b
 		[switch(get(%q0/PRIORITY),1,Green,2,Yellow,3,Red)]%b
 		%r
@@ -4505,7 +4512,7 @@ $+typo *:
 -
 
 &DEFAULT_READ Job Database <JD>=
-	[repeat(-,79)]%r
+	[repeat(-,u(FN_FLEXWIDTH,79))]%r
 	[ifelse(
 		u(%va/EDIT_ACCESS,%#),
 		[ansi(h,%[)]
@@ -4539,7 +4546,7 @@ $+typo *:
 &DEFAULT_STAFFSUM Job Database <JD>=
 	[localize(
 		%r
-		[repeat(-,79)]%r
+		[repeat(-,u(FN_FLEXWIDTH,79))]%r
 		[rjust(ansi(hc,DB#:),10)] %0[space(10)]
 			[rjust(ansi(hc,Comments:),10)] [setr(z,words(lattr(%0/COMMENT_*)))]%r%r
 		[rjust(ansi(hc,Players:),10)] %(Players contributing to this job%)%r
@@ -4578,7 +4585,7 @@ $+typo *:
 	)]
 -
 
-&DEFAULT_SUMMARY Job Database <JD>=%r[repeat(-,79)]%r[u(parent(%0)/SUMMARY,%0)]
+&DEFAULT_SUMMARY Job Database <JD>=%r[repeat(-,u(FN_FLEXWIDTH,79))]%r[u(parent(%0)/SUMMARY,%0)]
 -
 
 
@@ -4604,7 +4611,7 @@ $+typo *:
 	[ljust(
 		[rjust(ansi(hc,Bucket:),10)]%b
 		[u(%va/FN_BUCKETNAME,%q0)]
-		,40
+		,div(u(FN_FLEXWIDTH,80),2)
 	)]
 	[rjust(ansi(hc,Due On:),12)]%b
 	[ifelse(
@@ -4619,7 +4626,7 @@ $+typo *:
 	[ljust(
 		[rjust(ansi(hc,Title:),10)]%b
 		[get(%q0/TITLE)]
-		,40
+		,div(u(FN_FLEXWIDTH,80),2)
 	)]
 	[rjust(ansi(hc,Status:),12)]%b
 	[switch(
@@ -4641,7 +4648,7 @@ $+typo *:
 	[ljust(
 		[rjust(ansi(hc,Opened On:),10)]%b
 		[convsecs(get(%q0/OPENED_ON))]
-		,40
+		,div(u(FN_FLEXWIDTH,80),2)
 	)]
 	[rjust(ansi(hc,Assigned To:),12)]%b
 	[ifelse(
@@ -4653,7 +4660,7 @@ $+typo *:
 	[if(words(%qy),%r[rjust(ansi(hc,Tagged:),10)]%b%qy)]
 -
 
-&CHROME_BREAK Job Database <JD>=switch(%0,,repeat(_,79),rjust(%[%0%],79,_))
+&CHROME_BREAK Job Database <JD>=switch(%0,,repeat(_,u(FN_FLEXWIDTH,79)),rjust(%[%0%],u(FN_FLEXWIDTH,79),_))
 -
 
 &CHROME_FLAGS Job Database <JD>=
@@ -4681,16 +4688,16 @@ $+typo *:
 	%r
 	[switch(
 		%0,
-		,[repeat(~,79)],
-		[repeat(~,sub(73,strlen(%0)))]|[ansi(Chw,%b[stripansi(%0)]%b)]|~~
+		,[repeat(~,u(FN_FLEXWIDTH,79))],
+		[repeat(~,sub(u(FN_FLEXWIDTH,73),strlen(%0)))]|[ansi(Chw,%b[stripansi(%0)]%b)]|~~
 	)]
 -
 
 &CHROME_HEADER Job Database <JD>=
 	[switch(
 		%0,
-		,[repeat(_,79)],
-		__|[ansi(Chw,%b%0%b)]|[repeat(_,sub(73,strlen(%0)))]
+		,[repeat(_,u(FN_FLEXWIDTH,79))],
+		__|[ansi(Chw,%b%0%b)]|[repeat(_,sub(u(FN_FLEXWIDTH,73),strlen(%0)))]
 	)]
 -
 
@@ -4751,13 +4758,17 @@ $+typo *:
 				)
 			)]
 		)]
-		[ansi(Chcu,*%b%b
+		[setq(2,*%b%b
 			[ljust(Job#,5)]
 			[iter(
 				lnum(strlen(%q1)),
 				u(HEADER_[mid(%q1,##,1)])
 			)]
-		)])%r
+		)]
+		[ansi(Chcu,
+			ljust(%q2,u(FN_FLEXWIDTH,79))
+		)]
+	)%r
 -
 
 &CHROME_MYJOBSHEADER Job Database <JD>=
@@ -4792,14 +4803,16 @@ $+typo *:
 -
 
 &CHROME_READ Job Database <JD>=
-	%r[ansi(u,
-			[ifelse(
-				u(%va/EDIT_ACCESS,%#),
-				[ansi(Xh,%b[rest(%0,_)]:%b)],
-				[ansi(Xh,%b)]
-			)]|
-			[ansi(Xhc,%b[extract(get(%1/%0),4,1,|)])]%b|
-			[ansi(Xhu,repeat(%b,sub(28,strlen(extract(get(%1/%0),4,1,|)))))]
+	%r[localize(
+			[setq(0,
+				[ifelse(
+					u(%va/EDIT_ACCESS,%#),
+					[ansi(Xhu,%b[rest(%0,_)]:%b)],
+					[ansi(Xhu,%b)]
+				)]
+				|[ansi(Xhc,%b[extract(get(%1/%0),4,1,|)])]%b|
+			)]%q0
+			[ansi(Xhu,repeat(%b,sub(25,strlen(%q0))))]
 			[ifelse(
 				and(
 					or(
@@ -4813,21 +4826,21 @@ $+typo *:
 					),
 					u(%va/IS_PUBLIC,%1)
 				),
-				|[ansi(Xc,%b+Published+%b)][ansi(Xh,|___)],
-				[ansi(Xhu,repeat(%b,17))]
+				[ansi(Xhu,repeat(%b,div(u(FN_FLEXWIDTH,14),2)))]
+				|[ansi(Xc,%b+Published+%b)]|
+				[ansi(Xhu,repeat(%b,div(u(FN_FLEXWIDTH,14),2)))],
+				[ansi(Xhu,repeat(%b,u(FN_FLEXWIDTH,29)))]
 			)]
 			[ansi(Xhu,
 				[convsecs(extract(get(%1/%0),2,1,|))]%b
 			)]
-		)]%r
-		
+		)]%r		
 		[space(4)]
 		[edit(last(get(%1/%0),|),@@PIPE@@,|)]
-
 -
 
 
-&CHROME_SUMMARY Job Database <JD>=%r[repeat(_,79)]%r[u(parent(%0)/SUMMARY,%0)]
+&CHROME_SUMMARY Job Database <JD>=%r[repeat(_,u(FN_FLEXWIDTH,79))]%r[u(parent(%0)/SUMMARY,%0)]
 -
 
 # WhiteBG Skin Setup
@@ -4891,7 +4904,7 @@ $+typo *:
 -
 
 &WHITEBG_FOOTER Job Database <JD>=
-	[ansi(x,switch(%0,,repeat(=,79),center(| [stripansi(%0)] |,79,=)))]
+	[ansi(x,switch(%0,,repeat(=,u(FN_FLEXWIDTH,79)),center(| [stripansi(%0)] |,u(FN_FLEXWIDTH,79),=)))]
 -
 
 &WHITEBG_JOBSHEADER Job Database <JD>=
@@ -4922,7 +4935,7 @@ $+typo *:
 				%b*%b%b
 				[ljust(Job#,5)]
 				[iter(lnum(strlen(%q1)),u(HEADER_[mid(%q1,##,1)]))]
-			,79)
+			,u(FN_FLEXWIDTH,79))
 		)]
 		%r
 		[u(FN_BREAK)]
@@ -4934,7 +4947,7 @@ $+typo *:
 	[setq(x,
 		u(%va/FN_ITEMIZE,map(MAP_NAME,get(%q0/OPENED_BY),%b,|),|)
 	)]
-	[ljust([rjust(ansi(c,Bucket:),10)]%b[u(%va/FN_BUCKETNAME,%q0)],40)]
+	[ljust([rjust(ansi(c,Bucket:),10)]%b[u(%va/FN_BUCKETNAME,%q0)],div(u(FN_FLEXWIDTH,80),2))]
 		
 	[rjust(ansi(c,Due On:),12)]%b
 	[ifelse(
@@ -4949,14 +4962,14 @@ $+typo *:
 	%r
 	[ljust(
 		[rjust(ansi(c,Title:),10)]%b
-		[get(%q0/TITLE)],40)]
+		[get(%q0/TITLE)],div(u(FN_FLEXWIDTH,80),2))]
 		[rjust(ansi(c,Assigned To:),12)]%b
 		[ifelse(isdbref(get(%q0/ASSIGNED_TO)),name(get(%q0/ASSIGNED_TO)),Nobody)]
 		%r
 		[ljust(
 			[rjust(ansi(c,Opened On:),10)]%b
 			[convsecs(get(%q0/OPENED_ON))],
-			40
+			div(u(FN_FLEXWIDTH,80),2)
 		)]
 		[rjust(ansi(c,Status:),12)]%b
 		[switch(get(%q0/PRIORITY),1,Green,2,Yellow,3,Red)]%b
@@ -4966,11 +4979,11 @@ $+typo *:
 -
 
 &WHITEBG_HEADER Job Database <JD>=
-	[ansi(x,switch(%0,,[repeat(=,79)],[center(| [stripansi(%0)] |,79,=)]))]
+	[ansi(x,switch(%0,,[repeat(=,u(FN_FLEXWIDTH,79))],[center(| [stripansi(%0)] |,u(FN_FLEXWIDTH,79),=)]))]
 -
 
 &WHITEBG_READ Job Database <JD>=
-	[repeat(-,79)]%r
+	[repeat(-,u(FN_FLEXWIDTH,79))]%r
 	[ifelse(
 		u(%va/EDIT_ACCESS,%#),
 		[ansi(x,%[)]
@@ -5005,7 +5018,7 @@ $+typo *:
 		[ansi(c,
 			[ljust(Name,9)]
 			[ljust(Flags,6)]%b%b
-			[ljust(Description,30)]
+			[ljust(Description,u(FN_FLEXWIDTH,30))]
 			[rjust(#Jobs,5)]
 			[rjust(Pct,5)]
 			[space(3)]C%b%bA%b%bD%b%b
@@ -5013,7 +5026,7 @@ $+typo *:
 		)],
 		[ansi(c,
 			[ljust(NAME,8)]
-			[ljust(Description,50)]%b
+			[ljust(Description,u(FN_FLEXWIDTH,50))]%b
 			[rjust(Viewing,20)]
 		)]
 	)]%r
@@ -5022,7 +5035,7 @@ $+typo *:
 
 &WHITEBG_STAFFSUM Job Database <JD>=
 	[localize(
-		%r[repeat(-,79)]%r
+		%r[repeat(-,u(FN_FLEXWIDTH,79))]%r
 		[rjust(ansi(c,DB#:),10)] %0
 		[space(10)]
 		[rjust(ansi(c,Comments:),10)] [setr(z,words(lattr(%0/COMMENT_*)))]%r
@@ -5066,7 +5079,7 @@ $+typo *:
 			|
 		)
 	)]
-	[ljust([rjust(ansi(c,Bucket:),10)] [u(%va/FN_BUCKETNAME,%q0)],40)]
+	[ljust([rjust(ansi(c,Bucket:),10)] [u(%va/FN_BUCKETNAME,%q0)],div(u(FN_FLEXWIDTH,80),2))]
 	[rjust(ansi(c,Due On:),12)] [ifelse(
 		get(%q0/DUE_ON),
 		ifelse(
@@ -5076,7 +5089,7 @@ $+typo *:
 		),
 		-
 	)]%r
-	[ljust([rjust(ansi(c,Title:),10)] [get(%q0/TITLE)],40)]
+	[ljust([rjust(ansi(c,Title:),10)] [get(%q0/TITLE)],div(u(FN_FLEXWIDTH,80),2))]
 	[rjust(ansi(c,Status:),12)] [switch(
 		get(%q0/PRIORITY),
 		1,Green,
@@ -5093,7 +5106,7 @@ $+typo *:
 		6,100%%,
 		?
 	)]%)%r
-	[ljust([rjust(ansi(c,Opened On:),10)] [convsecs(get(%q0/OPENED_ON))],40)]
+	[ljust([rjust(ansi(c,Opened On:),10)] [convsecs(get(%q0/OPENED_ON))],div(u(FN_FLEXWIDTH,80),2))]
 	[rjust(ansi(c,Assigned To:),12)] [ifelse(
 		isdbref(get(%q0/ASSIGNED_TO)),
 		name(get(%q0/ASSIGNED_TO)),
