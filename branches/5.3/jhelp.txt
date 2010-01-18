@@ -11,6 +11,7 @@
   commands      A list of commands at-a-glance. No details.            10Jan08
   create        How to create +jobs and how users can create them.     06Jan30
   credits       The credits to Anomaly Jobs.                           06Jan30
+  jgroups       How to manage jgroups (player lists).                  10Jan08
   list          Viewing the +jobs list.                                06Jan30
   player        Player commands.                                       06Jan30
   publication   Job publication and player visibility.                 06Jan30
@@ -37,6 +38,7 @@
   Sub Topic     Description                                            Updated
   ----------------------------------------------------------------------------
   access        Access parameters to the Jobs system.                  06Jan30
+  aaccess       Setting bucket action permission.                      10Jan08
   advanced      Advanced configuration.                                06Jan30
   baccess       Setting bucket access parameters.                      06Jan30
   bconfig       Basic bucket configuration.                            06Jan30
@@ -65,8 +67,9 @@
   Topic         Description                                            Updated
   ----------------------------------------------------------------------------
   aletter       Addition letters - formatting an added comment.        06Jan30
-  pletter       Post letters - posting a letter to the BBS.            06Jan30
+  bletter       Broadcast letters - formatting broadcast messages.     10Jan08
   mletter       Mail letters - sent to the OPENED_BY list.             06Jan30
+  pletter       Post letters - posting a letter to the BBS.            06Jan30
   
                        Type '+jhelp <Topic>' for more.
 & jobs
@@ -687,6 +690,12 @@
   [ansi(h,+bucket/check <player>)]
   [ansi(h,+bucket/set <bucket>/<setting>=<value>)]
 
+  [ansi(h,+jgroups)]
+  [ansi(h,+jgroup/info <jgroup>)]
+  [ansi(h,+jgroup/create <jgroup>=<description>)]
+  [ansi(h,+jgroup/delete <jgroup>)]
+  [ansi(h,+jgroup/member <player>=<jgroup>)]
+  
   You can get details on each command with '+jhelp <command>/<switch>' without
   the + symbol. IE, '+jhelp jobs/all'.
 & pitch
@@ -809,8 +818,27 @@
   A player must pass HAS_ACCESS before the other locks are applied.
   
   Access to buckets are set at the bucket level (see 'baccess').
+  You can also restrict actions by bucket (see 'aaccess').
 
-  See also: baccess
+  See also: aaccess, baccess
+& aaccess
+  
+  Actions can be restricted by bucket. This allows you to customize the
+  available actions to, for instance, prevent jobs from being tampered
+  with in automated buckets. The format for this is:
+  
+  &<action code>_ACCESS <bucket>=<return 1 to access, 0 to deny>
+  
+  The <action>_ACCESS code allows for one argument: %%0 == PlayerDB#.
+  
+       Example: If you do not want a job to ever be transferred out 
+       of an automated XP bucket (not included) you can prevent 
+       this behavior if you know the three-letter action code (in this 
+       example, TRN):
+  
+       &TRN_ACCESS XP=0
+
+  See also: access, codes
 & reports
 
   [ansi(h,+jobs/reports %[<report>%])]
@@ -1138,8 +1166,9 @@
   This command creates <bucket> with the <description> you provide. You must
   set a lock for the bucket on the Job Database <JD>, as it defaults to 1 
   (anyone who can pass the main lock can access it). /create is Wizard-only.
-  See 'baccess' for help with configuring the bucket lock.
-  
+  See 'baccess' for help with configuring the bucket lock.  You can also 
+  restrict actions by bucket (see 'aaccess').
+    
   Continued in: buckets4
 & buckets4
   
@@ -1290,6 +1319,32 @@
   the +job/add command is used anywhere in the system. In the second example,
   a job in the APPS bucket displays some basic character information on the
   applicant before showing his comments on the app.
+& bletter
+
+  All actions have BLETTER_<action> hooks associated to them. This is the
+  text that is broadcast for jobs announcements. You can override the text
+  by setting:
+  
+       &BLETTER_<action code> <bucket/parent>=<text>
+       
+  BLETTER is passed the following arguments:
+  
+       %%0 = Job DB#
+       %%1 = Enactor DB#
+       %%2 = Wild (handled on a case-by-case basis)
+       %%3 = Wild (as above)
+
+  Continued in: bletter2
+& bletter2
+  Example:
+  
+       &BLETTER_ADD RP=%[name(%%1)%] has added important information to
+          %[name(%%0)%].
+  
+  In the above example, the /add command information that is broadcast is
+  changed for the RP bucket.
+  
+  See Also: trig_broadcast, codes
 & pletter
 
   A PLETTER is a form letter that is posted to the BBS. If it exists on the
@@ -1519,6 +1574,23 @@
   someone looking at the job. So if you want your addition to be seen with 
   the standard job-read view, you should either pass an ADD code or make sure 
   that your unique action code is located in LIST_VISCOMMENTS.
+& trig_broadcast
+  
+  You may need to trigger the broadcast within a command of your own.
+  
+  @trigger <Job Database>/TRIG_BROADCAST=<%%0>,<%%1>,<%%2>,<%%3>,<%%4>
+  
+       %%0=Job DB# (or <text>)
+       %%1=Enactor DB#
+       %%2=Three letter Action Code
+       %%3=Wild (handled via the BLETTER as necessary)
+       %%4=Wild (as above)
+       
+  Only %%0 is mandatory, and is a special case. If %%0 is a DB#, it will go
+  through the BLETTER process (see +jhelp bletter). If %%0 is not a DB#, it
+  will arbitrarily broadcast whatever you send to it.
+  
+  See Also: bletter
 & trig_create
 
   Sometimes it is necessary to engage the TRIG_CREATE trigger from within
@@ -1543,4 +1615,66 @@
   means the job will run HOOK_CRE (+job/create), and any other value 
   indicates that HOOK_OTH is to be run. Since you are using code other than
   +job/create to create the job, you should leave it blank.
-       
+& jgroups
+
+  [ansi(h,+jgroups)]
+
+  This command will display a list of jgroups that have been defined.  Jgroups
+  are convenient ways to add a list of players to some jobs commands, and may
+  be used in place of player names in the +job/assign, /query, /source, /tag,
+  and /untag commands.  
+  
+  [ansi(h,+jgroup/create <jgroup>=<description>)]
+  
+  This command creates <jgroup> with the <description> you provide. Jgroup 
+  names must begin with +, e.g., +TPStaff, +Coders, etc.  The ISMEMBER 
+  attribute is used to determine membership in the group and defaults
+  to checking the MEMBERLIST attribute. The ISMEMBER attribute may be changed
+  to reference other tests of group membership.
+  
+  [ansi(h,+jgroup/member <player>=<jgroup>)]
+  
+  This command toggles membership in <jgroup> to the named <player>.  This has
+  no effect if the ISMEMBER attribute does not reference MEMBERLIST.
+
+  Continued in: jgroups2
+& jgroups2
+
+  [ansi(h,+jgroup/info <jgroup>)]
+  
+  This command displays the description and membership of <jgroup>. 
+
+  [ansi(h,+jgroup/delete <jgroup>)]
+  
+  This permanently removes <jgroup>. 
+
+& jgroup/info
+
+  [ansi(h,+jgroup/info <jgroup>)]
+  
+  This command shows the description of the +jgroup and a list of all members.
+  
+& jgroup/create
+
+  [ansi(h,+jgroup/create <jgroup>=<description>)]
+  
+  This command creates <jgroup> with the <description> you provide. Jgroup 
+  names must begin with +, e.g., +TPStaff, +Coders, etc.  The ISMEMBER 
+  attribute is used to determine membership in the group and defaults
+  to checking the MEMBERLIST attribute. The ISMEMBER attribute may be changed
+  to reference other tests of group membership.
+
+  This is a wizard-only command.
+
+& jgroup/delete
+
+  [ansi(h,+jgroup/delete <jgroup>)]
+  
+  This command destroys <jgroup>. Wizard only.
+
+& jgroup/member
+
+  [ansi(h,+jgroup/member <player>=<jgroup>)]
+  
+  This command toggles membership in <jgroup> to the named <player>.  This has
+  no effect if the ISMEMBER attribute does not reference MEMBERLIST.
