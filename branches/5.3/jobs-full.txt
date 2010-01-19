@@ -3292,8 +3292,11 @@ $+typo *:
 
 &MAP_NAME Job Database <JD>=name(%0)
 -
-
-&MAP_NAME2 Job Database <JD>=name(*%0)
+#
+# Remove, unused
+#
+# &MAP_NAME2 Job Database <JD>=name(*%0)
+#
 -
 
 &MAP_NEW Job Database <JD>=[u(fn_pack,after(%0,#))]:[u(fn_pack,u(%0/NUM_COMMENT))]
@@ -4650,7 +4653,7 @@ $+typo *:
 	[if(words(%qy),%r[rjust(ansi(hc,Tagged:),10)]%b%qy)]
 -
 
-&CHROME_BREAK Job Database <JD>=rjust(%[%0%],u(FN_FLEXWIDTH,79),_)
+&CHROME_BREAK Job Database <JD>=rjust(if(%0,%[%0%]),u(FN_FLEXWIDTH,79),_)
 -
 
 &CHROME_FLAGS Job Database <JD>=
