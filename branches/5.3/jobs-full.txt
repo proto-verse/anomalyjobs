@@ -236,7 +236,7 @@ $+bucket/monitor *:
 				@pemit %#=You have added bucket [name(%q0)] to your monitored list.;
 				&JOBSH %#=
 					[ifelse(
-						u(%va/fn_hasattr,%q0,HIDDEN),
+						u(%va/FN_HASATTR,%q0,HIDDEN),
 						setunion(get(%#/JOBSH),%q0),
 						remove(get(%#/JOBSH),%q0)
 					)]
@@ -245,7 +245,7 @@ $+bucket/monitor *:
 			@pemit %#=You have removed bucket [name(%q0)] from your monitored list.;
 			&JOBSH %#=
 				[ifelse(
-					u(%va/fn_hasattr,%q0,HIDDEN),
+					u(%va/FN_HASATTR,%q0,HIDDEN),
 					remove(get(%#/JOBSH),%q0),
 					setunion(get(%#/JOBSH),%q0)
 				)]
@@ -262,7 +262,7 @@ $+bucket/set */*=*:
 			u(%q0/ACCESS_%1,%#)
 		)]
 		[isdbref(%q0)]
-		[u(%va/fn_hasattrp,%q0,ACCESS_%1)]
+		[u(%va/FN_HASATTRP,%q0,ACCESS_%1)]
 		[u(%q0/PROCESS_%1,%2,%q0,%#)]
 		=
 		0*,{@pemit %#=Permission denied.},
@@ -485,7 +485,7 @@ $+job/all *:
 				[u(%va/FN_HEADER,View [name(%q0)])]%r
 				[ulocal(%va/FN_BANNER,%q0,%#)]
 				[ifelse(
-					u(%va/fn_hasattrp,%q0,SUMMARY),
+					u(%va/FN_HASATTRP,%q0,SUMMARY),
 					[ulocal(%va/FN_SUMMARY,%q0,%#)],
 				)];
 			@dolist 
@@ -556,7 +556,7 @@ $+job/assign *=*:
 		10*,{@pemit %#=There is no player or jgroup by that name.},
 		110*,{@pemit %#=That is not a valid job number.},
 		1110*,{@pemit %#=You do not have access to that job.},
-		11110*,{@pemit %#=That job is presently [ifelse(u(%va/fn_hasattrp,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		11110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
 		111110*,{@pemit %#=That action is not available on that job.},
 		1111110*,{@pemit %#=[ifelse(
 			strmatch(%1,+*),
@@ -965,7 +965,7 @@ $+job/lock *:
 		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
-		[not(u(%va/fn_hasattr,%q0,LOCKED))]
+		[not(u(%va/FN_HASATTR,%q0,LOCKED))]
 		[udefault(%q0/LOK_ACCESS,1,%#)]
 		=
 		0*,{@pemit %#=Permission denied.},
@@ -1118,7 +1118,7 @@ $+job/new *:
 				[u(%va/FN_HEADER,View Job Number %0)]%r
 				[ulocal(%va/FN_BANNER,%q0)]
 				[ifelse(
-					u(%va/fn_hasattrp,%q0,SUMMARY),
+					u(%va/FN_HASATTRP,%q0,SUMMARY),
 					[ulocal(%va/FN_SUMMARY,%q0)],
 				)];
 			@dolist 
@@ -1279,7 +1279,7 @@ $+job/source *=*:
 		0*,{@pemit %#=There is no job by that number.},
 		10*,{@pemit %#=Permission denied.},
 		110*,{@pemit %#=Permission denied.},
-		1110*,{@pemit %#=That job is presently [ifelse(u(%va/fn_hasattrp,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		1110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
 		11110*,{@pemit %#='[extract(secure(%1),%q2,1)]' is not a valid player or jgroup.},
 		111110*,{@pemit %#=That action is not available for that job.},
 		{
@@ -1306,7 +1306,7 @@ $+job/summary *:
 				[u(%va/FN_HEADER,View [name(%q0)])]%r
 				[ulocal(%va/FN_BANNER,%q0)]
 				[ifelse(
-					u(%va/fn_hasattrp,%q0,SUMMARY),
+					u(%va/FN_HASATTRP,%q0,SUMMARY),
 					[ulocal(%va/FN_SUMMARY,%q0)],
 				)]
 				[ifelse(
@@ -1392,7 +1392,7 @@ $+job/tag *:
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=That is an invalid job number.},
 		110*,{@pemit %#=You do not have access to that job.},
-		1110*,{@pemit %#=That job is presently [ifelse(u(%va/fn_hasattrp,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		1110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
 		11110*,{@pemit %#=That action is not available for that job.},
 		{
 			@switch 
@@ -1406,9 +1406,9 @@ $+job/tag *:
 					@pemit %#={[name(%q0)] is already tagged for the named player(s): [iter(%q7,name(##))]}
 				},{
 					&tagged_for %q0=[setunion(get(%q0/tagged_for),%q7)];
-					@trigger %va/TRIG_ADD=%q0,Added tags for [setr(5,u(%va/fn_itemize,iter(%q7,name(##),%b,|),|))],%#,TAG,%q7;
+					@trigger %va/TRIG_ADD=%q0,Added tags for [setr(5,u(%va/FN_ITEMIZE,iter(%q7,name(##),%b,|),|))],%#,TAG,%q7;
 					@trigger %va/TRIG_BROADCAST=%q0,%#,TAG,%q5;
-					@pemit %#={Job %q8 updated - tags added. Now tagged for: [u(%va/fn_itemize,
+					@pemit %#={Job %q8 updated - tags added. Now tagged for: [u(%va/FN_ITEMIZE,
 						iter(get(%q0/tagged_for),name(##),%b,|),|
 					)]}
 				}
@@ -1511,7 +1511,7 @@ $+job/untag *:
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=That is an invalid job number.},
 		110*,{@pemit %#=You do not have access to that job.},
-		1110*,{@pemit %#=That job is presently [ifelse(u(%va/fn_hasattrp,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
+		1110*,{@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to [name(first(get(%q0/CHECKOUT)))],locked)]},
 		11110*,{@pemit %#=That action is not available for that job.},
 		{
 			@switch 
@@ -1525,9 +1525,9 @@ $+job/untag *:
 					@pemit %#={[name(%q0)] is not tagged for any of the named player(s): [iter(%q7,name(##))]}
 				},{
 					&tagged_for %q0=[setdiff(get(%q0/tagged_for),%q7)];
-					@trigger %va/TRIG_ADD=%q0,Removed tags for [setr(5,u(%va/fn_itemize,iter(%q7,name(##),%b,|),|))],%#,TAG;
+					@trigger %va/TRIG_ADD=%q0,Removed tags for [setr(5,u(%va/FN_ITEMIZE,iter(%q7,name(##),%b,|),|))],%#,TAG;
 					@trigger %va/TRIG_BROADCAST=%q0,%#,TAG,%q5;
-					@pemit %#={Job %q8 updated - tags removed. Now tagged for: [u(%va/fn_itemize,
+					@pemit %#={Job %q8 updated - tags removed. Now tagged for: [u(%va/FN_ITEMIZE,
 						iter(get(%q0/tagged_for),name(##),%b,|),|
 					)]}
 				}
@@ -1551,7 +1551,7 @@ $+job *:
 			[u(%va/FN_READERS,%q0,%#)]
 			[u(%va/FN_HEADER,View [name(%q0)])]%r
 			[ulocal(%va/FN_BANNER,%q0,%#)]
-			[ifelse(u(%va/fn_hasattrp,%q0,SUMMARY),[ulocal(%va/FN_SUMMARY,%q0,%#)],)];
+			[ifelse(u(%va/FN_HASATTRP,%q0,SUMMARY),[ulocal(%va/FN_SUMMARY,%q0,%#)],)];
 		@dolist 
 			[filter(%va/FIL_COMMENTS,sortby(%va/SORTBY_COMMENTS,lattr(%q0/COMMENT_*)))]
 		={
@@ -1709,7 +1709,7 @@ $+jobs/pri:
 $+jobs/reports *:
 	@switch 
 	[and(u(%va/HAS_ACCESS,%#),u(%va/STATS_ACCESS,%#))]
-	[u(%va/fn_hasattr,%va,REPORT_[first(%0,=)])]
+	[u(%va/FN_HASATTR,%va,REPORT_[first(%0,=)])]
 	[eq(words(%0,=),2)]
 	=
 	0*,{@pemit %#=Permission denied.},
@@ -1895,7 +1895,7 @@ $+myjob/add *=*:
 		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[and(u(%va/IS_PUBLIC,%q0),match(get(%q0/opened_by),%#))]
-		[not(u(%va/fn_hasattr,%q0,LOCKED))]
+		[not(u(%va/FN_HASATTR,%q0,LOCKED))]
 		=
 		0*,{@pemit %#=This command is not available to guests.},
 		10*,@pemit %#={That is an invalid job number.},
@@ -2150,11 +2150,11 @@ $+typo *:
 &DATA_CHARS2 Job Database <JD>=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ `1234567890-=~!@#$%^&*()_[]\{}|;':",./<>?
 -
 
-&DISPLAY_# Job Database <JD>=[u(FN_STRTRUNC,ljust(%0,default(%#/JOBSWIDTH_#,8)),default(%#/JOBSWIDTH_#,8))]
+&DISPLAY_# Job Database <JD>=[u(%va/FN_STRTRUNC,ljust(%0,default(%#/JOBSWIDTH_#,8)),default(%#/JOBSWIDTH_#,8))]
 -
 
 &DISPLAY_A Job Database <JD>=
-	[u(FN_STRTRUNC,ljust(
+	[u(%va/FN_STRTRUNC,ljust(
 		ifelse(
 			isdbref(get(%0/ASSIGNED_TO)),
 				name(get(%0/ASSIGNED_TO)),
@@ -2164,14 +2164,14 @@ $+typo *:
 	),default(%#/JOBSWIDTH_A,16))]
 -
 
-&DISPLAY_B Job Database <JD>=[u(FN_STRTRUNC,ljust(u(%va/FN_BUCKETNAME,%0),default(%#/JOBSWIDTH_B,5)),default(%#/JOBSWIDTH_B,5))]
+&DISPLAY_B Job Database <JD>=[u(%va/FN_STRTRUNC,ljust(u(%va/FN_BUCKETNAME,%0),default(%#/JOBSWIDTH_B,5)),default(%#/JOBSWIDTH_B,5))]
 -
 
-&DISPLAY_C Job Database <JD>=[u(FN_STRTRUNC,ljust(u(%va/FN_SHORT_DATE,convsecs(get(%0/OPENED_ON))),default(%#/JOBSWIDTH_C,8)),default(%#/JOBSWIDTH_C,8))]
+&DISPLAY_C Job Database <JD>=[u(%va/FN_STRTRUNC,ljust(u(%va/FN_SHORT_DATE,convsecs(get(%0/OPENED_ON))),default(%#/JOBSWIDTH_C,8)),default(%#/JOBSWIDTH_C,8))]
 -
 
 &DISPLAY_D Job Database <JD>=
-	[u(FN_STRTRUNC,ljust(
+	[u(%va/FN_STRTRUNC,ljust(
 		switch(
 			get(%0/STATUS),
 			0,
@@ -2191,8 +2191,8 @@ $+typo *:
 -
 
 &DISPLAY_F Job Database <JD>=
-	[u(FN_STRTRUNC,ljust(
-		[ifelse(u(me/IS_LOCKED,%0),ifelse(u(%va/fn_hasattrp,%0,CHECKOUT),C,L),-)]
+	[u(%va/FN_STRTRUNC,ljust(
+		[ifelse(u(me/IS_LOCKED,%0),ifelse(u(%va/FN_HASATTRP,%0,CHECKOUT),C,L),-)]
 		[ifelse(u(me/IS_PUBLIC,%0),M,-)]
 		[ifelse(u(me/IS_TAGGED,%0),T,-)]
 		[ifelse(u(me/IS_PUBLISHED,%0),P,-)],
@@ -2200,19 +2200,19 @@ $+typo *:
 	),default(%#/JOBSWIDTH_F,4))]
 -
 
-&DISPLAY_M Job Database <JD>=[u(FN_STRTRUNC,ljust(u(%va/FN_SHORT_DATE,convsecs(get(%0/MODIFIED_ON))),default(%#/JOBSWIDTH_M,8)),default(%#/JOBSWIDTH_M,8))]
+&DISPLAY_M Job Database <JD>=[u(%va/FN_STRTRUNC,ljust(u(%va/FN_SHORT_DATE,convsecs(get(%0/MODIFIED_ON))),default(%#/JOBSWIDTH_M,8)),default(%#/JOBSWIDTH_M,8))]
 -
 
-&DISPLAY_O Job Database <JD>=[u(FN_STRTRUNC,ljust(name(first(get(%0/OPENED_BY))),default(%#/JOBSWIDTH_O,16)),default(%#/JOBSWIDTH_O,16))]
+&DISPLAY_O Job Database <JD>=[u(%va/FN_STRTRUNC,ljust(name(first(get(%0/OPENED_BY))),default(%#/JOBSWIDTH_O,16)),default(%#/JOBSWIDTH_O,16))]
 -
 
-&DISPLAY_P Job Database <JD>=[ifelse(u(me/IS_LOCKED,%0),ifelse(u(%va/fn_hasattrp,%0,CHECKOUT),C,L),-)]
+&DISPLAY_P Job Database <JD>=[ifelse(u(me/IS_LOCKED,%0),ifelse(u(%va/FN_HASATTRP,%0,CHECKOUT),C,L),-)]
 -
 
 &DISPLAY_S Job Database <JD>=
-	[u(FN_STRTRUNC,center(
+	[u(%va/FN_STRTRUNC,center(
 		switch(
-			[u(%va/fn_hasattrp,%0,LOCKED)][u(%va/fn_hasattrp,%0,CHECKOUT)][get(%0/STATUS)],
+			[u(%va/FN_HASATTRP,%0,LOCKED)][u(%va/FN_HASATTRP,%0,CHECKOUT)][get(%0/STATUS)],
 			1*,LOCKED,
 			01*,CHECKED,
 			000,ON HOLD,
@@ -2228,7 +2228,7 @@ $+typo *:
 	),default(%#/JOBSWIDTH_S,8))]
 -
 
-&DISPLAY_T Job Database <JD>=[u(FN_STRTRUNC,ljust(mid(get(%0/TITLE),0,30),default(%#/JOBSWIDTH_T,30)),default(%#/JOBSWIDTH_T,30))]
+&DISPLAY_T Job Database <JD>=[u(%va/FN_STRTRUNC,ljust(mid(get(%0/TITLE),0,30),default(%#/JOBSWIDTH_T,30)),default(%#/JOBSWIDTH_T,30))]
 -
 
 &DISPLAY_MYHEADERS Job Database <JD>=
@@ -2242,7 +2242,7 @@ $+typo *:
 	[ljust(
 		[rjust(ansi(hc,Bucket:),10)] 
 			[u(%va/FN_BUCKETNAME,%q0)],
-		div(u(FN_FLEXWIDTH,80),2)
+		div(u(%va/FN_FLEXWIDTH,80),2)
 	)]
 	[rjust(ansi(hc,Due On:),12)] 
 	[ifelse(
@@ -2256,7 +2256,7 @@ $+typo *:
 	)]%r
 	[ljust(
 		[rjust(ansi(hc,Title:),10)] 
-			[get(%q0/TITLE)],div(u(FN_FLEXWIDTH,80),2))]
+			[get(%q0/TITLE)],div(u(%va/FN_FLEXWIDTH,80),2))]
 			[rjust(ansi(hc,Assigned To:),12)] 
 			[ifelse(
 				isdbref(get(%q0/ASSIGNED_TO)),
@@ -2266,7 +2266,7 @@ $+typo *:
 			[ljust(
 				[rjust(ansi(hc,Opened On:),10)] 
 					[convsecs(get(%q0/OPENED_ON))],
-				div(u(FN_FLEXWIDTH,80),2)
+				div(u(%va/FN_FLEXWIDTH,80),2)
 			)]
 			[rjust(ansi(hc,Status:),12)] 
 			[switch(
@@ -2291,7 +2291,7 @@ $+typo *:
 	%([words(children(%q0))] jobs in bucket%)%r
 	[rjust(ansi(h,Locked To:),20)] 
 	[ifelse(
-		u(%va/fn_hasattrp,%q0,ACCESS),
+		u(%va/FN_HASATTRP,%q0,ACCESS),
 			[get(%q0/ACCESS)] 
 			[ifelse(
 				u(%va/FN_ACCESSCHECK,%q0,%#),
@@ -2309,7 +2309,7 @@ $+typo *:
 		16,|,21
 	)]
 	[ifelse(
-		u(%va/fn_hasattrp,%q0,TURNAROUND),
+		u(%va/FN_HASATTRP,%q0,TURNAROUND),
 			%r[rjust(ansi(h,Turnaround:),20)] 
 			[get(%q0/TURNAROUND)] hours 
 			%([div(get(%q0/TURNAROUND),24)] days%),
@@ -2318,13 +2318,13 @@ $+typo *:
 		first(version()),
 		PennMUSH,%r[rjust(ansi(h,Logfile:),20)] command.log,
 		ifelse(
-			u(%va/fn_hasattrp,%q0,LOGFILE),
+			u(%va/FN_HASATTRP,%q0,LOGFILE),
 				%r[rjust(ansi(h,Logfile:),20)] M-[u(%q0/LOGFILE)].log,
 		)
 	)]%r
 	[rjust(ansi(h,Hidden Status:),20)] 
 	[switch(
-		[u(%va/fn_hasattrp,%q0,HIDDEN)][gt(member(u(%#/JOBSH),%q0),0)],
+		[u(%va/FN_HASATTRP,%q0,HIDDEN)][gt(member(u(%#/JOBSH),%q0),0)],
 		00,Unhidden,
 		01,Locally,
 		11,Globally Hidden & Locally Watched,
@@ -2333,12 +2333,12 @@ $+typo *:
 	)]%r
 	[rjust(ansi(h,+Myjobs Status:),20)] 
 	[ifelse(
-		u(%va/fn_hasattrp,%q0,PUBLIC),
+		u(%va/FN_HASATTRP,%q0,PUBLIC),
 			Accessible,
 		Inaccessible
 	)]%r
 	[rjust(ansi(h,Avg Resolve Time:),20)] 
-	[u(%va/fn_trim,u(FN_ART,%q0))]
+	[u(%va/fn_trim,u(%va/FN_ART,%q0))]
 	%r
 	[rjust(ansi(h,Closure Stats:),20)]%b
 		[ljust(Completed: [after(grab(get(%q0/LIST_STATS),COM|*),|)],16)]
@@ -2402,28 +2402,31 @@ $+typo *:
 	)]
 -
 
-&FIL_ACCESS Job Database <JD>=[u(%va/FN_ACCESSCHECK,%0,%#)]
+&FIL_ACCESS Job Database <JD>=u(%va/FN_ACCESSCHECK,%0,%#)
 -
 
-&FIL_BROADCAST Job Database <JD>=[ifelse(u(%va/fn_hasattrp,%0,JOBS_SILENCE),0,u(%va/FN_ACCESSCHECK,%q0,%0))]
+&FIL_BROADCAST Job Database <JD>=ifelse(u(%va/FN_HASATTRP,%0,JOBS_SILENCE),0,u(%va/FN_ACCESSCHECK,%q0,%0))
 -
 
-&FIL_BUCKET Job Database <JD>=[t(member(children(%1),%0))]
+&FIL_BUCKET Job Database <JD>=t(member(children(%1),%0))
 -
 
-&FIL_COMMENTS Job Database <JD>=[gt(member(get(%va/LIST_VISCOMMENTS),first(get(%q0/%0),|)),0)]
+&FIL_COMMENTS Job Database <JD>=t(member(get(%va/LIST_VISCOMMENTS),first(get(%q0/%0),|)))
+-
+#
+# Remove, unused and was buggy anyway
+#
+# &FIL_DELETE Job Database <JD>=[switch(parent(%0,%q0,1,0)]
+#
 -
 
-&FIL_DELETE Job Database <JD>=[switch(parent(%0,%q0,1,0)]
+&FIL_DUEAFTER Job Database <JD>=or(eq(default(%0/DUE_ON,0),0),gt(get(%0/DUE_ON),%1))
 -
 
-&FIL_DUEAFTER Job Database <JD>=[or(eq(default(%0/DUE_ON,0),0),gt(get(%0/DUE_ON),%1))]
+&FIL_ESC Job Database <JD>=eq(get(%0/PRIORITY),%1)
 -
 
-&FIL_ESC Job Database <JD>=[switch(get(%0/PRIORITY),%1,1,0)]
--
-
-&FIL_GOING Job Database <JD>=[not(default(%0/GOING,0))]
+&FIL_GOING Job Database <JD>=not(default(%0/GOING,0))
 -
 
 &FIL_ISBUCKET Job Database <JD>=member(%vc,parent(%0))
@@ -2441,23 +2444,23 @@ $+typo *:
 		[switch(
 			loc(get(%0/assigned_to)),
 			%vb,
-			u(FN_JGROUPMEMBERS,get(%0/assigned_to)),
+			u(%va/FN_JGROUPMEMBERS,get(%0/assigned_to)),
 			get(%0/assigned_to)
 		)] [get(%0/tagged_for)],
 	%#),0)
 -
 
-&FIL_NEW Job Database <JD>=[gt(get(%0/MODIFIED_ON),get(%#/LAST_CONN))]
+&FIL_NEW Job Database <JD>=u(FIL_NEW0,%0)
 -
 
-&FIL_NEW0 Job Database <JD>=[gt(get(%0/MODIFIED_ON),get(%#/LAST_CONN))]
+&FIL_NEW0 Job Database <JD>=gt(get(%0/MODIFIED_ON),get(%#/LAST_CONN))
 -
 
-&FIL_NEW1 Job Database <JD>=[gt(dec(get(%0/NUM_COMMENT)),last(grab(get(%0/LIST_READERS),%#|*),|))]
+&FIL_NEW1 Job Database <JD>=gt(dec(get(%0/NUM_COMMENT)),last(grab(get(%0/LIST_READERS),%#|*),|))
 -
 
 &FIL_NEWCOMMENTS0 Job Database <JD>=
-	[and(
+	and(
 		gt(
 			extract(get(%q0/%0),2,1,|),
 			%q1
@@ -2469,13 +2472,13 @@ $+typo *:
 			),
 			0
 		)
-	)]
+	)
 -
 
 &FIL_NEWCOMMENTS1 Job Database <JD>=gt(last(%0,_),last(grab(get(%q0/LIST_READERS),%#|*),|))
 -
 
-&FIL_NOSPAM Job Database <JD>=[not(u(%va/fn_hasattr,%0,JOBS_NOSPAM))]
+&FIL_NOSPAM Job Database <JD>=not(u(%va/FN_HASATTR,%0,JOBS_NOSPAM))
 -
 
 &FIL_NOTPLAYER Job Database <JD>=
@@ -2490,20 +2493,20 @@ $+typo *:
 &FIL_OVERDUE Job Database <JD>=ifelse(get(%0/DUE_ON),gt(secs(),get(%0/DUE_ON)),0)
 -
 
-&FIL_SOURCE Job Database <JD>=[t(member(get(%0/OPENED_BY),%1))]
+&FIL_SOURCE Job Database <JD>=t(member(get(%0/OPENED_BY),%1))
 -
 
-&FIL_STATUS Job Database <JD>=[eq(get(%0/STATUS),%1)]
+&FIL_STATUS Job Database <JD>=eq(get(%0/STATUS),%1)
 -
 
-&FIL_SEARCH Job Database <JD>=[t(words(grepi(%0,*,%1)))]
+&FIL_SEARCH Job Database <JD>=t(words(grepi(%0,*,%1)))
 -
 
-&FIL_WHO Job Database <JD>=[switch(get(%0/ASSIGNED_TO),%1,1,0)]
+&FIL_WHO Job Database <JD>=strmatch(get(%0/ASSIGNED_TO),%1)
 -
 
 &FN_ACCESSCHECK Job Database <JD>=
-	[and(
+	and(
 		or(
 			u(%va/FN_WIZONLY,%1),
 			switch(
@@ -2515,14 +2518,14 @@ $+typo *:
 			)
 		),
 		u(%va/HAS_ACCESS,%1)
-	)]
+	)
 -
 
 &FN_ADDSTAT Job Database <JD>=
-	[localize(
+	localize(
 		[setq(x,
 			ifelse(
-				u(%va/fn_hasattr,%1,LIST_STATS),
+				u(%va/FN_HASATTR,%1,LIST_STATS),
 					get(%1/LIST_STATS),
 			)
 		)]
@@ -2541,11 +2544,11 @@ $+typo *:
 				LIST_STATS:[setunion(%qx,%0|1)]
 			)]
 		)]
-	)]
+	)
 -
 
 &FN_ADDSTAT_ART Job Database <JD>=
-	[set(%0,
+	set(%0,
 		STAT_ART:[add(
 			first(default(%0/STAT_ART,0 0)),
 			sub(
@@ -2554,14 +2557,14 @@ $+typo *:
 			)
 		)] 
 		[inc(last(default(%0/STAT_ART,0 0)))]
-	)]
+	)
 -
 
 &FN_ANSIFY Job Database <JD>=foreach(map_ansify,%0)
 -
 
 &FN_ART Job Database <JD>=
-	u(FN_TIME,
+	u(%va/FN_TIME,
 		round(
 			fdiv(
 				first(default(%0/STAT_ART,0 0)),
@@ -2573,14 +2576,14 @@ $+typo *:
 -
 
 &FN_ASSEMBLEPIE Job Database <JD>=
-	[localize(
+	localize(
 		[setq(1,%1)]
 		[setq(0,0)]
 		[map(%va/MAP_PIEDATA,%0,switch(%2,,%b,%2),|)]
-	)]
+	)
 -
 
-&FN_BANNER Job Database <JD>=[u(FN_SKIN,BANNER,%0,%1,%2,%3)]
+&FN_BANNER Job Database <JD>=u(%va/FN_SKIN,BANNER,%0,%1,%2,%3)
 -
 
 &FN_BARGRAPH Job Database <JD>=
@@ -2617,17 +2620,17 @@ $+typo *:
 	)
 -
 
-&FN_BREAK Job Database <JD>=[u(FN_SKIN,BREAK,%0,%1,%2,%3)]
+&FN_BREAK Job Database <JD>=u(%va/FN_SKIN,BREAK,%0,%1,%2,%3)
 -
 
-&FN_BUCKETHEADER Job Database <JD>=[u(FN_SKIN,BUCKETHEADER,%0,%1,%2,%3)]
+&FN_BUCKETHEADER Job Database <JD>=u(%va/FN_SKIN,BUCKETHEADER,%0,%1,%2,%3)
 -
 
-&FN_BUCKETLIST Job Database <JD>=[u(FN_SKIN,BUCKETLIST,%0,%1,%2,%3)]
+&FN_BUCKETLIST Job Database <JD>=u(%va/FN_SKIN,BUCKETLIST,%0,%1,%2,%3)
 -
 
 &FN_BUCKETNAME Job Database <JD>=
-	[ifelse(
+	ifelse(
 		get(%0/GOING),
 			GOING,
 		ifelse(
@@ -2635,7 +2638,7 @@ $+typo *:
 				name(parent(%0)),
 			ERROR
 		)
-	)]
+	)
 -
 
 &FN_CLEANFIND Job Database <JD>=
@@ -2680,11 +2683,11 @@ $+typo *:
 -
 
 &FN_COLUMNS Job Database <JD>=
-	[localize(switch(
+	localize(switch(
 		[setr(0,[columns(%0,%1,%2,%3)])],
 		#-1*,[align([ifelse(%3,dec(%3),0)] [sub(78,ifelse(%3,dec(%3),0))],%B,[table(%0,%1,sub(78,ifelse(%3,dec(%3),0)),%2)])],
 		%q0
-	))]
+	))
 -
 
 &FN_CUTPIE Job Database <JD>=
@@ -2706,7 +2709,7 @@ $+typo *:
 -
 
 &FN_DATECONV Job Database <JD>=
-	[localize(switch(words(%0,/),3,
+	localize(switch(words(%0,/),3,
 		convtime(XXX 
 			[switch(
 				[rjust(first(%0,/),2,0)],
@@ -2725,7 +2728,7 @@ $+typo *:
 			))]%q0,
 			convtime(%0)
 		)
-	))]
+	))
 -
 
 &FN_EASYPIE_PENN Job Database <JD>=[setq(0,lmath(add,setr(1,iter(%1,first(rest(%i0,:),:),%2))))][setq(2,fdiv(58,%q0))][setq(2,iter(%q1,ceil(mul(%i0,%q2))))][setq(3,iter(%q2,repeat(left(extract(%1,#@,1,%2),1),%i0),%B,))][setq(4,u(me/penn%0_pie))][foreach(#lambda/setq(4,edit(\%q4,\%0,mid(\%q3,\%1,1))),v(penn_pie))][setq(4,regeditall(%q4,(.)\\1*,ansi(left(after(%2%1,%2$1),2),$0)))][align([setr(5,inc(mul(%0,4)))] [sub(77,%q5)],edit(%q4,_,%B),[repeat(%R,%3)][iter(%1,[ansi(mid(%i0,1,2),left(%i0,1))] [ansi(h,last(%i0,:))],%2,%R)])]
@@ -2744,12 +2747,12 @@ $+typo *:
 -
 
 &FN_EASYPIE Job Database <JD>=
-	[switch(
+	switch(
 		first(version()),
 		PennMUSH,u(fn_easypie_penn,%0,%1,%2,%3,%4),
 		RhostMUSH,u(fn_easypie_penn,%0,%1,%2,%3,%4),
 		u(fn_easypie_tiny,%0,%1,%2,%3,%4)
-	)]
+	)
 -
 
 &FN_EQUALIZEPIE Job Database <JD>=
@@ -2759,11 +2762,11 @@ $+typo *:
 -
 
 &FN_FIND-BUCKET Job Database <JD>=
-	[localize(ifelse(
+	localize(ifelse(
 		strmatch(name(setr(0,locate(%vc,%0,i))),%0),
 		%q0,
 		#-1
-	))]
+	))
 -
 
 &FN_FIND-JGROUP Job Database <JD>=
@@ -2775,24 +2778,24 @@ $+typo *:
 -
 
 &FN_FIND-JOB Job Database <JD>=
-	[localize(ifelse(
+	localize(ifelse(
 		strmatch(name(setr(0,locate(%va,Job %0,i))),Job %0),
 		%q0,
 		#-1
-	))]
+	))
 -
 
 &FN_FLAG Job Database <JD>=[ansi(h,%[)][ansi(switch(%1,,hy,%1),%0)][ansi(h,%])]
 -
 
-&FN_FLAGS Job Database <JD>=[u(FN_SKIN,FLAGS,%0,%1,%2,%3)]
+&FN_FLAGS Job Database <JD>=u(%va/FN_SKIN,FLAGS,%0,%1,%2,%3)
 -
 
 &FN_FLEXWIDTH Job Database <JD>=
 	add(%0,switch(default(%#/JOBSWIDTH,[width(%#)]),#-1,0,sub(default(%#/JOBSWIDTH,width(%#)),80)))
 -
 
-&FN_FOOTER Job Database <JD>=[u(FN_SKIN,FOOTER,%0,%1,%2,%3)]
+&FN_FOOTER Job Database <JD>=u(%va/FN_SKIN,FOOTER,%0,%1,%2,%3)
 -
 
 &FN_GENDATA Job Database <JD>=
@@ -2804,14 +2807,14 @@ $+typo *:
 -
 
 &FN_HASATTR Job Database <JD>=
-	[switch(first(version()),PennMUSH,hasattrval(%0,%1),hasattr(%0,%1))]
+	switch(first(version()),PennMUSH,hasattrval(%0,%1),hasattr(%0,%1))
 -
 
 &FN_HASATTRP Job Database <JD>=
-	[switch(first(version()),PennMUSH,hasattrpval(%0,%1),hasattrp(%0,%1))]
+	switch(first(version()),PennMUSH,hasattrpval(%0,%1),hasattrp(%0,%1))
 -
 
-&FN_HEADER Job Database <JD>=[u(FN_SKIN,HEADER,%0,%1,%2,%3)]
+&FN_HEADER Job Database <JD>=u(%va/FN_SKIN,HEADER,%0,%1,%2,%3)
 -
 
 #
@@ -2841,18 +2844,18 @@ $+typo *:
 	))]
 -
 
-&FN_ISNEW Job Database <JD>=[localize([setq(0,%1)][u(FIL_NEW[default(%1/JOBSN,0)],%0)])]
+&FN_ISNEW Job Database <JD>=localize([setq(0,%1)][u(FIL_NEW[default(%1/JOBSN,0)],%0)])
 -
 
 &FN_ITEMIZE Job Database <JD>=
-	[localize(switch(
+	localize(switch(
 		[setr(0,[itemize(%0,%1)])],
 		#-1*,switch(
 			[setr(1,[elist(%0,and,%1)])],
 			#-1*,u(fn_pretty,%0,%1),
 			%q1
 		),%q0
-	))]
+	))
 -
 
 &FN_JGROUPMEMBERS Job Database <JD>=
@@ -2863,52 +2866,52 @@ $+typo *:
 	)
 -
 
-&FN_JOBLIST Job Database <JD>=[u(FN_SKIN,JOBLIST,%0,%1,%2,%3)]
+&FN_JOBLIST Job Database <JD>=u(%va/FN_SKIN,JOBLIST,%0,%1,%2,%3)
 -
 
-&FN_JOBSHEADER Job Database <JD>=[u(FN_SKIN,JOBSHEADER,%0,%1,%2,%3)]
+&FN_JOBSHEADER Job Database <JD>=u(%va/FN_SKIN,JOBSHEADER,%0,%1,%2,%3)
 -
 
 &FN_MAXWIDTH Job Database <JD>=last(sort(map(map_maxwidth,%0,%\,),n))
 -
 
 &FN_MONITORCHECK Job Database <JD>=
-	[and(
+	and(
 		or(
 			u(%va/FN_ACCESSCHECK,%0,%1),
 			u(%va/FN_WIZONLY,%1)
 		),
 		switch(
-			[u(%va/fn_hasattrp,%0,HIDDEN)][gt(member(get(%1/JOBSH),%0),0)]
+			[u(%va/FN_HASATTRP,%0,HIDDEN)][gt(member(get(%1/JOBSH),%0),0)]
 			,01,0,
 			10,0,
 			11,1,
 			1
 		),
 		isdbref(parent(%0))
-	)]
+	)
 -
 
-&FN_MYBANNER Job Database <JD>=[u(FN_SKIN,MYBANNER,%0,%1,%2,%3)]
+&FN_MYBANNER Job Database <JD>=u(%va/FN_SKIN,MYBANNER,%0,%1,%2,%3)
 -
 
-&FN_MYJOBLIST Job Database <JD>=[u(FN_SKIN,MYJOBLIST,%0,%1,%2,%3)]
+&FN_MYJOBLIST Job Database <JD>=u(%va/FN_SKIN,MYJOBLIST,%0,%1,%2,%3)
 -
 
-&FN_MYJOBSHEADER Job Database <JD>=[u(FN_SKIN,MYJOBSHEADER,%0,%1,%2,%3)]
+&FN_MYJOBSHEADER Job Database <JD>=u(%va/FN_SKIN,MYJOBSHEADER,%0,%1,%2,%3)
 -
 
-&FN_MYSUMMARY Job Database <JD>=[u(FN_SKIN,MYSUMMARY,%0,%1,%2,%3)]
+&FN_MYSUMMARY Job Database <JD>=u(%va/FN_SKIN,MYSUMMARY,%0,%1,%2,%3)
 -
 
-&FN_NEW_JOBS Job Database <JD>=[setdiff(map(%va/MAP_NEW,lcon(%va)),u(%0/JOBSR))]
+&FN_NEW_JOBS Job Database <JD>=setdiff(map(%va/MAP_NEW,lcon(%va)),u(%0/JOBSR))
 -
 
 &FN_PACK Job Database <JD>=
-	[localize(switch([setr(0,[pack(%0,%1)])],#-1*,[setq(0,if(lt(%0,0),sub(0,%0),%0))]
+	localize(switch([setr(0,[pack(%0,%1)])],#-1*,[setq(0,if(lt(%0,0),sub(0,%0),%0))]
 	[setq(r,edit(iter(revwords(iter(iter(lnum(0,32),power(if(%1,%1,64),%i0)),switch([div(%i0,%q0)]:[eq(%i0,%q0)],0:*,%i0,*:1,%i0))),[extract(0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z a b c d e f g h i j k l m n o p q r s t u v w x y z @ $,add(div(%q0,%i0),1),1)]
 	[setq(0,sub(%q0,mul(%i0,div(%q0,%i0))))]),%b,))]
-	[if(lt(%0,0),-%qr,%qr)],%q0))]
+	[if(lt(%0,0),-%qr,%qr)],%q0))
 -
 
 &FN_PCT Job Database <JD>=%([mul(round(fdiv(%0,words(lcon(%va))),2),100)]%%%)
@@ -2924,11 +2927,11 @@ $+typo *:
 	[map(map_pielegend,lnum(1,words(%qm,\\)),,%r)]
 -
 
-&FN_PLAYERLIST Job Database <JD>=[u(%va/FN_ITEMIZE,map(MAP_NAME,get(%0/OPENED_BY),%b,|),|)]
+&FN_PLAYERLIST Job Database <JD>=u(%va/FN_ITEMIZE,map(MAP_NAME,get(%0/OPENED_BY),%b,|),|)
 -
 
 &FN_PRETTY Job Database <JD>=
-	[switch(
+	switch(
 		words(%0,switch(%1,,%b,%1)),
 		0,%0,
 		1,%0,
@@ -2937,11 +2940,11 @@ $+typo *:
 			words(%0,switch(%1,,%b,%1)),%,
 		)]%band%b
 		[last(%0,switch(%1,,%b,%1))]
-	)]
+	)
 -
 
 &FN_READERS Job Database <JD>=
-	[localize(
+	localize(
 		[setq(0,match(get(%0/LIST_READERS),%1|*))]
 		[setq(1,grab(get(%0/LIST_READERS),%1|*))]
 		[setq(2,extract(%q1,1,1,|))]
@@ -2952,25 +2955,25 @@ $+typo *:
 				%1|[dec(get(%0/NUM_COMMENT))]
 			)]
 		)]
-	)]
+	)
 -
 
-&FN_READJOB Job Database <JD>=[u(FN_SKIN,READ,%0,%1,%2,%3)]
+&FN_READJOB Job Database <JD>=u(%va/FN_SKIN,READ,%0,%1,%2,%3)
 -
 
 &FN_ROTATESTR Job Database <JD>=mid(%0,%1,3999)[mid(%0,0,%1)]
 -
 
-&FN_S-INIT Job Database <JD>=[setq(S,)]
+&FN_S-INIT Job Database <JD>=setq(S,)
 -
 
-&FN_S-PUSH Job Database <JD>=[setq(S,%0`%qS)]
+&FN_S-PUSH Job Database <JD>=setq(S,%0`%qS)
 -
 
 &FN_S-POP Job Database <JD>=[first(%qS,`)][setq(S,rest(%qS,`))]
 -
 
-&FN_S-PEEK Job Database <JD>=[first(%qS,`)]
+&FN_S-PEEK Job Database <JD>=first(%qS,`)
 -
 
 &FN_S-POP-BINARY Job Database <JD>=
@@ -3011,30 +3014,30 @@ $+typo *:
 &FN_SKIN Job Database <JD>=
 	[setq(z,default(%#/JOBSKIN,DEFAULT))]
 	[ifelse(
-		and(u(fn_hasattr,me,%qz_SKIN),u(fn_hasattr,me,%qz_%0)),
+		and(u(FN_HASATTR,me,%qz_SKIN),u(FN_HASATTR,me,%qz_%0)),
 		u(%qz_%0,%1,%2,%3,%4),
 		u(DEFAULT_%0,%1,%2,%3,%4)
 	)]
 -
 
-&FN_STAFFSUM Job Database <JD>=[u(FN_SKIN,STAFFSUM,%0,%1,%2,%3)]
+&FN_STAFFSUM Job Database <JD>=u(FN_SKIN,STAFFSUM,%0,%1,%2,%3)
 -
 
 &FN_STRTRUNC Job Database <JD>=
-	[localize(switch([setr(0,[strtrunc(%0,%1)])],#-1*,left(%0,%1),%q0))]
+	localize(switch([setr(0,[strtrunc(%0,%1)])],#-1*,left(%0,%1),%q0))
 -
 
-&FN_SUMMARY Job Database <JD>=[u(FN_SKIN,SUMMARY,%0,%1,%2,%3)]
+&FN_SUMMARY Job Database <JD>=u(FN_SKIN,SUMMARY,%0,%1,%2,%3)
 -
 
 &FN_TIME Job Database <JD>=
-	[localize(
+	localize(
 		[setq(2,mod(%0,86400))]
 		[rjust([div(%0,86400)],2,0)]:
 		[rjust(div(%q2,3600),2,0)]:
 		[rjust(div(mod(%q2,3600),60),2,0)]:
 		[rjust(mod(%q2,60),2,0)]
-	)]
+	)
 -
 
 &FN_TOKENLIST Job Database <JD>=localize(u(fn_trim,squish(foreach(FN_TOKENPARSE,%0))))
@@ -3054,7 +3057,7 @@ $+typo *:
 -
 
 &FN_TRIM Job Database <JD>=
-	[switch(first(version()),PennMUSH,trimtiny(%0,%1,%2),trim(%0,%1,%2))]
+	switch(first(version()),PennMUSH,trimtiny(%0,%1,%2),trim(%0,%1,%2))
 -
 
 &FOLD_ADD Job Database <JD>=add(%0,%1)
@@ -3063,64 +3066,67 @@ $+typo *:
 &FOREACH_COLORPIE Job Database <JD>=setq(p,edit(%qp,%[%0,%]))
 -
 
-&HEADER_# Job Database <JD>=[u(FN_STRTRUNC,ljust(DB#,default(%#/JOBSWIDTH_#,8)),default(%#/JOBSWIDTH_#,8))]
+&HEADER_# Job Database <JD>=u(FN_STRTRUNC,ljust(DB#,default(%#/JOBSWIDTH_#,8)),default(%#/JOBSWIDTH_#,8))
 -
 
-&HEADER_A Job Database <JD>=[u(FN_STRTRUNC,ljust(Assigned To,default(%#/JOBSWIDTH_A,16)),default(%#/JOBSWIDTH_A,16))]
+&HEADER_A Job Database <JD>=u(FN_STRTRUNC,ljust(Assigned To,default(%#/JOBSWIDTH_A,16)),default(%#/JOBSWIDTH_A,16))
 -
 
-&HEADER_B Job Database <JD>=[u(FN_STRTRUNC,ljust(Type,default(%#/JOBSWIDTH_B,5)),default(%#/JOBSWIDTH_B,5))]
+&HEADER_B Job Database <JD>=u(FN_STRTRUNC,ljust(Type,default(%#/JOBSWIDTH_B,5)),default(%#/JOBSWIDTH_B,5))
 -
 
-&HEADER_C Job Database <JD>=[u(FN_STRTRUNC,ljust(Opened,default(%#/JOBSWIDTH_C,8)),default(%#/JOBSWIDTH_C,8))]
+&HEADER_C Job Database <JD>=u(FN_STRTRUNC,ljust(Opened,default(%#/JOBSWIDTH_C,8)),default(%#/JOBSWIDTH_C,8))
 -
 
-&HEADER_D Job Database <JD>=[u(FN_STRTRUNC,ljust(Due On,default(%#/JOBSWIDTH_D,8)),default(%#/JOBSWIDTH_D,8))]
+&HEADER_D Job Database <JD>=u(FN_STRTRUNC,ljust(Due On,default(%#/JOBSWIDTH_D,8)),default(%#/JOBSWIDTH_D,8))
 -
 
-&HEADER_F Job Database <JD>=[u(FN_STRTRUNC,ljust(Flag,default(%#/JOBSWIDTH_F,4)),default(%#/JOBSWIDTH_F,4))]
+&HEADER_F Job Database <JD>=u(FN_STRTRUNC,ljust(Flag,default(%#/JOBSWIDTH_F,4)),default(%#/JOBSWIDTH_F,4))
 -
 
-&HEADER_M Job Database <JD>=[u(FN_STRTRUNC,ljust(Modified,default(%#/JOBSWIDTH_M,8)),default(%#/JOBSWIDTH_M,8))]
+&HEADER_M Job Database <JD>=u(FN_STRTRUNC,ljust(Modified,default(%#/JOBSWIDTH_M,8)),default(%#/JOBSWIDTH_M,8))
 -
 
-&HEADER_O Job Database <JD>=[u(FN_STRTRUNC,ljust(Opened By,default(%#/JOBSWIDTH_O,16)),default(%#/JOBSWIDTH_O,16))]
+&HEADER_O Job Database <JD>=u(FN_STRTRUNC,ljust(Opened By,default(%#/JOBSWIDTH_O,16)),default(%#/JOBSWIDTH_O,16))
 -
 
-&HEADER_S Job Database <JD>=[u(FN_STRTRUNC,ljust(Status,default(%#/JOBSWIDTH_S,8)),default(%#/JOBSWIDTH_S,8))]
+&HEADER_S Job Database <JD>=u(FN_STRTRUNC,ljust(Status,default(%#/JOBSWIDTH_S,8)),default(%#/JOBSWIDTH_S,8))
 -
 
-&HEADER_T Job Database <JD>=[u(FN_STRTRUNC,ljust(Title,default(%#/JOBSWIDTH_T,30)),default(%#/JOBSWIDTH_T,30))]
+&HEADER_T Job Database <JD>=u(FN_STRTRUNC,ljust(Title,default(%#/JOBSWIDTH_T,30)),default(%#/JOBSWIDTH_T,30))
 -
 
-&IS_HIDDEN Job Database <JD>=[udefault(%0/HIDDEN,0)]
+&IS_HIDDEN Job Database <JD>=udefault(%0/HIDDEN,0)
 -
 
-&IS_LOCKED Job Database <JD>=ifelse(u(%va/fn_hasattrp,%0,CHECKOUT),switch(first(get(%0/CHECKOUT)),%1,0,1),udefault(%0/LOCKED,0))
+&IS_LOCKED Job Database <JD>=ifelse(u(%va/FN_HASATTRP,%0,CHECKOUT),switch(first(get(%0/CHECKOUT)),%1,0,1),udefault(%0/LOCKED,0))
+-
+#
+# Remove, unused, and should use hastype anyway
+#
+# &IS_PLAYER Job Database <JD>=switch(type(%0),PLAYER,%0,)
+#
 -
 
-&IS_PLAYER Job Database <JD>=[switch(type(%0),PLAYER,%0,)]
+&IS_PUBLIC Job Database <JD>=udefault(%0/PUBLIC,0)
 -
 
-&IS_PUBLIC Job Database <JD>=[udefault(%0/PUBLIC,0)]
+&IS_PUBLISHED Job Database <JD>=udefault(%0/PUBLISH,0)
 -
 
-&IS_PUBLISHED Job Database <JD>=[udefault(%0/PUBLISH,0)]
+&IS_SUMMARY Job Database <JD>=u(%va/FN_HASATTRP,%0,SUMMARY)
 -
 
-&IS_SUMMARY Job Database <JD>=[u(%va/fn_hasattrp,%0,SUMMARY)]
+&IS_TAGGED Job Database <JD>=t(words(get(%0/TAGGED_FOR)))
 -
 
-&IS_TAGGED Job Database <JD>=[gt(words(get(%0/TAGGED_FOR)),0)]
--
-
-&IS_TRANSPARENT Job Database <JD>=[u(%va/fn_hasattrp,%0,TRANSPARENT)]
+&IS_TRANSPARENT Job Database <JD>=u(%va/FN_HASATTRP,%0,TRANSPARENT)
 -
 
 &JOBS_DEFAULT Job Database <JD>=BTDAS
 -
 
-&JOBS_HEADER Job Database <JD>=[ulocal(%va/JOBS_HEADER2,%0)]
+&JOBS_HEADER Job Database <JD>=ulocal(%va/JOBS_HEADER2,%0)
 -
 
 &JOBS_HEADER2 Job Database <JD>=
@@ -3128,7 +3134,7 @@ $+typo *:
 	[setq(1,
 		[secure(
 			switch(
-				u(%va/fn_hasattrp,%0,JOBS),
+				u(%va/FN_HASATTRP,%0,JOBS),
 				1,lcstr(mid(get(%0/JOBS),0,20)),
 				u(JOBS_DEFAULT)
 			)
@@ -3180,10 +3186,10 @@ $+typo *:
 &LIST_VISCOMMENTS Job Database <JD>=ADD CRE COM MAI APR DEL DNY
 -
 
-&MAP_ACTIONS Job Database <JD>=[rest(%0,|)]
+&MAP_ACTIONS Job Database <JD>=rest(%0,|)
 -
 
-&MAP_ACTIONS2 Job Database <JD>=[first(%0,|)]
+&MAP_ACTIONS2 Job Database <JD>=first(%0,|)
 -
 
 &MAP_ANSIFY Job Database <JD>=%%x%0
@@ -3278,22 +3284,22 @@ $+typo *:
 	)]
 -
 
-&MAP_ISPLAYER Job Database <JD>=[isdbref(pmatch(%0))]
+&MAP_ISPLAYER Job Database <JD>=isdbref(pmatch(%0))
 -
 
 &MAP_MAXWIDTH Job Database <JD>=strlen(%0)
 -
 
-&MAP_NAME Job Database <JD>=[name(%0)]
+&MAP_NAME Job Database <JD>=name(%0)
 -
 
-&MAP_NAME2 Job Database <JD>=[name(*%0)]
+&MAP_NAME2 Job Database <JD>=name(*%0)
 -
 
 &MAP_NEW Job Database <JD>=[u(fn_pack,after(%0,#))]:[u(fn_pack,u(%0/NUM_COMMENT))]
 -
 
-&MAP_PARAMS Job Database <JD>=[lcstr(rest(%0,_))]
+&MAP_PARAMS Job Database <JD>=lcstr(rest(%0,_))
 -
 
 &MAP_PIEDATA Job Database <JD>=
@@ -3313,10 +3319,10 @@ $+typo *:
 # &MAP_PMATCH Job Database <JD>=[pmatch(%0)]
 #
 
-&MAP_REPORTS Job Database <JD>=[after(lcstr(%0),_)]
+&MAP_REPORTS Job Database <JD>=after(lcstr(%0),_)
 -
 
-&MAP_SETTINGS Job Database <JD>=[rest(%0,_)]
+&MAP_SETTINGS Job Database <JD>=rest(%0,_)
 -
 
 &MAP_SOURCE Job Database <JD>=
@@ -3327,24 +3333,24 @@ $+typo *:
 -
 
 &MAP_STAT_ESC Job Database <JD>=
-	[ifelse(
+	ifelse(
 		and(
-			u(%va/fn_hasattrp,%0,DUE_ON),
+			u(%va/FN_HASATTRP,%0,DUE_ON),
 			gt(secs(),get(%0/DUE_ON))
 		),
-		[setq(3,inc(%q3))],
-		[switch(
+		setq(3,inc(%q3)),
+		switch(
 			default(%0/PRIORITY,1),
 			1,setq(1,inc(%q1)),
 			2,setq(2,inc(%q2)),
 			3,setq(3,inc(%q3)),
 			setq(0,inc(%q0))
-		)]
-	)]
+		)
+	)
 -
 
 &MAP_STAT_STATUS Job Database <JD>=
-	[ifelse(
+	ifelse(
 		u(%va/FIL_OVERDUE,%0),
 		setq(7,inc(%q7)),
 		switch(
@@ -3357,7 +3363,7 @@ $+typo *:
 			6,setq(6,inc(%q6)),
 			setq(0,inc(%q0))
 		)
-	)]
+	)
 -
 
 &MYJOBS_HEADER Job Database <JD>=
@@ -3436,7 +3442,7 @@ $+typo *:
 			lcon(%vc)
 		),
 		[ifelse(
-			u(%va/fn_hasattr,##,STAT_ART),
+			u(%va/FN_HASATTR,##,STAT_ART),
 			u(%va/FN_TIME,
 				round(fdiv(first(get(##/STAT_ART)),rest(get(##/STAT_ART))),0)
 			),
@@ -3466,7 +3472,7 @@ $+typo *:
 		iter(
 			setr(1,sortby(%va/SORTBY_NAME,lcon(%vc))),
 			ifelse(
-				u(%va/fn_hasattr,##,STAT_ART),
+				u(%va/FN_HASATTR,##,STAT_ART),
 				[div(
 					round(fdiv(
 						first(get(##/STAT_ART)),
@@ -3595,7 +3601,7 @@ $+typo *:
 			isdbref(%q0),
 			[localize(
 				ifelse(
-					u(%va/fn_hasattr,%q0,LIST_STATS),
+					u(%va/FN_HASATTR,%q0,LIST_STATS),
 					[ulocal(FN_BARGRAPH,map(MAP_ACTIONS,get(%q0/LIST_STATS)),15,1,16,#)]%r
 					[space(4)]
 					[setq(1,map(MAP_ACTIONS2,sort(get(%q0/LIST_STATS))))]
@@ -3855,28 +3861,28 @@ $+typo *:
 	)]
 -
 
-&SORTBY_COMMENTS Job Database <JD>=[sub(after(%0,_),after(%1,_))]
+&SORTBY_COMMENTS Job Database <JD>=sub(after(%0,_),after(%1,_))
 -
 
-&SORTBY_DATE Job Database <JD>=[comp(get(%0/MODIFIED_ON),get(%1/MODIFIED_ON))]
+&SORTBY_DATE Job Database <JD>=comp(get(%0/MODIFIED_ON),get(%1/MODIFIED_ON))
 -
 
-&SORTBY_JOB Job Database <JD>=[sort(%0,n)]
+&SORTBY_JOB Job Database <JD>=sort(%0,n)
 -
 
-&SORTBY_JOBNUM Job Database <JD>=[sub(last(name(%0)),last(name(%1)))]
+&SORTBY_JOBNUM Job Database <JD>=sub(last(name(%0)),last(name(%1)))
 -
 
-&SORTBY_NAME Job Database <JD>=[comp(name(%0),name(%1))]
+&SORTBY_NAME Job Database <JD>=comp(name(%0),name(%1))
 -
 
-&SORTBY_OLDEST Job Database <JD>=[comp(rjust(get(%0/MODIFIED_ON),20,0),rjust(get(%1/MODIFIED_ON),20,0))]
+&SORTBY_OLDEST Job Database <JD>=comp(rjust(get(%0/MODIFIED_ON),20,0),rjust(get(%1/MODIFIED_ON),20,0))
 -
 
-&SORTBY_PRI Job Database <JD>=[comp(get(%0/PRIORITY),get(%1/PRIORITY))]
+&SORTBY_PRI Job Database <JD>=comp(get(%0/PRIORITY),get(%1/PRIORITY))
 -
 
-&SORTBY_SORT Job Database <JD>=[comp(name(parent(%0)),name(parent(%1)))]
+&SORTBY_SORT Job Database <JD>=comp(name(parent(%0)),name(parent(%1)))
 -
 
 &TRIG_ADD Job Database <JD>=
@@ -3890,7 +3896,7 @@ $+typo *:
 		%2|
 		[name(%2)]|
 		[ifelse(
-			u(%va/fn_hasattrp,%0,ALETTER_%3),
+			u(%va/FN_HASATTRP,%0,ALETTER_%3),
 			u(%va/fn_strtrunc,u(%0/ALETTER_%3,%0,%2,edit(%1,|,@@PIPE@@)),get(%va/BUFFER)),
 			u(%va/fn_strtrunc,edit(%1,|,@@PIPE@@),get(%va/BUFFER))
 		)];
@@ -4005,7 +4011,7 @@ $+typo *:
 
 &TRIG_LOG Job Database <JD>=
 	@switch 
-		[u(%va/fn_hasattrp,%va,JOB_LOGGING)]
+		[u(%va/FN_HASATTRP,%va,JOB_LOGGING)]
 		[setq(0,%0)]
 		[setq(1,parent(%q0))]
 		[setq(x,u(%va/FN_ITEMIZE,map(MAP_NAME,get(%q0/OPENED_BY),%b,|),|))]
@@ -4087,7 +4093,7 @@ $+typo *:
 
 &TRIG_MAIL Job Database <JD>=
 	@switch 
-		[u(%va/fn_hasattrp,%0,MLETTER_%1)]
+		[u(%va/FN_HASATTRP,%0,MLETTER_%1)]
 		=
 		1,
 		{
@@ -4119,7 +4125,7 @@ $+typo *:
 
 &TRIG_POST Job Database <JD>=
 	@switch 
-		[u(%va/fn_hasattrp,%0,PLETTER_%1)]
+		[u(%va/FN_HASATTRP,%0,PLETTER_%1)]
 		=
 		1,
 		{
@@ -4270,7 +4276,7 @@ $+typo *:
 		[ljust(name(%0),6)]%b%b
 			[ifelse(u(%va/FN_MONITORCHECK,%0,%#),V,-)]
 			[ifelse(u(%va/IS_HIDDEN,%0),H,-)]
-			[ifelse(u(%va/IS_LOCKED,%0),ifelse(u(%va/fn_hasattrp,%0,CHECKOUT),C,L),-)]
+			[ifelse(u(%va/IS_LOCKED,%0),ifelse(u(%va/FN_HASATTRP,%0,CHECKOUT),C,L),-)]
 			[ifelse(u(%va/IS_TAGGED,%0),T,-)]
 			[ifelse(u(%va/IS_PUBLIC,%0),M,-)]
 			[ifelse(u(%va/IS_PUBLISHED,%0),P,-)]
@@ -4296,7 +4302,7 @@ $+typo *:
 			[rjust(default(%0/TURNAROUND,0),5)]
 			[rjust(
 				[ifelse(
-					u(%va/fn_hasattr,%0,STAT_ART),
+					u(%va/FN_HASATTR,%0,STAT_ART),
 					[round(
 						fdiv(
 							fdiv(
@@ -4327,7 +4333,7 @@ $+typo *:
 &DEFAULT_FLAGS Job Database <JD>=
 	[ifelse(
 		u(me/IS_LOCKED,%0),
-		u(me/FN_FLAG,ifelse(u(%va/fn_hasattrp,%0,CHECKOUT),CHECKED OUT,LOCKED),hr),
+		u(me/FN_FLAG,ifelse(u(%va/FN_HASATTRP,%0,CHECKOUT),CHECKED OUT,LOCKED),hr),
 	)]
 	[ifelse(
 		u(me/IS_PUBLIC,%0),
@@ -4359,7 +4365,7 @@ $+typo *:
 	[setq(0,
 		secure(
 			ifelse(
-				u(%va/fn_hasattrp,%1,JOBS),
+				u(%va/FN_HASATTRP,%1,JOBS),
 				lcstr(mid(get(%1/JOBS),0,20)),
 				get(%va/JOBS_DEFAULT)
 			)
@@ -4409,7 +4415,7 @@ $+typo *:
 		[setq(1,
 			[secure(
 				switch(
-					u(%va/fn_hasattrp,%0,JOBS),
+					u(%va/FN_HASATTRP,%0,JOBS),
 					1,lcstr(mid(get(%0/JOBS),0,20)),
 					u(JOBS_DEFAULT)
 				)
@@ -4544,7 +4550,7 @@ $+typo *:
 		)]
 		[u(%va/fn_columns,%qy,20,|,11)]
 		[ifelse(
-			u(%va/fn_hasattr,%0,LIST_READERS),
+			u(%va/FN_HASATTR,%0,LIST_READERS),
 			%r[rjust(ansi(hc,Readers:),10)]%b
 				%(Players who have read this job in the past%)%r
 			[setq(z,
@@ -4560,7 +4566,7 @@ $+typo *:
 		[u(%va/fn_columns,
 			iter(
 				ifelse(
-					u(%va/fn_hasattr,%0,LIST_STATS),
+					u(%va/FN_HASATTR,%0,LIST_STATS),
 					sort(get(%0/LIST_STATS)),
 				),
 				[first(##,|)]%b[last(##,|)],%b,|
@@ -4644,7 +4650,7 @@ $+typo *:
 	[if(words(%qy),%r[rjust(ansi(hc,Tagged:),10)]%b%qy)]
 -
 
-&CHROME_BREAK Job Database <JD>=switch(%0,,repeat(_,u(FN_FLEXWIDTH,79)),rjust(%[%0%],u(FN_FLEXWIDTH,79),_))
+&CHROME_BREAK Job Database <JD>=rjust(%[%0%],u(FN_FLEXWIDTH,79),_)
 -
 
 &CHROME_FLAGS Job Database <JD>=
@@ -4653,7 +4659,7 @@ $+typo *:
 			squish(
 				[ifelse(
 					u(me/IS_LOCKED,%0),
-					%b[ansi(hr,ifelse(u(%va/fn_hasattrp,%0,CHECKOUT),CHECKED_OUT,LOCKED))]%b,
+					%b[ansi(hr,ifelse(u(%va/FN_HASATTRP,%0,CHECKOUT),CHECKED_OUT,LOCKED))]%b,
 				)]
 				[ifelse(
 					u(me/IS_PUBLIC,%0),
@@ -4689,7 +4695,7 @@ $+typo *:
 	[setq(0,
 		secure(
 			ifelse(
-				u(%va/fn_hasattrp,%1,JOBS),
+				u(%va/FN_HASATTRP,%1,JOBS),
 				lcstr(mid(get(%1/JOBS),0,20)),
 				get(%va/JOBS_DEFAULT)
 			)
@@ -4736,7 +4742,7 @@ $+typo *:
 		[setq(1,
 			[secure(
 				switch(
-					u(%va/fn_hasattrp,%0,JOBS),
+					u(%va/FN_HASATTRP,%0,JOBS),
 					1,lcstr(mid(get(%0/JOBS),0,20)),
 					u(JOBS_DEFAULT)
 				)
@@ -4834,7 +4840,7 @@ $+typo *:
 -
 &WHITEBG_JOBLIST Job Database <JD>=
 	[setq(0,secure(ifelse(
-		u(%va/fn_hasattrp,%1,JOBS),
+		u(%va/FN_HASATTRP,%1,JOBS),
 		lcstr(mid(get(%1/JOBS),0,20)),
 		get(%va/JOBS_DEFAULT)
 	)))]
@@ -4875,7 +4881,7 @@ $+typo *:
 &WHITEBG_FLAGS Job Database <JD>=
 	[ifelse(
 		u(me/IS_LOCKED,%0),
-		%[[ansi(r,ifelse(u(%va/fn_hasattrp,%0,CHECKOUT),CHECKED OUT,LOCKED))]%],
+		%[[ansi(r,ifelse(u(%va/FN_HASATTRP,%0,CHECKOUT),CHECKED OUT,LOCKED))]%],
 	)]
 	[ifelse(
 		u(me/IS_PUBLIC,%0),
@@ -4895,7 +4901,7 @@ $+typo *:
 	[localize(
 		[u(FN_HEADER,Anomaly Jobs [u(VERSION)])]%r
 		[setq(1,[secure(switch(
-			u(%va/fn_hasattrp,%0,JOBS),
+			u(%va/FN_HASATTRP,%0,JOBS),
 			1,lcstr(mid(get(%0/JOBS),0,20)),
 			u(JOBS_DEFAULT)
 		))])]
@@ -5033,7 +5039,7 @@ $+typo *:
 		))]
 		[u(%va/fn_columns,%qy,20,|,11)]
 		[ifelse(
-			u(%va/fn_hasattr,%0,LIST_READERS),
+			u(%va/FN_HASATTR,%0,LIST_READERS),
 			%r[rjust(ansi(c,Readers:),10)] %(Players who have read this job in the past%)%r
 			[setq(z,iter(get(%0/LIST_READERS),first(##,|)))]
 			[u(%va/fn_columns,map(%va/MAP_NAME,%qz,%b,|),20,|,11)],
@@ -5041,7 +5047,7 @@ $+typo *:
 		[rjust(ansi(c,Stats:),10)]%r
 		[u(%va/fn_columns,iter(
 			ifelse(
-				u(%va/fn_hasattr,%0,LIST_STATS),
+				u(%va/FN_HASATTR,%0,LIST_STATS),
 				sort(get(%0/LIST_STATS)),
 			),
 			[first(##,|)] [last(##,|)],
@@ -5147,7 +5153,7 @@ $+typo *:
 		lcon(me)
 		={
 			@switch 
-				[u(%va/fn_hasattr,##,HOOK_AUT)]
+				[u(%va/FN_HASATTR,##,HOOK_AUT)]
 				=1,{@trigger ##/HOOK_AUT=[u(%va/fn_trim,## [children(##)],b)],[owner(%va)]}
 		}
 -
@@ -5837,37 +5843,37 @@ $+typo *:
 &SUMMARY RP=
 	[rjust(ansi(hc,Approved:),10)]%b
 		[ifelse(
-			u(%va/fn_hasattrp,%0,APPROVED),
+			u(%va/FN_HASATTRP,%0,APPROVED),
 			get(%0/APPROVED),
 			Unapproved
 		)]%r
 	[rjust(ansi(hc,Players:),10)]%b
 		[ifelse(
-			u(%va/fn_hasattrp,%0,PLAYERS),
+			u(%va/FN_HASATTRP,%0,PLAYERS),
 			u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/PLAYERS),%b,|),|),
 			Nobody
 		)]%r
 	[rjust(ansi(hc,Schedule:),10)]%b
 		[ifelse(
-			u(%va/fn_hasattrp,%0,SCHEDULE),
+			u(%va/FN_HASATTRP,%0,SCHEDULE),
 			get(%0/SCHEDULE),
 			Unset
 		)]%r
 	[rjust(ansi(hc,Arc:),10)]%b
 		[ifelse(
-			u(%va/fn_hasattrp,%0,PLOT_ARC),
+			u(%va/FN_HASATTRP,%0,PLOT_ARC),
 			get(%0/PLOT_ARC),
 			Unset
 		)]%r
 	[rjust(ansi(hc,Staff:),10)]%b
 		[ifelse(
-			u(%va/fn_hasattrp,%0,WRITER),
+			u(%va/FN_HASATTRP,%0,WRITER),
 			u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/WRITER),%b,|),|),
 			Nobody
 		)]%r
 	[rjust(ansi(hc,Synopsis:),10)]%b
 		[ifelse(
-			u(%va/fn_hasattrp,%0,BRIEF),
+			u(%va/FN_HASATTRP,%0,BRIEF),
 			get(%0/BRIEF),
 			Unset
 		)]
@@ -5939,37 +5945,37 @@ $+typo *:
 &SUMMARY TPS=
 	[rjust(ansi(hc,Approved:),10)]%b
 		[ifelse(
-			u(%va/fn_hasattrp,%0,APPROVED),
+			u(%va/FN_HASATTRP,%0,APPROVED),
 			get(%0/APPROVED),
 			Unapproved
 		)]%r
 	[rjust(ansi(hc,Players:),10)]%b
 		[ifelse(
-			u(%va/fn_hasattrp,%0,PLAYERS),
+			u(%va/FN_HASATTRP,%0,PLAYERS),
 			u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/PLAYERS),%b,|),|),
 			Nobody
 		)]%r
 	[rjust(ansi(hc,Schedule:),10)]%b
 		[ifelse(
-			u(%va/fn_hasattrp,%0,SCHEDULE),
+			u(%va/FN_HASATTRP,%0,SCHEDULE),
 			get(%0/SCHEDULE),
 			Unset
 		)]%r
 	[rjust(ansi(hc,Arc:),10)]%b
 		[ifelse(
-			u(%va/fn_hasattrp,%0,PLOT_ARC),
+			u(%va/FN_HASATTRP,%0,PLOT_ARC),
 			get(%0/PLOT_ARC),
 			Unset
 		)]%r
 	[rjust(ansi(hc,Staff:),10)]%b
 		[ifelse(
-			u(%va/fn_hasattrp,%0,WRITER),
+			u(%va/FN_HASATTRP,%0,WRITER),
 			u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/WRITER),%b,|),|),
 			Nobody
 		)]%r
 	[rjust(ansi(hc,Synopsis:),10)]%b
 		[ifelse(
-			u(%va/fn_hasattrp,%0,BRIEF),
+			u(%va/FN_HASATTRP,%0,BRIEF),
 			get(%0/BRIEF),
 			Unset
 		)]
