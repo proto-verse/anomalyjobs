@@ -62,7 +62,7 @@
                        Type '+jhelp <Topic>' for more.
 & letters
 
-  Anomaly Jobs supports three types of form letters:
+  Anomaly Jobs supports four types of form letters:
   
   Topic         Description                                            Updated
   ----------------------------------------------------------------------------

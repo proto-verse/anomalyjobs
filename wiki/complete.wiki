@@ -18,3 +18,6 @@
   
   The {{{/delete}}} is only usable by a {{{WIZARD}}} character. The {{{/complete}}}, {{{/approve}}} 
   and {{{/deny}}} commands can all be individually locked.
+  
+  Jobs will be permanently deleted 60 seconds after closing. To restore an
+  inadvertently deleted job, use +job/trans to move it back to a bucket.

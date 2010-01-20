@@ -51,6 +51,7 @@
   set a lock for the bucket on the `Job Database <JD>`, as it defaults to 1 
   (anyone who can pass the main lock can access it). /create is Wizard-only.
   See '[config#baccess baccess]' for help with configuring the bucket lock.
+  You can also restrict actions by bucket (see '[config#aaccess aaccess]').
 {{{
   +bucket/access <player>=<bucket>
 }}}

@@ -27,9 +27,25 @@ Access parameters to the Jobs system.
   
   Access to buckets are set at the bucket level (see [config#baccess baccess]).
            
-
 ==advanced==
 Advanced configuration.                          
+
+===aaccess===
+  
+  Actions can be restricted by bucket. This allows you to customize the
+  available actions to, for instance, prevent jobs from being tampered
+  with in automated buckets. The format for this is:
+{{{  
+  &<action code>_ACCESS <bucket>=<return 1 to access, 0 to deny>
+}}}  
+  The `<action>`_ACCESS code allows for one argument: %%0 == PlayerDB#.
+  
+       Example: If you do not want a job to ever be transferred out 
+       of an automated XP bucket (not included) you can prevent 
+       this behavior if you know the three-letter action code (in this 
+       example, TRN):
+  
+       &TRN_ACCESS XP=0
 
 ===hooks===
 How to set up action hooks.                          
@@ -75,10 +91,11 @@ How to set up action hooks.
 ===letters===
 How to mail / bbpost / set automatic job comments.   
 
-  Anomaly Jobs supports three types of form letters:
-||aletter     ||Addition letters - formatting an added comment.||
-||pletter     ||Post letters - posting a letter to the BBS.    ||
-||mletter     ||Mail letters - sent to the OPENED_BY list.     ||
+  Anomaly Jobs supports four types of form letters:
+||aletter     ||Addition letters - formatting an added comment.   ||
+||bletter     ||Broadcast letters - formatting broadcast messages.||
+||mletter     ||Mail letters - sent to the OPENED_BY list.        ||
+||pletter     ||Post letters - posting a letter to the BBS.       ||
 
 
 ===codes===
@@ -218,6 +235,21 @@ The 'add-to-job' trigger.
   someone looking at the job. So if you want your addition to be seen with 
   the standard job-read view, you should either pass an ADD code or make sure 
   that your unique action code is located in LIST_VISCOMMENTS.
+& trig_broadcast
+  
+  You may need to trigger the broadcast within a command of your own.
+{{{  
+  @trigger <Job Database>/TRIG_BROADCAST=<%0>,<%1>,<%2>,<%3>,<%4>
+}}}  
+       %0=Job DB# (or `<text>`)
+       %1=Enactor DB#
+       %2=Three letter Action Code
+       %3=Wild (handled via the BLETTER as necessary)
+       %4=Wild (as above)
+       
+  Only %0 is mandatory, and is a special case. If %0 is a DB#, it will go
+  through the BLETTER process (see 'bletter'). If %0 is not a DB#, it will
+  broadcast whatever you send to it.
 
 ===trig_create===
 The job-creation trigger.    
@@ -326,10 +358,10 @@ How to set up job logging.
 ==uconfig ==
 How to configure your personal jobs experience.  
 
-  Your personal jobs list can be configured. By setting a list of flags on 
+  Your personal jobs list can be configured. By setting a list of fields on 
   yourself, you can  get a customized display of the jobs listings.
 {{{
-  Flag:  Displays                         Flag   Displays
+  Field  Displays                         Field  Displays
   -------------------------------------------------------------------------
    T     Title                             B     Bucket
    D     Due On                            A     Assigned To
@@ -339,47 +371,50 @@ How to configure your personal jobs experience.
 }}}
   You can set these by typing, for example:
 {{{
-    > &JOBS me=TBDS
+    > &JOBS me=TBDS (will display Title, Bucket, Due On, and Status)
 }}}
   The default is: BTDAS
 
-  Try setting a different list and looking at it, but note that choosing all
-  the flags, the list will look terrible unless you have a very wide screen
-  setting, as it will spill over 80 columns. If that happens, drop some
-  letters off of the end of your setting and try it again.
-  
-  You can also turn off jobs broadcasts by:
+  Width of the individual job fields described above may also be customized by
+  setting the JOBSWIDTH_<field> attribute.  For example:
 {{{
-    > &JOBS_SILENCE me=1
-}}}    
-  Erasing the attribute will return you to the default behavior.
+    > &JOBSWIDTH_T me=25 (will reduce Title width to 25 characters)
+}}}
 
-  Anomaly Jobs now supports skins, which are display definitions that allow you
-  to change the way that +jobs looks to the user. By default, Anomaly Jobs
-  ships with three skins: DEFAULT (the classic skin), CHROME (an example 
+  Anomaly Jobs will automatically detect your terminal width (if your client
+  supports it), defaulting to 80 characters otherwise.  If your client does 
+  not report width, you may set it with the JOBSWIDTH attribute:
+{{{
+    > &JOBSWIDTH me=100 (will override autodetection and set width to 100)
+}}}
+  Anomaly Jobs also supports skins, which are display definitions that allow 
+  you to change the way that +jobs looks to the user. By default, Anomaly 
+  Jobs ships with three skins: DEFAULT (the classic skin), CHROME (an example 
   skin), and WHITEBG (tamer color contrast than DEFAULT).
 
   To change your skin:
 {{{  
     > &JOBSKIN me=<skin name>
 }}}    
-  To revert to the default, erase the attribute from yourself.
   
+  There are two methods by which you can track new job activity. The new
+  method is similar to Myrddin's BBS (i.e., once you read a job, it is no
+  longer 'new' to you). The old method (new activity since your last log
+  out is new until you log out again) is the default.
+  
+  To use the new method:  
+{{{
+    > &JOBSN me=1
+}}}    
   You can filter out some mail generated by the system (such as +request
   receipts) by setting:
 {{{  
     > &JOBS_NOSPAM me=1
-}}}    
-  This will filter out 'non-important' `MLETTER_*` hooks. Erasing the attr 
-  will return you to the default behavior.
+}}} 
+  This will filter out 'non-important' MLETTER_* hooks. 
   
-  There are two methods by which you can track new job activity. The new
-  method is similar to Myrddin's BBS (ie, once you read a job, it is no
-  longer 'new' to you). The old method (new activity since your last log
-  out is new until you log out again) is the default.
-  
-  To use the new method:
-{{{  
-    > &JOBSN me=1
+  You can also turn off jobs broadcasts by:
+{{{
+    > &JOBS_SILENCE me=1
 }}}    
-  Erasing the attribute will return you to the default behavior.
+  Erasing the attributes will return you to the default behavior.

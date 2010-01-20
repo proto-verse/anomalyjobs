@@ -20,12 +20,27 @@ How players keep track of their issues.
   +myjob <#>
   +myjob/add <#>=<comment>
 }}}  
+
   This suite of commands allows the submitter to view and modify jobs that they 
   have submitted to the system. When viewing a job that you own, you can only 
   see the comments that you have added, not comments added by others. 
   
   Jobs can be tagged by staff for you to see. In those instances, you can see
   all comments added, not just those you have added.
+{{{
+  +myjob/help <#>
+  +myjob/sumset <#>/<setting>=<value>
+}}}
+  If staff has set a MYHELP attribute on the bucket, +myjob/help will display
+  it, as well as special summary settings, which may be set with 
+  +myjob/sumset.
+{{{
+  +myjob/help <#>
+}}}  
+  This command displays the MYHELP attribute on the bucket that the job is in.
+  If there are any special sumsettings (summary settings) for the job, the help
+  for it will be located here.
+
 
 ==pitch==
 How players submit ideas to the game. 
