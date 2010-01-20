@@ -205,10 +205,6 @@
 		u(%va/IS_PUBLISHED,%0),
 		u(%va/FN_FLAG,Published),
 	)]
-	[ifelse(
-		u(%va/IS_TAGGED,%0),
-		u(%va/FN_FLAG,Tags),
-	)]
 -
 &LCARS_FOOTER Job Database <JD>=
 	[switch(%0,,
