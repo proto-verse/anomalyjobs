@@ -1573,25 +1573,7 @@ $+jobs:@fo %#=
 	)]
 -
 
-&CMD_JOBS/ALL Job Global Object <JGO>=
-$+jobs/all:
-	@switch 
-	[u(%va/HAS_ACCESS,%#)]=0,
-	{
-		@pemit %#=Permission denied.
-	},{
-		@pemit %#=[u(%va/FN_JOBSHEADER,%#)];
-		@dolist 
-			[filter(%va/FIL_GOING,revwords(lcon(%va)))]
-		={
-			@pemit %#=
-				[ifelse(
-					u(%va/FN_ACCESSCHECK,[parent(##)],%#),
-						u(%va/FN_JOBLIST,##,%#),
-				)];
-		};
-		@wait 0=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
-	}
+&CMD_JOBS/ALL Job Global Object <JGO>=$+jobs/all:@fo %#=+jobs/select all
 -
 
 &CMD_JOBS/CLEAN Job Global Object <JGO>=
@@ -3744,6 +3726,9 @@ $+typo *:
 # %0 = List of all job dbrefs
 # %1 = Argument after = sign
 #
+
+&SEL_ALL Job Database <JD>=%0
+-
 
 &SEL_NEW Job Database <JD>=filter(FIL_NEW[default(%#/JOBSN,0)],%0)
 -
