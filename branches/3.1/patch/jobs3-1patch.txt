@@ -1,0 +1,62 @@
+@pemit %#=[ansi(hc,ANOMALY JOBS:)] Working. Please wait.
+@@ ===============================================================================
+@@ 
+@@ Anomaly Jobs
+@@ Superior Task Tracking Technology
+@@ Version 3.1 PATCH from Version 3.0 30Jul2002
+@@
+@@ Written by: Kevin Thomas (Starfleet @ Anomaly) (station419@earthlink.net)
+@@
+@@ Platforms supported: MUX 2.x, MUSH 3
+@@
+@@ ===============================================================================
+@@ Installation instructions
+@@ 
+@@ This patch REQUIRES Anomaly Jobs 3.0. If you do not have 3.0 installed, this
+@@ version will not work. Please get the jobs-v3-0.txt file and quote that for
+@@ a fresh installation, then apply the 3.1 patch. If you are running an earlier
+@@ version, please patch up to 3.0, then run the 3.1 patch. For versions earlier
+@@ than 2.3, please contact the author.
+@@ 
+@@ It requires no unformatting or alteration of any kind. Simply quote it into 
+@@ your favorite client, and it will tidy everything up on its own.
+@@
+@@ Note that there are new commands. Please make sure you are using the most
+@@ recent version of the help file, found in the zip file.
+@@
+@@ ===============================================================================
+@@
+@set me=quiet
+@fo me={@tel [search(object=Job Global Object <JGO>)]}
+@pemit %#=[repeat(=,79)]%r%r[center(ansi(hc,Patching Anomaly Jobs to 3.1),79)]%r%r[repeat(=,79)]
+@@
+@pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting up commands.
+@@
+&CMD_REQUEST here=$+request *=*:@switch [not(haspower(%#,guest))]=0*,{@pemit %#=Permission denied.},{@pemit [setq(0,add(u(#1430/JOBS_NUM),1))]%#=You have requested [secure(%0)] from staff. Please give them some time to process it. Do not page staff about it - you will hear back soon.;@trigger #895/TRIG_MAIL=%#,%0,%1;think [setq(1,create(Job %q0,10))];@tel %q1=#1430;@link %q1=#1430;&OPENED_BY %q1=%#;&OPENED_ON %q1=[secs()];&MODIFIED_ON %q1=[secs()];&STATUS %q1=1;&DUE_ON %q1=[add(secs(),172800)];&TITLE %q1=%0;&BUCKET %q1=REQ;&NUM_COMMENT %q1=2;&PRIORITY %q1=2;&COMMENT_1 %q1=CRE|[secs()]|%#|%n|%1;@trig #1430/TRIG_BROADCAST=REQ,New REQ job # %q0 submitted by %n: [edit(%0,%;,-)];&JOBS_NUM #1430=[inc(get(#1430/JOBS_NUM))]}
+&CMD_JOB/ASSIGN here=$+job/assign *=*:@switch [u(#1430/HAS_ACCESS,%#)][setq(1,num(*%1))][setq(2,switch(ucstr(%1),NONE,1,0))][or(isdbref(%q1),%q2)][setq(0,locate(#1430,Job %0,i))][isdbref(%q0)][u(#1430/FN_ACCESSCHECK,get(%q0/BUCKET),%#)]=0*,{@pemit %#=Permission denied.},10*,{@pemit %#=There is no player by that name.},110*,{@pemit %#=That is not a valid job number.},1110*,{@pemit %#=You do not have access to that job.},{@pemit %#=You have assigned Job number %0 to [name(%q1)].;&ASSIGNED_TO %q0=[ifelse(%q2,,%q1)];@trigger #1430/TRIG_ADD=%q0,[ifelse(%q2,Assignment removed.,Assigned to [name(%q1)])].,%#,ASN;@trigger #1430/TRIG_BROADCAST=[get(%q0/BUCKET)],Job %0 has been assigned to [ifelse(%q2,nobody,name(%q1))] by %n.}
+&CMD_JOBS/MINE here=$+jobs/mine:@switch [u(#1430/HAS_ACCESS,%#)]=0*,{@pemit %#=Permission denied.},{@pemit %#=[u(#1430/JOBS_HEADER)];@pemit %#=[list(filter(#1430/FIL_MINE,revwords(lcon(#1430))),[u(#1430/DISPLAY_JOB,##)])][center(| [ansi(hr,*)] Denotes New Activity |,79,=)]}
+&CMD_JOBS/ALL here=$+jobs/*:@switch [u(#1430/HAS_ACCESS,%#)][ucstr(secure(%0))]=0*,{@pemit %#=Permission denied.},1ALL,{@pemit %#=[u(#1430/JOBS_HEADER)];@pemit %#=[list(filter(#1430/FIL_GOING,revwords(lcon(#1430))),[ifelse(u(#1430/FN_ACCESSCHECK,[get(##/BUCKET)],%#),u(#1430/DISPLAY_JOB,##),)])][repeat(=,79)]},1PRI,{@@},1COMPRESS,{@@},1MINE,{@@},1CREDITS,{@pemit %#=[center(| [ansi(hy,Anomaly Jobs)] |,79,=)]%r%rVersion: [u(#1430/VERSION)][space(5)]Release: [u(#1430/RELEASE)]%r%rAuthor: [u(#1430/CREDITS)]%r%r[u(#1430/LICENSE)]%r%r[repeat(=,79)]},{@switch [match(u(#1430/BUCKETS),secure(%0))]=0,{@pemit %#=That is not a valid job type. Valid job types are: [u(#1430/FN_PRETTY,u(#1430/BUCKETS))]},{@pemit %#=[u(#1430/JOBS_HEADER)];@pemit %#=[list(revwords(lcon(#1430)),[ifelse(and(u(#1430/FN_ACCESSCHECK,[get(##/BUCKET)],%#),switch(ucstr(secure(%0)),u(##/BUCKET),1,0)),u(#1430/DISPLAY_JOB,##),)])][repeat(=,79)]}}
+&CMD_JOBS/PRI here=$+jobs/pri:@switch [u(#1430/HAS_ACCESS,%#)]=0*,{@pemit %#=Permission denied.},{@pemit %#=[u(#1430/JOBS_HEADER)];@pemit %#=[list(revwords(sortby(#1430/SORTBY_PRI,lcon(#1430))),[ifelse(and(u(#1430/FN_ACCESSCHECK,[get(##/BUCKET)],%#),u(#1430/FN_MONITORCHECK,get(##/BUCKET),%#)),u(#1430/DISPLAY_JOB,##),)])][repeat(=,79)]}
+&CMD_JOB/MERGE here=$+job/merge *=*:@switch [u(#1430/HAS_ACCESS,%#)][setq(0,locate(#1430,Job %1,i))][setq(1,locate(#1430,Job %0,i))][isdbref(%q1)][isdbref(%q0)][u(#1430/FN_ACCESSCHECK,get(%q0/BUCKET),%#)][u(#1430/FN_ACCESSCHECK,get(%q1/BUCKET),%#)][setq(2,u(%q0/NUM_COMMENT))][setq(3,u(%q1/NUM_COMMENT))]=0*,{@pemit %#=Permission denied.},10*,{@pemit %#=There is no job number %0.},110*,{@pemit %#=There is no job number %1.},1110*,{@pemit %#=You do not have access to [name(%q0)].},11110*,{@pemit %#=You do not have access to [name(%q1)].},{@trigger #1430/TRIG_ADD=%q0,Job [secure(%1)] merged into this one.,%#,MRG;@trigger #1430/TRIG_BROADCAST=[u(%q0/BUCKET)],Job %0 has been merged into Job %1 by %n;@wait me={@dolist [lattr(%q1/COMMENT_*)]={@cpattr %q1/##=%q0/COMMENT_[get(%q0/NUM_COMMENT)];&NUM_COMMENT %q0=[inc(get(%q0/NUM_COMMENT))]};@nuke %q1;&BUCKET %q1=GOING}};@notify me
+@@
+@pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting functions and data.
+@@
+&SORTBY_PRI Job Database <JD>=[comp(get(%0/PRIORITY),get(%1/PRIORITY))]
+&FIL_MINE Job Database <JD>=[switch(get(%0/ASSIGNED_TO),%#,1,0)]
+&FN_MONITORCHECK Job Database <JD>=[and(or(u(#1430/FN_ACCESSCHECK,%0,%1),orflags(%1,W)),switch([hasattr(#1430,HIDDEN_%0)][gt(member(get(%1/JOBSH),%0),0)],01,0,10,0,11,1,1))]
+@@
+@pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting triggers.
+@@
+&TRIG_MAIL Job Tracker=@mail/quick %0/%1=%2
+&TRIG_POST Job Tracker=+bbpost %vb/%0=%1
+@@
+&VERSION Job Database <JD>=v3.1
+&RELEASE Job Database <JD>=July 30, 2002
+@@
+@pemit %#=[ansi(hc,ANOMALY JOBS:)] Cleaning up attributes.
+@@
+@fo me=@edit here/*=#1430,[num(Job Database <JD>)]
+@fo me=@edit here/*=#895,[num(Job Tracker)]
+@fo me=@edit Job Database <JD>/*=#1430,[num(Job Database <JD>)]
+@fo me=@edit Job Database <JD>/*=#895,[num(Job Tracker)]
+@wait 2={@pemit %#=[ansi(hc,ANOMALY JOBS:)] Patch complete! Thanks for using Anomaly Jobs!;home;@set me=!quiet}

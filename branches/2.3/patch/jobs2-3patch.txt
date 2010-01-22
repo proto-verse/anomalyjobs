@@ -1,0 +1,40 @@
+@pemit %#=[ansi(hc,ANOMALY JOBS:)] Please wait.
+@@ ===============================================================================
+@@ 
+@@ Anomaly Jobs
+@@ Superior Task Tracking Technology
+@@ Version 2.3 PATCH from Version 2.2 21Jun2002
+@@
+@@ Written by: Kevin Thomas (Starfleet @ Anomaly) (station419@earthlink.net)
+@@
+@@ Platforms supported: MUX 2.x, MUSH 3
+@@
+@@ ===============================================================================
+@@ Installation instructions
+@@ 
+@@ This patch REQUIRES Anomaly Jobs 2.2. If you do not have 2.2 installed, this
+@@ version will not work. Please get the jobs-v2-3.txt file and quote that for
+@@ a fresh installation. If you are running an earlier version, please patch up
+@@ to 2.2, then run the 2.3 patch. For versions earlier than 2.0, please contact
+@@ the author.
+@@ 
+@@ It requires no unformatting or alteration of any kind. Simply quote it into 
+@@ your favorite client, and it will tidy everything up on its own.
+@@
+@@ ===============================================================================
+@set me=quiet
+@fo me={@tel [search(object=Job Global Object <JGO>)]}
+@pemit %#=[repeat(=,79)]%r%r[center(ansi(hc,Patching Anomaly Jobs to 2.2),79)]%r%r[repeat(=,79)]
+@@
+@pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting up commands.
+@@
+&CMD_JOBS/ERROR here=$+jobs *:@switch [u(#1430/HAS_ACCESS,%#)]=0*,{@pemit %#=Permission denied.},{@pemit %#=Type '+jobs' for a list of jobs, or '+job <#>' to view a specific job.}
+&CMD_BUCKETS here=$+buckets:@switch [u(#1430/HAS_ACCESS,%#]=0*,{@pemit %#=Permission denied.},{@pemit %#=[u(#1430/BUCKET_HEADER)];@pemit %#=[list(filter(#1430/FIL_ACCESS,get(#1430/BUCKETS)),[ljust(##,8)][ljust(strtrunc(first(get(#1430/BUCKET_##),|),64),64)][ifelse(hasattr(#1430,HIDDEN_##),HIDDEN,PUBLIC)])];@pemit %#=[repeat(=,79)]}
+&CMD_JOBS/COMPRESS Job Global Object <JGO>=$+jobs/compress:@switch [hasflag(%#,WIZARD)]=0*,{@pemit %#=Permission denied.},{@dolist lnum(1,words(lcon(#1430)))={@name [extract(revwords(lcon(#1430)),##,1)]=Job ##};&JOBS_NUM #1430=[words(lcon(#1430))];@pemit %#=Compressed. The next job number will be [inc(get(#1430/JOBS_NUM))].}
+&CMD_JOBS/ALL Job Global Object <JGO>=$+jobs/*:@switch [u(#1430/HAS_ACCESS,%#)][ucstr(secure(%0))]=0*,{@pemit %#=Permission denied.},1ALL,{@pemit %#=[u(#1430/JOBS_HEADER)];@pemit %#=[list(filter(#1430/FIL_GOING,revwords(lcon(#1430))),[ifelse(or(orflags(%#,WZ),u(#1430/ACCESS_[u(##/BUCKET)],%#)),u(#1430/DISPLAY_JOB,##),)])][repeat(=,79)]},1COMPRESS,{@@},1CREDITS,{@pemit %#=[center(| [ansi(hy,Anomaly Jobs)] |,79,=)]%r%rVersion: [u(#1430/VERSION)][space(5)]Release: [u(#1430/RELEASE)]%r%rAuthor: [u(#1430/CREDITS)]%r%r[u(#1430/LICENSE)]%r%r[repeat(=,79)]},{@switch [match(u(#1430/BUCKETS),secure(%0))]=0,{@pemit %#=That is not a valid job type. Valid job types are: [u(#1430/FN_PRETTY,u(#1430/BUCKETS))]},{@pemit %#=[u(#1430/JOBS_HEADER)];@pemit %#=[list(revwords(lcon(#1430)),[ifelse(and(or(orflags(%#,WZ),u(#1430/ACCESS_[u(##/BUCKET)],%#)),switch(ucstr(secure(%0)),u(##/BUCKET),1,0)),u(#1430/DISPLAY_JOB,##),)])][repeat(=,79)]}}
+&VERSION Job Database <JD>=v2.3
+&RELEASE Job Database <JD>=June 21, 2002
+@switch [hasattr(here,VA)][hasattr(Job Tracker,VA)]=01,{@@},10,{@cpattr here/VA=Job Tracker/VA;&VA here=}
+@switch [hasattr(here,VB)][hasattr(Job Tracker,VB)]=01,{@@},10,{@cpattr here/VB=Job Tracker/VB;&VB here=}
+@fo me=@edit here/*=#1430,[num(Job Database <JD>)]
+@wait 2={@pemit %#=[ansi(hc,ANOMALY JOBS:)] Patch complete.;home;@set me=!quiet}

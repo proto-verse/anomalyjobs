@@ -1,0 +1,84 @@
+@pemit %#=[ansi(hc,ANOMALY JOBS:)] Working. Please wait.
+@@ ===============================================================================
+@@ 
+@@ Anomaly Jobs
+@@ Superior Task Tracking Technology
+@@ Version 3.2 PATCH from Version 3.1 22Oct2002
+@@
+@@ Written by: Kevin Thomas (Starfleet @ Anomaly) (station419@earthlink.net)
+@@
+@@ Platforms supported: MUX 2.x, MUSH 3
+@@
+@@ This code is provided as-is and expresses no guarantee or warranty. Use it
+@@ entirely at your own risk. Author is not liable for any damages, real or
+@@ implied. It is available free to benefit the online text game community at
+@@ large.
+@@
+@@ ===============================================================================
+@@ Installation instructions
+@@ 
+@@ This patch REQUIRES Anomaly Jobs 3.1. If you do not have 3.1 installed, this
+@@ version will not work. Please get the jobs-v3-2.txt file and quote that for
+@@ a fresh installation. If you are running an earlier version, please patch up to
+@@ 3.1, then run the 3.2 patch. For versions earlier than 2.3, please contact the
+@@ author.
+@@ 
+@@ It requires no unformatting or alteration of any kind. Simply quote it into 
+@@ your favorite client, and it will tidy everything up on its own.
+@@
+@@ Note that there are new commands. Please make sure you are using the most
+@@ recent version of the help file, found in the zip file.
+@@
+@@ On MUSH 3 installations, attribute limits have been cut to 4k due to possible
+@@ corruption issues of attributes over 4096 bytes in size (a GDBM database
+@@ issue, not an issue with Anomaly Jobs). Some debate exists on this point, but
+@@ rather to be safe than sorry, I've installed a buffer limit for 4k on MUSH 3
+@@ and 8k on MUX. If you use a MUSH 3 install, we do not recommend that you change
+@@ the buffer limit (on the Database object as BUFFER), but it can be done if you
+@@ are sure you won't have creeping data death. Modify at your own risk.
+@@
+@@ ===============================================================================
+@@
+@set me=quiet
+@fo me={@tel [search(object=Job Global Object <JGO>)]}
+@pemit %#=[repeat(=,79)]%r%r[center(ansi(hc,Patching Anomaly Jobs to 3.2),79)]%r%r[repeat(=,79)]
+@@
+@pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting up commands.
+@@
+&CMD_JOB/CREATE Job Global Object <JGO>=$+job/create */*=*:@switch [u(#1430/CREATE_ACCESS,%#)][u(#1430/FN_ACCESSCHECK,ucstr(secure(%0)),%#)][member(get(#1430/BUCKETS),[ucstr(%0)])]=0*,{@pemit %#=Permission denied.},10*,{@pemit %#=You cannot access that bucket.},110*,{@pemit %#=There is no bucket by that name. Valid buckets are: [u(#1430/FN_PRETTY,get(#1430/BUCKETS))].},{@pemit [setq(0,inc(get(#1430/JOBS_NUM)))]%#=You have created job number %q0 entitled '[strtrunc(%1,30)]'.;think [setq(1,create(Job %q0,10))];@tel %q1=#1430;@link %q1=#1430;&OPENED_BY %q1=%#;&OPENED_ON %q1=[secs()];&MODIFIED_ON %q1=[secs()];&STATUS %q1=1;&TITLE %q1=[secure(strtrunc(%1,30))];&BUCKET %q1=[ucstr(%0)];&NUM_COMMENT %q1=2;&PRIORITY %q1=1;&ASSIGNED_TO %q1=[ifelse(u(#1430/CONFIG_ASSIGN),%#,)];&COMMENT_1 %q1=CRE|[secs()]|%#|%n|[strtrunc(%2,get(#1430/BUFFER))];@trig #1430/TRIG_BROADCAST=[ucstr(%0)],New [ucstr(%0)] job # %q0 submitted by %n: [secure(%1)];&JOBS_NUM #1430=[inc(get(#1430/JOBS_NUM))]}
+&CMD_JOB/ADD Job Global Object <JGO>=$+job/add *=*:@switch [u(#1430/HAS_ACCESS,%#)][setq(0,locate(#1430,Job %0,i))][isdbref(%q0)][u(#1430/FN_ACCESSCHECK,get(%q0/BUCKET),%#)]=0*,{@pemit %#=Permission denied.},10*,{@pemit %#=That is an invalid job number.},110*,{@pemit %#=You do not have access to that job.},{@pemit %#=Comments to job number %0 added.;@trigger #1430/TRIG_ADD=%q0,%1,%#,ADD;@trigger #1430/TRIG_BROADCAST=[get(%q0/BUCKET)],Comments added to job %0 by %n.}
+&CMD_JOB/DENY Job Global Object <JGO>=$+job/deny *=*:@switch [or(u(#1430/DENY_ACCESS,%#),orflags(%#,WZ))][setq(0,locate(#1430,Job %0,i))][isdbref(%q0)][u(#1430/FN_ACCESSCHECK,get(%q0/BUCKET),%#)]=0*,{@pemit %#=Permission denied.},10*,{@pemit %#=There is no job by that number.},110*,{@pemit %#=You cannot access that job.},{@pemit %#=You have denied job #%0.;@trigger #895/TRIG_DENY=%0,%#,%1,[get(%q0/TITLE)];@nuke %q0;&BUCKET %q0=GOING}
+&CMD_TYPO Job Global Object <JGO>=$+typo *:@switch [not(haspower(%#,guest))]=0*,{@pemit %#=Permission denied.},{@pemit [setq(0,add(get(#1430/JOBS_NUM),1))]%#=You have notified production staff of the typo, with the details '[strtrunc(%0,get(#1430/BUFFER))]';think [setq(1,create(Job %q0,10))];@tel %q1=#1430;@link %q1=#1430;&OPENED_BY %q1=%#;&OPENED_ON %q1=[secs()];&MODIFIED_ON %q1=[secs()];&STATUS %q1=1;&TITLE %q1=Typo Reported;&BUCKET %q1=BUILD;&NUM_COMMENT %q1=2;&PRIORITY %q1=3;&COMMENT_1 %q1=CRE|[secs()]|%#|%n|[strtrunc(%0,get(#1430/BUFFER))];@trig #1430/TRIG_BROADCAST=BUILD,New BUILD job # %q0 submitted by %n: Typo Reported;&JOBS_NUM #1430=[inc(get(#1430/JOBS_NUM))]}
+&CMD_REQUEST Job Global Object <JGO>=$+request *=*:@switch [not(haspower(%#,guest))]=0*,{@pemit %#=Permission denied.},{@pemit [setq(0,add(u(#1430/JOBS_NUM),1))]%#=You have requested [secure(strtrunc(%0,30))] from staff. Please give them some time to process it. Do not page staff about it - you will hear back soon.;@trigger #895/TRIG_MAIL=%#,%0,%1;think [setq(1,create(Job %q0,10))];@tel %q1=#1430;@link %q1=#1430;&OPENED_BY %q1=%#;&OPENED_ON %q1=[secs()];&MODIFIED_ON %q1=[secs()];&STATUS %q1=1;&DUE_ON %q1=[add(secs(),172800)];&TITLE %q1=[strtrunc(secure(%0),30)];&BUCKET %q1=REQ;&NUM_COMMENT %q1=2;&PRIORITY %q1=2;&COMMENT_1 %q1=CRE|[secs()]|%#|%n|[strtrunc(%1,get(#1430/BUFFER))];@trig #1430/TRIG_BROADCAST=REQ,New REQ job # %q0 submitted by %n: [edit(%0,%;,-)];&JOBS_NUM #1430=[inc(get(#1430/JOBS_NUM))]}
+&CMD_BUCKETS Job Global Object <JGO>=$+buckets:@switch [u(#1430/IS_STAFF,%#]=0*,{@pemit %#=Permission denied.},{@pemit %#=[u(#1430/BUCKET_HEADER)];@pemit %#=[list(filter(#1430/FIL_ACCESS,get(#1430/BUCKETS)),[ljust(##,8)][ljust(strtrunc(first(get(#1430/BUCKET_##),|),54),54)][rjust(ifelse(u(#1430/FN_MONITORCHECK,##,%#),Monitoring,Ignoring),15)])];@pemit %#=[repeat(=,79)]}
+&CMD_PITCH Job Global Object <JGO>=$+pitch *=*:@switch [not(haspower(%#,guest))]=0*,{@pemit %#=Permission Denied.},{@pemit [setq(0,add(u(#1430/JOBS_NUM),1))]%#=You have pitched the story idea to the roleplay staff about the '[secure(%0)]' storyline. Please remember that this is merely a story [ansi(hu,pitch)], and not a request. Staff, for one reason or many, may decide not to go with the idea.;think [setq(1,create(Job %q0,10))];@tel %q1=#1430;@link %q1=#1430;&OPENED_BY %q1=%#;&OPENED_ON %q1=[secs()];&MODIFIED_ON %q1=[secs()];&STATUS %q1=1;&TITLE %q1=TP Pitch: [secure(%0)];&BUCKET %q1=PITCH;&NUM_COMMENT %q1=2;&PRIORITY %q1=1;&COMMENT_1 %q1=CRE|[secs()]|%#|%n|[strtrunc(%1,get(#1430/BUFFER))];@trig #1430/TRIG_BROADCAST=PITCH,New PITCH job # %q0 submitted by %n: %0;&JOBS_NUM #1430=[inc(u(#1430/JOBS_NUM))]}
+&CMD_JOB/DUE2 Job Global Object <JGO>=$+job/due *=*/*/*:@switch [u(#1430/HAS_ACCESS,%#)][setq(0,locate(#1430,Job %0,i))][setq(1,convtime(XXX [switch([rjust(%1,2,0)],01,Jan,02,Feb,03,Mar,04,Apr,05,May,06,Jun,07,Jul,08,Aug,09,Sep,10,Oct,11,Nov,12,Dec)] [rjust(%2,2,0)] 23:59:00 20[rjust(%3,2,0)]))][isdbref(%q0)][gt(%q1,0)][u(#1430/FN_ACCESSCHECK,get(%q0/BUCKET),%#)]=0*,{@pemit %#=Permission denied.},10*,{@pemit %#=That is not a valid job number.},10*,{@pemit %#=Invalid date. Use date formatting as 'MM/DD/YY', '[rest(time())]', 'none' to clear.},{@pemit %#=You have set Job Number %0's date to [convsecs(%q1)].;&DUE_ON %q0=%q1;@trigger #1430/TRIG_ADD=%q0,Due on [convsecs(%q1)].,%#,DUE;@trigger #1430/TRIG_BROADCAST=[u(%q0/BUCKET)],Due date for job %0 set by %n.}
+@@
+@pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting functions and data.
+@@
+@switch [first(version())]=TinyMUSH,{&BUFFER Job Database <JD>=4000},{&BUFFER Job Database <JD>=8000}
+@@
+@@ ------------------------------------------------------------------
+@@ This attribute controls whether or not when you create a new job
+@@ if it is automatically assigned to the creator.
+@@     1 = Automatically assign job on job/create to creator
+@@     0 = Leave job unassigned on job/create.
+@@ ------------------------------------------------------------------
+@@
+&CONFIG_ASSIGN Job Database <JD>=1
+@@
+@pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting triggers.
+@@
+&TRIG_DENY Job Tracker=+bbpost %vb/Denied Job #%0 %(%3%)=Job #%0 has been completed by [name(%1)]: %r%r[last(get(%q0/COMMENT_1),|)]%r[repeat(-,78)]%r[ansi(h,Comments from [name(%1)]:)] %2%r%rThis request was denied.;@mail/quick [get(%q0/OPENED_BY)]/Denied: %3=Your request for %3 has been denied: [last(get(%q0/COMMENT_1),|)]%r[repeat(-,75)]%r[ansi(h,Comments added by [name(%1)]:)] %2
+&TRIG_ADD Job Database <JD>=think [setq(0,default(%0/NUM_COMMENT,1))];&COMMENT_%q0 %0=%3|[secs()]|%2|[name(%2)]|[strtrunc(%1,get(#1430/BUFFER))];&NUM_COMMENT %0=[inc(%q0)];&MODIFIED_ON %0=[secs()];&MODIFIED_BY %0=%2
+@@
+&VERSION Job Database <JD>=v3.2
+&RELEASE Job Database <JD>=Oct 22, 2002
+@@
+@pemit %#=[ansi(hc,ANOMALY JOBS:)] Cleaning up attributes. You may see 'Created: Permission denied.' errors, these are normal.
+@@
+@fo me=@edit here/*=#1430,[num(Job Database <JD>)]
+@fo me=@edit here/*=#895,[num(Job Tracker)]
+@fo me=@edit Job Database <JD>/*=#1430,[num(Job Database <JD>)]
+@fo me=@edit Job Database <JD>/*=#895,[num(Job Tracker)]
+@wait 2={@pemit %#=[ansi(hc,ANOMALY JOBS:)] Patch complete! Thanks for using Anomaly Jobs!;home;@set me=!quiet}
