@@ -1590,6 +1590,19 @@ $+jobs:@fo %#=
 &CMD_JOBS/ALL Job Global Object <JGO>=$+jobs/all:@fo %#=+jobs/select all
 -
 
+&CMD_JOBS/CATCHUP Job Global Object <JGO>=$+jobs/catchup:
+	@switch [u(%va/HAS_ACCESS,%#)]=
+		0*,{@pemit %#=Permission denied.},
+		{
+			@pemit %#=You are now caught up on jobs.;
+			&LAST_CONN %#=[secs()];
+			@dolist lcon(%va)=
+				{
+					think [u(%va/FN_READERS,##,%#)]
+				}
+		}
+-
+
 &CMD_JOBS/CLEAN Job Global Object <JGO>=
 $+jobs/clean:
 	@switch [u(%va/HAS_ACCESS,%#)]=0*,

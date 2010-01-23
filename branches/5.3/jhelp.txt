@@ -260,6 +260,12 @@
   
   This command will display a list of jobs, except the list is organized by
   bucket.
+& jobs/catchup
+
+  [ansi(h,+jobs/catchup)]
+  
+  This command will catch you up on the jobs system, clearing all unread
+  jobs as being new. This works for both versions of new jobs.
 & jobs/date
 
   [ansi(h,+jobs/date)]
@@ -626,6 +632,7 @@
 
   [ansi(h,+jobs)]                                    : List jobs.
   [ansi(h,+jobs/<all|mine|new>)]                     : List all/yours/new jobs.
+  [ansi(h,+jobs/catchup)]                            : Clears new jobs.
   [ansi(h,+jobs/clean)]                              : Remove non-players from job data.
   [ansi(h,+jobs/compress)]                           : Compresses job list. (Wiz)
   [ansi(h,+jobs/credits)]                            : Display credit information.
