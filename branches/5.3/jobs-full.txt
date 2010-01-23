@@ -3893,6 +3893,15 @@ $+typo *:
 &TRIG_ADD Job Database <JD>=
 	think 
 		[setq(0,default(%0/NUM_COMMENT,1))]
+		[setq(1,last(grab(get(%0/LIST_READERS),%#|*),|))]
+		[if(eq(dec(%q0),%q1),
+			set(%0,LIST_READERS:
+				[setunion(
+					ldelete(get(%0/LIST_READERS),%#|%q1),
+					%#|%q0
+				)]
+			)
+		)]
 		[u(FN_ADDSTAT,%3,%va)][u(FN_ADDSTAT,%3,%0)]
 		[u(FN_ADDSTAT,%3,parent(%0))];
 	&COMMENT_%q0 %0=
