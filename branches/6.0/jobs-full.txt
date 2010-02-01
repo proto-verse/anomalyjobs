@@ -8,16 +8,16 @@
 #   myjobs (Starfleet)
 #
 
-@pemit %#=[ansi(hc,ANOMALY JOBS:)] Please wait.
+think [ansi(hc,ANOMALY JOBS:)] Please wait.
 -
 
 @set me=quiet
 -
 
-@pemit %#=[repeat(=,79)]%r%r[center(ansi(hc,Setting up Anomaly Jobs v6.0),79)]%r%r[repeat(=,79)]
+think [repeat(=,79)]%r%r[center(ansi(hc,Setting up Anomaly Jobs v6.0),79)]%r%r[repeat(=,79)]
 -
 
-@pemit %#=[ansi(hc,ANOMALY JOBS:)] Creating objects.
+think [ansi(hc,ANOMALY JOBS:)] Creating objects.
 -
 
 @create Job Global Object <JGO>=10
@@ -44,7 +44,7 @@
 @Desc Job Tracker=%r[table(sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)]
 -
 
-@pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting up commands.
+think [ansi(hc,ANOMALY JOBS:)] Setting up commands.
 -
 
 @Startup Job Global Object <JGO>=
@@ -2091,7 +2091,7 @@ $+typo *:
 @cpattr %#/JOB_VC=Job Global Object <JGO>/VC
 -
 
-@pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
+think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 -
 
 @Startup Job Database <JD>=@drain me;@notify me
@@ -5130,7 +5130,7 @@ $+typo *:
 
 # Job Parent Object <JPO> Setup
 
-@pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting up master parent.
+think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 -
 # This will accomplish the same thing as @daily
 # Penn users will need to add to a CRON
@@ -5147,7 +5147,7 @@ $+typo *:
 	first(version())
 	=
 	PennMUSH,{
-		@pemit %#=[ansi(hc,ANOMALY JOBS:)] PennMUSH does not have @daily.%B
+		think [ansi(hc,ANOMALY JOBS:)] PennMUSH does not have @daily.%B
 		Add a daily trigger to [num(Job Parent Object <JPO>)]/DAILY to your CRON object.
 	}
 -
@@ -5394,7 +5394,7 @@ $+typo *:
 
 # Bucket Setup
 
-@pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting up buckets.
+think [ansi(hc,ANOMALY JOBS:)] Setting up buckets.
 -
 
 # ADMIN Bucket
@@ -6161,7 +6161,7 @@ $+typo *:
 	{&BUFFER Job Database <JD>=8000}
 -
 
-@pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting flags.
+think [ansi(hc,ANOMALY JOBS:)] Setting flags.
 -
 
 @switch [first(version())]=PennMUSH,{@set Job Global Object <JGO>=WIZARD},{@set Job Global Object <JGO>=INHERIT}
@@ -6244,7 +6244,7 @@ $+typo *:
 @fo me={&INSTALL_DATE Job Database <JD>=[time()]}
 -
 
-@pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting locks.
+think [ansi(hc,ANOMALY JOBS:)] Setting locks.
 -
 
 @lock jgo=me
@@ -6256,7 +6256,7 @@ $+typo *:
 @lock Job Tracker=me
 -
 
-@pemit %#=[ansi(hc,ANOMALY JOBS:)] Creating initial job.
+think [ansi(hc,ANOMALY JOBS:)] Creating initial job.
 -
 
 @create Job 1=10
@@ -6314,9 +6314,9 @@ $+typo *:
 	))]
 	[isdbref(%q0)]
 	=
-	0,{@pemit %#=[ansi(hc,ANOMALY JOBS:)] Couldn't find Myrddin's BBS. Installation is not complete.},
+	0,{think [ansi(hc,ANOMALY JOBS:)] Couldn't find Myrddin's BBS. Installation is not complete.},
 	{
-		@pemit %#=[ansi(hc,ANOMALY JOBS:)] Setting up the BBS..;
+		think [ansi(hc,ANOMALY JOBS:)] Setting up the BBS..;
 		+bbnewgroup Job Tracker;
 		@wait 2={+bbnewgroup Staff Job Tracker};
 		@wait 5=
@@ -6376,7 +6376,7 @@ $+typo *:
 
 @wait 10=
 	{
-		@pemit %#=[ansi(hc,ANOMALY JOBS:)] Restarting the game in 25 seconds.;
+		think [ansi(hc,ANOMALY JOBS:)] Restarting the game in 25 seconds.;
 		@wait 25=
 		@switch [first(version())]=
 			PennMUSH,@shutdown/reboot,
@@ -6386,7 +6386,7 @@ $+typo *:
 
 @wait 11=
 {
-	@pemit %#=[ansi(hc,ANOMALY JOBS:)] Script complete. Thanks for using Anomaly Jobs! You should drop the Job Global Object <JGO> in the master room. If you have opened up the system to more than just ROYALTY and WIZARD, you must have #1 lock and hide the attribute LAST_CONN. You should hide & lock JOBSH and JOBSB no matter what. For example:%r%r@attribute/access JOBSB=WIZARD%r@attribute/access JOBSH=HIDDEN
+	think [ansi(hc,ANOMALY JOBS:)] Script complete. Thanks for using Anomaly Jobs! You should drop the Job Global Object <JGO> in the master room. If you have opened up the system to more than just ROYALTY and WIZARD, you must have #1 lock and hide the attribute LAST_CONN. You should hide & lock JOBSH and JOBSB no matter what. For example:%r%r@attribute/access JOBSB=WIZARD%r@attribute/access JOBSH=HIDDEN
 	[switch(first(version()),PennMUSH,%r\(On PennMUSH\, you must use /retroactive and also add these to a wizard's @startup.\))];
 	@set me=!quiet
 }
