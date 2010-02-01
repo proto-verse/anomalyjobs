@@ -2,8 +2,6 @@
 CHANGELOG for Anomaly Jobs
 
 
-Full Install. 
-
 Version 5.1
 - Removed '@trigger %vb/TRIG_APPROVE=%0,%#,%1,[get(%q0/TITLE)]' from the +job/approve command. This is deprecated code left over from the Jobs 4 days. TRIG_ADD handles the TRIG_APR hook now.
 - Edited the BBoard configuration, making sure that POST_DELETE was set on the Job Parent Object <JPO> and pointing to the Staff Job Tracker bulletin board.
@@ -52,15 +50,15 @@ Version 5.2
 Version 6.0
 - Added +jobs/select - re-design of how the jobs list is put forth, allowing for boolean display options. Issue 62.
 - Added variable-width output for clients that can determine width() and a user-supplied value. Issue 84.
+- Added variable-widths to the fields of the JOBS display attribute. Issue 84.
 - Added action locks to prevent certain actions on buckets. Issue 26.
 - Added BLETTER support, to allow for broadcast customization. Issue 60.
 - Added +jgroups - user groupings for assignment/etc. Issue 22.
 - Added +myjob summaries so users can use +myjob/sumset. Issue 25.
-- Added +jobs/catchup to clear your new job indication flags.
-- Identify tagged jobs in header.  Issue 77.
+- Added +jobs/catchup to clear your new job indication flags. Issue 91.
+- Identify tagged users in jobs header.  Issue 77.
 - Track completion stats in +bucket/info. Issue 12.
 - +job/help <#> is now an alias for +bucket/help. Issue 69.
 - Some general myjob tweaks. Issue 21.
 - +myjobs now follows skinning rules. Issue 63.
-- Added variable-widths to three fields of the JOBS display attribute. Issue 84.
 
