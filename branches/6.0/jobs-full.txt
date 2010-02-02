@@ -680,7 +680,7 @@ $+job/complete *=*:
 			@pemit %#=[u(%va/FN_ADDSTAT_ART,parent(%q0),%q0)][u(%va/FN_ADDSTAT_ART,%vc,%q0)]You have completed job # %0.;
 			@trigger %va/TRIG_ADD=%q0,[u(%va/fn_strtrunc,%1,get(%va/BUFFER))],%#,COM;
 			@trigger %q0/HOOK_COMPLETE=%q0,%#;
-			@trigger %va/TRIG_BROADCAST=%q0,%#,COM,%q1
+			@trigger %va/TRIG_BROADCAST=%q0,%#,COM,%q1;
 			@trigger %va/TRIG_DESTROY=%q0
 		}
 -
