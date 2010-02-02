@@ -157,6 +157,7 @@
 
   In the simplest cases, +jobs/select <text> returns the same list of jobs
   as the equivalent +jobs/<text> command, such as:
+    +jobs/select all         (same as +jobs/all)
     +jobs/select new         (same as +jobs/new)
     +jobs/select mine        (same as +jobs/mine)
     +jobs/select overdue     (same as +jobs/overdue)
@@ -181,6 +182,7 @@
 
   Job selection criteria include the following:
 
+	all - all jobs
   new - new jobs (same criteria as +jobs/new)
   mine - jobs assigned to or tagged for you (same as +jobs/mine)
   overdue - jobs past their due date 
@@ -247,8 +249,9 @@
     +jobs/select imminent
       - which would return REQ bucket jobs coming due in the next 36 hours.
       
-  Players may override the default +jobs/new, +jobs/mine, and +jobs/overdue
-  lists by defining &JOBSELECT_NEW, &JOBSELECT_MINE, and &JOBSELECT_OVERDUE.
+  Players may override the default +jobs/all, +jobs/new, +jobs/mine, and 
+  +jobs/overdue lists by defining &JOBSELECT_ALL, &JOBSELECT_NEW, 
+  &JOBSELECT_MINE, and &JOBSELECT_OVERDUE.
 
   A game's code staff may add additional criteria by adding &SEL_<criteria> 
   attributes to the Job Database <JD> object. These functions take %%0 (list
@@ -375,7 +378,8 @@
 
   [ansi(h,+job/claim <#>)]
   
-  This command assigns Job <#> to yourself. It triggers the ASN hooks.
+  This command is an alias for +job/assign <#>=<yourself>. It triggers 
+  the ASN hooks.
 & job/clone
 
   [ansi(h,+job/clone <#>)]
@@ -697,7 +701,7 @@
   You can get details on each command with '+jhelp <command>/<switch>' without
   the + symbol. i.e., '+jhelp jobs/all'.
 
-  Continued in: commands3
+  Continued in: commands4
 & commands4
 
   [ansi(h,+buckets)]
@@ -1476,7 +1480,7 @@
 
   CODE  Description
   -----------------------------------------------------------------------------
-  ADD   Player comment. Generated with +job/add
+  ADD   Player comment. Generated with +job/add.
   APR   +job/approve closing action.
   ASN   Assignment to a user.
   AUT   Automatic hook. If set, will run daily.
@@ -1554,7 +1558,7 @@
   It is passed two parameters:
 
        %%0 = Job DB#
-       %%1 = Enactor's DB#.
+       %%1 = Enactor's DB#
        
   See also: sumsetting
 & sumsetting
@@ -1665,7 +1669,7 @@
   
   It accepts the following arguments:
 
-       %%0=Person who opened the job.
+       %%0=Person who opened the job
        %%1=Bucket DB#
        %%2=Priority
        %%3=Title (truncated to 30 characters)

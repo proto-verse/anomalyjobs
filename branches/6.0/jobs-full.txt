@@ -2216,9 +2216,6 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 &DISPLAY_O Job Database <JD>=[u(%va/FN_STRTRUNC,ljust(name(first(get(%0/OPENED_BY))),default(%#/JOBSWIDTH_O,16)),default(%#/JOBSWIDTH_O,16))]
 -
 
-&DISPLAY_P Job Database <JD>=[ifelse(u(me/IS_LOCKED,%0),ifelse(u(%va/FN_HASATTRP,%0,CHECKOUT),C,L),-)]
--
-
 &DISPLAY_S Job Database <JD>=
 	[u(%va/FN_STRTRUNC,center(
 		switch(
