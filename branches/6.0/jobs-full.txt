@@ -2948,18 +2948,12 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 -
 
 &FN_READERS Job Database <JD>=
-	localize(
-		[setq(0,match(get(%0/LIST_READERS),%1|*))]
-		[setq(1,grab(get(%0/LIST_READERS),%1|*))]
-		[setq(2,extract(%q1,1,1,|))]
-		[setq(3,extract(%q1,2,1,|))]
-		[set(%0,LIST_READERS:
-			[setunion(
-				ldelete(get(%0/LIST_READERS),%q0),
-				%1|[dec(get(%0/NUM_COMMENT))]
-			)]
+	[set(%0,LIST_READERS:
+		[setunion(
+			setdiff(get(%0/LIST_READERS),grab(get(%0/LIST_READERS),%1|*)),
+			%1|[dec(get(%0/NUM_COMMENT))]
 		)]
-	)
+	)]
 -
 
 &FN_READJOB Job Database <JD>=u(%va/FN_SKIN,READ,%0,%1,%2,%3)
@@ -3889,7 +3883,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		[if(eq(dec(%q0),%q1),
 			set(%0,LIST_READERS:
 				[setunion(
-					ldelete(get(%0/LIST_READERS),%2|%q1),
+					setdiff(get(%0/LIST_READERS),%2|%q1),
 					%2|%q0
 				)]
 			)
