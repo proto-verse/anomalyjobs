@@ -4002,7 +4002,11 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		@switch 
 			get(%0/GOING)
 			=
-			1,{@set %0=DESTROY_OK;@parent %0;@nuke %0}
+			1,{
+				@switch version()=
+					PennMUSH*,{@parent %0;@nuke %0;@wait 0=@nuke %0},
+					{@parent %0;@dest/instant %0}
+			}
 	}
 -
 
