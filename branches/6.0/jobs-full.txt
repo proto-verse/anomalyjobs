@@ -2818,7 +2818,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 -
 
 &FN_FLEXWIDTH Job Database <JD>=
-	add(%0,switch(default(%#/JOBSWIDTH,[width(%#)]),#-1,0,sub(default(%#/JOBSWIDTH,width(%#)),80)))
+	add(%0,switch(default(%#/JOBSWIDTH,[width(%#)]),#-1*,0,sub(default(%#/JOBSWIDTH,width(%#)),80)))
 -
 
 &FN_FOOTER Job Database <JD>=u(%va/FN_SKIN,FOOTER,%0,%1,%2,%3)
