@@ -6400,6 +6400,7 @@ think [ansi(hc,ANOMALY JOBS:)] Creating initial job.
 		@wait 25=
 		@switch [first(version())]=
 			PennMUSH,@shutdown/reboot,
+			RhostMUSH,@reboot,
 			@restart
 	}
 -
