@@ -164,7 +164,7 @@
 		[rjust(default(%0/TURNAROUND,0),5)]
 		[rjust(
 			[ifelse(
-				hasattr(%0,STAT_ART),
+				u(%va/FN_HASATTR,%0,STAT_ART),
 				[round(fdiv(fdiv(first(get(%0/STAT_ART)),rest(get(%0/STAT_ART))),86400),0)]d,
 				-
 			)],

@@ -183,7 +183,7 @@ $+bucket/delete *:
 		[u(%va/FN_WIZONLY,%#)]
 		[setq(0,u(%va/FN_FIND-BUCKET,%0))]
 		[isdbref(%q0)]
-		[eq(words(children(%q0)),0)]
+		[eq(words(remove(children(%q0),#-1)),0)]
 		[not(hasflag(%q0,SAFE))]
 		=
 		0*,{@pemit %#=Permission denied.},
@@ -1693,8 +1693,8 @@ $+jobs/date:
 $+jobs/list *:
 	@switch 
 	[u(%va/HAS_ACCESS,%#)]
-	[isdbref(%q0)]
 	[setq(0,u(%va/FN_FIND-BUCKET,%0))]
+	[isdbref(%q0)]
 	[u(%va/FN_ACCESSCHECK,%q0,%#)]
 	=
 	0*,{@pemit %#=Permission denied.},
@@ -1704,10 +1704,10 @@ $+jobs/list *:
 		@pemit %#=[u(%va/FN_JOBSHEADER,%#)];
 		@dolist 
 			[munge(%va/SORTBY_JOB,
-				iter(children(%q0),
+				iter(remove(children(%q0),#-1),
 					rest(name(##))
 				),
-				children(%q0)
+				remove(children(%q0),#-1)
 			)]
 		={
 			@pemit %#=[u(%va/FN_JOBLIST,##,%#)]
@@ -2182,10 +2182,10 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 &COLORGRAPH_17 Job Database <JD>=hC
 -
 
-&DATA_31-15 Job Database <JD>=@@@@####$$$^^^&&&**((())__+++{{}}||;;'':::""<<<>>>???,,,....aaa !!@@@@###$$$^^^&&&**(()))__++{{}}||;;''::""<<<>>???,,,....aaaab !!!!@@@@###$$$^^&&&**(())__++{{}}||;''::"""<<>>???,,,...aaaabbb ~~!!!!@@@@###$$^^^&&**(())_++{{}}|;;''::""<<>>???,,...aaaabbbbc =~~~~!!!@@@###$$^^^&&**())__+{{}||;;'::""<<>>??,,,..aaabbbbcccc ===~~~~!!!@@@###$$^^&&*(())_++{}||;'':""<<>>??,,..aaabbbbccccdd --====~~~~!!!@@##$$^^&&*(()_++{}||;'::"<<>??,,...aabbbccccdddde 0----====~~~!!!@@##$$^&&*())_+{}|;;':"<<>??,,..aabbbcccddddeeee 00000----===~~~!!@@#$$^&&*()_+{}|;':"<<>?,,..aabbcccdddeeeeefff 99990000----===~~!!@@#$^^&*()+{}|;':"<>?,..aabbccdddeeeefffffgg 888999990000---==~~!!@##$^&()_+}|':"<>?,.abbccdddeeeffffggggggh 7778888889999000--==~~!@#$^&()+};'"<?,.abbcddeeefffggggghhhhhhh 66777777778888999900--=~!@#^&(+};:<?.abcddeeffgggghhhhhiiiiiiii 566666666666777778889900-=~@$&)}'<,abdeefggghhhiiiiiijjjjjjjjjj 5555555555555555666666778890=@&}<adegghiiijjjjjjjkkkkkkkkkkkkkk 4444444444444444444444444444444llllllllllllllllllllllllllllllll 3333332222222222221111```ZYXVSOHBwusrqppoooonnnnnnnnmmmmmmmmmmm 2222211111111`````ZZZYYXWVUSQOLHEBywvutsrrqqppppoooooooonnnnnnn 1111```````ZZZZYYYXXWWVUTSRQOMKHFDBzywvuutssrrrqqqqppppppoooooo ````ZZZZZZYYYYXXXWWVVUTSRQPOMLJHGECBAyxwwvuuttssrrrrqqqqqpppppp ZZZZZYYYYXXXXWWWVVUUTSSRQPONLKJHGFDCBAzyxwwvvuuttssssrrrrqqqqqq YYYYYXXXXWWWWVVUUTTSSRQQPONMLKJHGFEDCBAzyyxwwvvuuutttssssrrrrrq YXXXXXWWWVVVVUUTTSSRRQPPONMLKJIHGFEDDCBAzzyxxwwvvvuuutttsssssrr XXWWWWVVVVUUUTTSSRRQQPPONMMLKJIHHGFEDCCBAAzyyxxwwwvvuuuuttttsss WWWVVVVUUUTTTSSSRRQQPOONNMLKKJIHHGFEEDCCBAAzzyyxxwwwvvvuuuutttt VVVVUUUUTTTSSSRRQQPPOONNMLLKJJIHHGFFEDDCBBAAzzyyyxxwwwvvvvuuuut VVUUUUTTTSSSRRRQQPPOONNMMLKKJJIHHGFFEEDDCBBAAzzzyyxxxwwwvvvvuuu UUUTTTTSSSRRRQQQPPOONNMMLLKKJJIHHGGFFEDDCCBBAAAzzyyyxxxwwwwvvvv UTTTTSSSSRRRQQPPPOONNNMMLLKKJIIHHGGFFEEDDCCBBAAAzzzyyyxxxwwwwvv TTTSSSSRRRQQQPPPOONNNMMLLKKJJIIHHGGFFEEDDDCCBBBAAzzzyyyxxxxwwww TSSSSRRRRQQQPPPOONNNMMLLLKKJJIIHHGGGFFEEDDCCCBBBAAzzzzyyyxxxxww
+&DATA_31-15 Job Database <JD>=@@@@####$$$^^^&&&**((())__+++{{}}//;;'':::""<<<>>>???,,,....aaa !!@@@@###$$$^^^&&&**(()))__++{{}}//;;''::""<<<>>???,,,....aaaab !!!!@@@@###$$$^^&&&**(())__++{{}}//;''::"""<<>>???,,,...aaaabbb ~~!!!!@@@@###$$^^^&&**(())_++{{}}/;;''::""<<>>???,,...aaaabbbbc =~~~~!!!@@@###$$^^^&&**())__+{{}//;;'::""<<>>??,,,..aaabbbbcccc ===~~~~!!!@@@###$$^^&&*(())_++{}//;'':""<<>>??,,..aaabbbbccccdd --====~~~~!!!@@##$$^^&&*(()_++{}//;'::"<<>??,,...aabbbccccdddde 0----====~~~!!!@@##$$^&&*())_+{}/;;':"<<>??,,..aabbbcccddddeeee 00000----===~~~!!@@#$$^&&*()_+{}/;':"<<>?,,..aabbcccdddeeeeefff 99990000----===~~!!@@#$^^&*()+{}/;':"<>?,..aabbccdddeeeefffffgg 888999990000---==~~!!@##$^&()_+}/':"<>?,.abbccdddeeeffffggggggh 7778888889999000--==~~!@#$^&()+};'"<?,.abbcddeeefffggggghhhhhhh 66777777778888999900--=~!@#^&(+};:<?.abcddeeffgggghhhhhiiiiiiii 566666666666777778889900-=~@$&)}'<,abdeefggghhhiiiiiijjjjjjjjjj 5555555555555555666666778890=@&}<adegghiiijjjjjjjkkkkkkkkkkkkkk 4444444444444444444444444444444llllllllllllllllllllllllllllllll 3333332222222222221111```ZYXVSOHBwusrqppoooonnnnnnnnmmmmmmmmmmm 2222211111111`````ZZZYYXWVUSQOLHEBywvutsrrqqppppoooooooonnnnnnn 1111```````ZZZZYYYXXWWVUTSRQOMKHFDBzywvuutssrrrqqqqppppppoooooo ````ZZZZZZYYYYXXXWWVVUTSRQPOMLJHGECBAyxwwvuuttssrrrrqqqqqpppppp ZZZZZYYYYXXXXWWWVVUUTSSRQPONLKJHGFDCBAzyxwwvvuuttssssrrrrqqqqqq YYYYYXXXXWWWWVVUUTTSSRQQPONMLKJHGFEDCBAzyyxwwvvuuutttssssrrrrrq YXXXXXWWWVVVVUUTTSSRRQPPONMLKJIHGFEDDCBAzzyxxwwvvvuuutttsssssrr XXWWWWVVVVUUUTTSSRRQQPPONMMLKJIHHGFEDCCBAAzyyxxwwwvvuuuuttttsss WWWVVVVUUUTTTSSSRRQQPOONNMLKKJIHHGFEEDCCBAAzzyyxxwwwvvvuuuutttt VVVVUUUUTTTSSSRRQQPPOONNMLLKJJIHHGFFEDDCBBAAzzyyyxxwwwvvvvuuuut VVUUUUTTTSSSRRRQQPPOONNMMLKKJJIHHGFFEEDDCBBAAzzzyyxxxwwwvvvvuuu UUUTTTTSSSRRRQQQPPOONNMMLLKKJJIHHGGFFEDDCCBBAAAzzyyyxxxwwwwvvvv UTTTTSSSSRRRQQPPPOONNNMMLLKKJIIHHGGFFEEDDCCBBAAAzzzyyyxxxwwwwvv TTTSSSSRRRQQQPPPOONNNMMLLKKJJIIHHGGFFEEDDDCCBBBAAzzzyyyxxxxwwww TSSSSRRRRQQQPPPOONNNMMLLLKKJJIIHHGGGFFEEDDCCCBBBAAzzzzyyyxxxxww
 -
 
-&DATA_CHARS Job Database <JD>=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ`1234567890-=~!@#$^&*()_+{};':"<>?,./
+&DATA_CHARS Job Database <JD>=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ`1234567890-=~!@#$^&*()_+{}/;':"<>?,.
 -
 #
 # This isn't used any more. Delete.
@@ -2327,7 +2327,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 &DISPLAY_BUCKET Job Database <JD>=
 	[rjust(ansi(h,Name:),20)] [name(%q0)] 
 	[ifelse(u(%va/FN_STAFFALL,%#),%(%q0%),)] 
-	%([words(children(%q0))] jobs in bucket%)%r
+	%([words(remove(children(%q0),#-1))] jobs in bucket%)%r
 	[rjust(ansi(h,Locked To:),20)] 
 	[ifelse(
 		u(%va/FN_HASATTRP,%q0,ACCESS),
@@ -2897,7 +2897,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&FN_JOBLIST Job Database <JD>=if(%0,u(%va/FN_SKIN,JOBLIST,%0,%1,%2,%3))
+&FN_JOBLIST Job Database <JD>=if(t(%0),u(%va/FN_SKIN,JOBLIST,%0,%1,%2,%3))
 -
 
 &FN_JOBSHEADER Job Database <JD>=u(%va/FN_SKIN,JOBSHEADER,%0,%1,%2,%3)
@@ -2933,7 +2933,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 &FN_MYBANNER Job Database <JD>=u(%va/FN_SKIN,MYBANNER,%0,%1,%2,%3)
 -
 
-&FN_MYJOBLIST Job Database <JD>=if(%0,u(%va/FN_SKIN,MYJOBLIST,%0,%1,%2,%3))
+&FN_MYJOBLIST Job Database <JD>=if(t(%0),u(%va/FN_SKIN,MYJOBLIST,%0,%1,%2,%3))
 -
 
 &FN_MYJOBSHEADER Job Database <JD>=u(%va/FN_SKIN,MYJOBSHEADER,%0,%1,%2,%3)
@@ -2952,7 +2952,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[if(lt(%0,0),-%qr,%qr)],%q0))
 -
 
-&FN_PCT Job Database <JD>=%([mul(round(fdiv(%0,ifelse(lcon(%va),words(lcon(%va)),0)),2),100)]%%%)
+&FN_PCT Job Database <JD>=%([mul(round(fdiv(%0,ifelse(t(lcon(%va)),words(lcon(%va)),0)),2),100)]%%%)
 -
 
 &FN_PIEESCAPE Job Database <JD>=case(ord(%0),92,%%%\,91,%%%[,93,%%%],37,%%%%,%0)
@@ -3567,7 +3567,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		FN_BARGRAPH,
 		iter(
 			sortby(SORTBY_NAME,lcon(%vc)),
-			words(children(##))
+			words(remove(children(##),#-1))
 		)
 		,15,2,16,#
 	)]%r
@@ -3675,7 +3675,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		)]%b
 		%([round(fdiv(%qa,1024),1)]k in [words(%qb)] objects%)%r
 	[rjust(ansi(hc,Open Jobs:),20)]%b
-		[setr(0,ifelse(lcon(%va),words(lcon(%va)),0))]%r
+		[setr(0,ifelse(t(lcon(%va)),words(lcon(%va)),0))]%r
 	[rjust(ansi(hc,Capacity:),20)]%b
 		[setr(1,u(%va/MAX_JOBS))]%b
 		%([mul(round(fdiv(%q0,%q1),2),100)]%% Full%)%r
@@ -4324,12 +4324,12 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 			[ifelse(u(%va/IS_PUBLISHED,%0),P,-)]
 			[ifelse(u(%va/IS_SUMMARY,%0),S,-)]%b%b
 			[u(%va/fn_strtrunc,ljust(get(%0/DESC),u(FN_FLEXWIDTH,30)),u(FN_FLEXWIDTH,30))]
-			[rjust(words(children(%0)),5)]
+			[rjust(words(remove(children(%0),#-1)),5)]
 			[rjust(
 				mul(
 					round(
 						fdiv(
-							words(children(%0)),
+							words(remove(children(%0),#-1)),
 							max(1,words(lcon(%va)))
 						),
 						2
@@ -5176,7 +5176,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 		={
 			@switch 
 				[u(%va/FN_HASATTR,##,HOOK_AUT)]
-				=1,{@trigger ##/HOOK_AUT=[u(%va/fn_trim,## [children(##)],b)],[owner(%va)]}
+				=1,{@trigger ##/HOOK_AUT=[u(%va/fn_trim,## [remove(children(##),#-1)],b)],[owner(%va)]}
 		}
 -
 @switch 
