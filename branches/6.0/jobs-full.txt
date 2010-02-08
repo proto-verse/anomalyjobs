@@ -326,7 +326,7 @@ $+bug *=*:
 $+jgroups:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
-		[words(lcon(%vb))]
+		[t(lcon(%vb))]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=No jgroups have been defined.}
@@ -360,7 +360,7 @@ $+jgroup/create *=*:
 			@pemit %#=You have created a jgroup named %0.[setq(0,create(%0,10))] Use %q0/ISMEMBER to define a function indicating membership in the jgroup.;
 			@tel %q0=%vb;
 			@desc %q0=[secure(%1)];
-			&ISMEMBER %q0=t\(member\(v\(MEMBERLIST\)\,\%0\)\);
+			&ISMEMBER %q0=lit(t(member(v(MEMBERLIST),%0)));
 			@set %q0=inherit !safe !halted !no_command;
 		}
 -
@@ -1640,10 +1640,17 @@ $+jobs/clean:
 
 &CMD_JOBS/COMPRESS Job Global Object <JGO>=
 $+jobs/compress:
-	@switch [u(%va/FN_WIZONLY,%#)]=0*,
+	@switch 
+		[u(%va/FN_WIZONLY,%#)]
+		[t(lcon(%va))]
+		=
+		0*,{@pemit %#=Permission denied.},
+		10*,
 	{
-		@pemit %#=Permission denied.
-	},{
+		&JOBS_NUM %va=0;
+		@pemit %#=Compressed. The next job number will be [inc(get(%va/JOBS_NUM))].
+	},
+	{
 		@dolist 
 			[lnum(1,words(lcon(%va)))]
 		={
@@ -2885,11 +2892,12 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	switch(
 		first(version()),
 		PennMUSH,lsearch(all,eplayers,\[u(%0/ISMEMBER,##)\]),
+		RhostMUSH,search(eplayer=u(%0/ISMEMBER,##)),
 		search(eplayer=\[u(%0/ISMEMBER,##)\])
 	)
 -
 
-&FN_JOBLIST Job Database <JD>=u(%va/FN_SKIN,JOBLIST,%0,%1,%2,%3)
+&FN_JOBLIST Job Database <JD>=if(%0,u(%va/FN_SKIN,JOBLIST,%0,%1,%2,%3))
 -
 
 &FN_JOBSHEADER Job Database <JD>=u(%va/FN_SKIN,JOBSHEADER,%0,%1,%2,%3)
@@ -2925,7 +2933,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 &FN_MYBANNER Job Database <JD>=u(%va/FN_SKIN,MYBANNER,%0,%1,%2,%3)
 -
 
-&FN_MYJOBLIST Job Database <JD>=u(%va/FN_SKIN,MYJOBLIST,%0,%1,%2,%3)
+&FN_MYJOBLIST Job Database <JD>=if(%0,u(%va/FN_SKIN,MYJOBLIST,%0,%1,%2,%3))
 -
 
 &FN_MYJOBSHEADER Job Database <JD>=u(%va/FN_SKIN,MYJOBSHEADER,%0,%1,%2,%3)
@@ -2944,7 +2952,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[if(lt(%0,0),-%qr,%qr)],%q0))
 -
 
-&FN_PCT Job Database <JD>=%([mul(round(fdiv(%0,words(lcon(%va))),2),100)]%%%)
+&FN_PCT Job Database <JD>=%([mul(round(fdiv(%0,ifelse(lcon(%va),words(lcon(%va)),0)),2),100)]%%%)
 -
 
 &FN_PIEESCAPE Job Database <JD>=case(ord(%0),92,%%%\,91,%%%[,93,%%%],37,%%%%,%0)
@@ -3667,7 +3675,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		)]%b
 		%([round(fdiv(%qa,1024),1)]k in [words(%qb)] objects%)%r
 	[rjust(ansi(hc,Open Jobs:),20)]%b
-		[setr(0,words(lcon(%va)))]%r
+		[setr(0,ifelse(lcon(%va),words(lcon(%va)),0))]%r
 	[rjust(ansi(hc,Capacity:),20)]%b
 		[setr(1,u(%va/MAX_JOBS))]%b
 		%([mul(round(fdiv(%q0,%q1),2),100)]%% Full%)%r
@@ -4322,7 +4330,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 					round(
 						fdiv(
 							words(children(%0)),
-							words(lcon(%va))
+							max(1,words(lcon(%va)))
 						),
 						2
 					),
@@ -5148,9 +5156,9 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 @switch 
 	first(version())
 	=
-	RhostMUSH,{&TRIG_MAIL Job Tracker=@mail %[remove%(%%0,owner%(me%)%)%]=%%1/%%2},
-	PennMUSH,{&TRIG_MAIL Job Tracker=@mail %[remove%(%%0,owner%(me%)%)%]=%%1/%%2},
-	{&TRIG_MAIL Job Tracker=@mail/quick %[remove%(%%0,owner%(me%)%)%]/%%1=%%2}
+	RhostMUSH,{&TRIG_MAIL Job Tracker=lit(mail [remove(%0,owner(me))]=%1//%2)},
+	PennMUSH,{&TRIG_MAIL Job Tracker=lit(@mail [remove(%0,owner(me))]=%1/%2)},
+	{&TRIG_MAIL Job Tracker=lit(@mail/quick [remove(%0,owner(me))]/%1=%2)}
 -
 
 &TRIG_POST Job Tracker=+bbpost %0/%1=%2
