@@ -3083,7 +3083,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		&,%BAND%B,
 		!,%BNOT%B,
 		%(,%B%(%B,
-		%(,%B%)%B,
+		%),%B%)%B,
 		%0
 	)
 -
