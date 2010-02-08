@@ -371,7 +371,7 @@ $+jgroup/create *=*:
 	},
 	TinyMUSH,{
 		@edit Job Global Object <JGO>/CMD_JGROUP/CREATE=!no_command,commands
-	};
+	}
 -
 
 &CMD_JGROUP/DELETE Job Global Object <JGO>=
