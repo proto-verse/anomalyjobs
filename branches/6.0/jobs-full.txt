@@ -1411,12 +1411,12 @@ $+job/tag *:
 			u(%va/fn_trim,
 				squish(
 					iter(%q9,
-						if(
+						ifelse(
 							not(or(
 								isdbref(pmatch(itext(0)))),
 								u(%va/FN_FIND-JGROUP,itext(0))
 							),
-								I don't recognize '[itext(0)]' as a player or jgroup.
+								I don't recognize '[itext(0)]' as a player or jgroup.,
 						)
 					)
 				)
@@ -1530,12 +1530,12 @@ $+job/untag *:
 			u(%va/fn_trim,
 				squish(
 					iter(%q9,
-						if(
+						ifelse(
 							not(or(
 								isdbref(pmatch(itext(0)))),
 								u(%va/FN_FIND-JGROUP,itext(0))
 							),
-								I don't recognize '[itext(0)]' as a player or jgroup.
+								I don't recognize '[itext(0)]' as a player or jgroup.,
 						)
 					)
 				)
@@ -2897,7 +2897,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&FN_JOBLIST Job Database <JD>=if(t(%0),u(%va/FN_SKIN,JOBLIST,%0,%1,%2,%3))
+&FN_JOBLIST Job Database <JD>=ifelse(t(%0),u(%va/FN_SKIN,JOBLIST,%0,%1,%2,%3),)
 -
 
 &FN_JOBSHEADER Job Database <JD>=u(%va/FN_SKIN,JOBSHEADER,%0,%1,%2,%3)
@@ -2933,7 +2933,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 &FN_MYBANNER Job Database <JD>=u(%va/FN_SKIN,MYBANNER,%0,%1,%2,%3)
 -
 
-&FN_MYJOBLIST Job Database <JD>=if(t(%0),u(%va/FN_SKIN,MYJOBLIST,%0,%1,%2,%3))
+&FN_MYJOBLIST Job Database <JD>=ifelse(t(%0),u(%va/FN_SKIN,MYJOBLIST,%0,%1,%2,%3),)
 -
 
 &FN_MYJOBSHEADER Job Database <JD>=u(%va/FN_SKIN,MYJOBSHEADER,%0,%1,%2,%3)
@@ -2942,14 +2942,13 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 &FN_MYSUMMARY Job Database <JD>=u(%va/FN_SKIN,MYSUMMARY,%0,%1,%2,%3)
 -
 
-&FN_NEW_JOBS Job Database <JD>=setdiff(map(%va/MAP_NEW,lcon(%va)),u(%0/JOBSR))
--
-
-&FN_PACK Job Database <JD>=
-	localize(switch([setr(0,[pack(%0,%1)])],#-1*,[setq(0,if(lt(%0,0),sub(0,%0),%0))]
-	[setq(r,edit(iter(revwords(iter(iter(lnum(0,32),power(if(%1,%1,64),%i0)),switch([div(%i0,%q0)]:[eq(%i0,%q0)],0:*,%i0,*:1,%i0))),[extract(0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z a b c d e f g h i j k l m n o p q r s t u v w x y z @ $,add(div(%q0,%i0),1),1)]
-	[setq(0,sub(%q0,mul(%i0,div(%q0,%i0))))]),%b,))]
-	[if(lt(%0,0),-%qr,%qr)],%q0))
+#
+# No longer used
+#
+# &FN_NEW_JOBS Job Database <JD>
+#
+# &FN_PACK Job Database <JD>=
+#	
 -
 
 &FN_PCT Job Database <JD>=%([mul(round(fdiv(%0,ifelse(t(lcon(%va)),words(lcon(%va)),0)),2),100)]%%%)
@@ -3333,10 +3332,8 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 #
 # &MAP_NAME2 Job Database <JD>=name(*%0)
 #
--
-
-&MAP_NEW Job Database <JD>=[u(fn_pack,after(%0,#))]:[u(fn_pack,u(%0/NUM_COMMENT))]
--
+# &MAP_NEW Job Database <JD>=[u(fn_pack,after(%0,#))]:[u(fn_pack,u(%0/NUM_COMMENT))]
+#
 
 &MAP_PARAMS Job Database <JD>=lcstr(rest(%0,_))
 -
@@ -3781,17 +3778,17 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 
 &SEL_WHO Job Database <JD>=
 	iter(%0,
-		if(u(%va/FIL_WHO,itext(0),
+		ifelse(u(%va/FIL_WHO,itext(0),
 			switch(%1,none,,pmatch(%1))
-		),itext(0))
+		),itext(0),)
 	)
 -
 
 &SEL_SOURCE Job Database <JD>=
 	iter(%0,
-		if(u(%va/FIL_SOURCE,itext(0),
+		ifelse(u(%va/FIL_SOURCE,itext(0),
 			switch(%1,none,,pmatch(%1))
-		),itext(0))
+		),itext(0),)
 	)
 -
 
@@ -3800,31 +3797,31 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 
 &SEL_ESC Job Database <JD>=
 	iter(%0,
-		if(u(%va/FIL_ESC,itext(0),
+		ifelse(u(%va/FIL_ESC,itext(0),
 			match(green yellow red,%1*)
-		),itext(0))
+		),itext(0),)
 	)
 -
 
 &SEL_STATUS Job Database <JD>=
 	iter(%0,
-		if(u(%va/FIL_STATUS,itext(0),
+		ifelse(u(%va/FIL_STATUS,itext(0),
 			dec(match(HOLD NEW UNDERWAY 25 50 75 100,%1*))
-		),itext(0))
+		),itext(0),)
 	)
 -
 
 &SEL_BUCKET Job Database <JD>=
 	iter(%0,
-		if(u(%va/FIL_BUCKET,itext(0),
+		ifelse(u(%va/FIL_BUCKET,itext(0),
 			u(%va/FN_FIND-BUCKET,%1)
-		),itext(0))
+		),itext(0),)
 	)
 -
 
 &SEL_SEARCH Job Database <JD>=
 	iter(%0,
-		if(u(%va/FIL_SEARCH,itext(0),%1),itext(0))
+		ifelse(u(%va/FIL_SEARCH,itext(0),%1),itext(0),)
 	)
 -
 
@@ -3833,25 +3830,25 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 
 &SEL_MONITOR Job Database <JD>=
 	iter(%0,
-		if(u(%va/FN_MONITORCHECK,parent(itext(0)),%#),itext(0))
+		ifelse(u(%va/FN_MONITORCHECK,parent(itext(0)),%#),itext(0),)
 	)
 -
 
 &SEL_HIDDEN Job Database <JD>=
 	iter(%0,
-		if(u(%va/IS_HIDDEN,parent(itext(0))),itext(0))
+		ifelse(u(%va/IS_HIDDEN,parent(itext(0))),itext(0),)
 	)
 -
 
 &SEL_LOCKED Job Database <JD>=
 	iter(%0,
-		if(u(%va/IS_LOCKED,itext(0)),itext(0))
+		ifelse(u(%va/IS_LOCKED,itext(0)),itext(0),)
 	)
 -
 
 &SEL_TAGGED Job Database <JD>=
 	iter(%0,
-		if(u(%va/IS_TAGGED,itext(0)),itext(0))
+		ifelse(u(%va/IS_TAGGED,itext(0)),itext(0),)
 	)
 -
 
@@ -3860,33 +3857,33 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 
 &SEL_PUBLIC Job Database <JD>=
 	iter(%0,
-		if(u(%va/IS_PUBLIC,parent(itext(0))),itext(0))
+		ifelse(u(%va/IS_PUBLIC,parent(itext(0))),itext(0),)
 	)
 -
 
 &SEL_PUBLISHED Job Database <JD>=
 	iter(%0,
-		if(u(%va/IS_PUBLISHED,itext(0)),itext(0))
+		ifelse(u(%va/IS_PUBLISHED,itext(0)),itext(0),)
 	)
 -
 
 &SEL_SUMMARY Job Database <JD>=
 	iter(%0,
-		if(u(%va/IS_SUMMARY,parent(itext(0))),itext(0))
+		ifelse(u(%va/IS_SUMMARY,parent(itext(0))),itext(0),)
 	)
 -
 
 &SEL_DUE> Job Database <JD>=
 	[setq(D,u(FN_DATECONV,%1))]
 	[iter(%0,
-		if(u(%va/FIL_DUEAFTER,itext(0),%qD),itext(0))
+		ifelse(u(%va/FIL_DUEAFTER,itext(0),%qD),itext(0),)
 	)]
 -
 
 &SEL_DUE< Job Database <JD>=
 	[setq(D,u(FN_DATECONV,%1))]
 	[iter(%0,
-		if(not(u(%va/FIL_DUEAFTER,itext(0),%qD)),itext(0))
+		ifelse(not(u(%va/FIL_DUEAFTER,itext(0),%qD)),itext(0),)
 	)]
 -
 
@@ -3918,13 +3915,13 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	think 
 		[setq(0,default(%0/NUM_COMMENT,1))]
 		[setq(1,last(grab(get(%0/LIST_READERS),%2|*),|))]
-		[if(eq(dec(%q0),%q1),
+		[ifelse(eq(dec(%q0),%q1),
 			set(%0,LIST_READERS:
 				[setunion(
 					setdiff(get(%0/LIST_READERS),%2|%q1),
 					%2|%q0
 				)]
-			)
+			),
 		)]
 		[ulocal(FN_ADDSTAT,%3,%va)][ulocal(FN_ADDSTAT,%3,%0)]
 		[ulocal(FN_ADDSTAT,%3,parent(%0))];
@@ -4278,7 +4275,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		Nobody
 	)]%r
 	[rjust(ansi(hc,Opened By:),10)]%b%qx
-	[if(words(%qy),%r[rjust(ansi(hc,Tagged:),10)]%b%qy)]
+	[ifelse(words(%qy),%r[rjust(ansi(hc,Tagged:),10)]%b%qy,)]
 -
 
 &DEFAULT_BREAK Job Database <JD>=
@@ -4682,10 +4679,10 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		Nobody
 	)]%r
 	[rjust(ansi(hc,Opened By:),10)]%b%qx
-	[if(words(%qy),%r[rjust(ansi(hc,Tagged:),10)]%b%qy)]
+	[ifelse(words(%qy),%r[rjust(ansi(hc,Tagged:),10)]%b%qy,)]
 -
 
-&CHROME_BREAK Job Database <JD>=rjust(if(%0,%[%0%]),u(FN_FLEXWIDTH,79),_)
+&CHROME_BREAK Job Database <JD>=rjust(ifelse(%0,%[%0%]),u(FN_FLEXWIDTH,79),_)
 -
 
 &CHROME_FLAGS Job Database <JD>=
@@ -5125,7 +5122,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		Nobody
 	)]%r
 	[rjust(ansi(c,Opened By:),10)]%b%qx
-	[if(words(%qy),%r[rjust(ansi(c,Tagged:),10)]%b%qy)]
+	[ifelse(words(%qy),%r[rjust(ansi(c,Tagged:),10)]%b%qy,)]
 -
 
 # Version/Etc
@@ -5799,9 +5796,9 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up buckets.
 		not(gt(strlen(u(%va/fn_trim,squish(
 			iter(
 				%0,
-				if(
+				ifelse(
 					not(isdbref(pmatch(itext(0)))),
-					[setr(p,itext(0))]
+					setr(p,itext(0)),
 				)
 			)
 		))),0)),
@@ -5835,9 +5832,9 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up buckets.
 		not(gt(strlen(u(%va/fn_trim,squish(
 			iter(
 				%0,
-				if(
+				ifelse(
 					not(isdbref(pmatch(itext(0)))),
-					[setr(p,itext(0))]
+					setr(p,itext(0)),
 				)
 			)
 		))),0)),
@@ -6021,9 +6018,9 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up buckets.
 		not(gt(strlen(u(%va/fn_trim,squish(
 			iter(
 				%0,
-				if(
+				ifelse(
 					not(isdbref(pmatch(itext(0)))),
-					[setr(p,itext(0))]
+					setr(p,itext(0)),
 				)
 			)
 		))),0)),
@@ -6075,9 +6072,9 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up buckets.
 		not(gt(strlen(u(%va/fn_trim,squish(
 			iter(
 				%0,
-				if(
+				ifelse(
 					not(isdbref(pmatch(itext(0)))),
-					[setr(p,itext(0))]
+					setr(p,itext(0)),
 				)
 			)
 		))),0)),

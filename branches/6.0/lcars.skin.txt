@@ -88,7 +88,7 @@
 	)]
 	%r
 	[rjust(ansi(get(%va/LCARS_COLOR5),Opened By:),10)]%b%qx
-	[if(words(%qy),%r[rjust(ansi(get(%va/LCARS_COLOR5),Tagged:),10)]%b%qy)]
+	[ifelse(words(%qy),%r[rjust(ansi(get(%va/LCARS_COLOR5),Tagged:),10)]%b%qy,)]
 -
 &LCARS_BUCKETHEADER Job Database <JD>=
 	[u(%va/FN_HEADER,Bucket List)]
