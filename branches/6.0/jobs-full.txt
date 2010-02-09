@@ -2752,19 +2752,22 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 			)] [rjust(extract(%0,2,1,/),2,0)] 23:59:00 [switch(strlen(setr(0,last(%0,/))),2,20[rjust(%q0,2,0)],%q0)]
 		),
 		switch(convtime(%0),*-*,
-			[setq(0,secs())]
-			[null(iter(%0,
-				switch(itext(0),
-					*d*,setq(0,add(%q0,mul(86400,before(itext(0),d)))),
-					*h*,setq(0,add(%q0,mul(3600,before(itext(0),h)))),
-					*m*,setq(0,add(%q0,mul(60,before(itext(0),m)))),
-					*s*,setq(0,add(%q0,before(itext(0),s)))
-				)
-			))]%q0,
+			fold(FOLD_DATECONV,%0,secs()),
 			convtime(%0)
 		)
 	)
 -
+
+&FOLD_DATECONV Job Database <JD>=
+	add(%0,switch(%1,
+		*d*,mul(86400,before(%1,d)),
+		*h*,mul(3600,before(%1,h)),
+		*m*,mul(60,before(%1,m)),
+		*s*,before(%1,s),
+		0
+	))
+-
+
 #
 # These were temporarily in 5.2 and should be removed
 # &FN_EASYPIE_PENN Job Database <JD>
