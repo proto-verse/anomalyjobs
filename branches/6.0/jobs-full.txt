@@ -1845,11 +1845,11 @@ $+jobs/select *:
 		@dolist 
 		[setq(1,filter(%va/FIL_GOING,revwords(lcon(%va))))]
 		[u(%va/fn_s-init)]
-		[iter(%q0,switch([setr(2,first(itext(0),=))][setq(3,rest(itext(0),=))],
+		[iter(%q0,switch([setr(2,first(itext(0),=))][setq(a,edit(rest(itext(0),=),~,%B))],
 			OR,u(%va/fn_s-push,setunion(u(%va/fn_s-pop),u(%va/fn_s-pop))),
 			AND,u(%va/fn_s-push,setinter(u(%va/fn_s-pop),u(%va/fn_s-pop))),
 			NOT,u(%va/fn_s-push,setdiff(%q1,u(%va/fn_s-pop))),
-			u(%va/fn_s-push,ulocal(%va/SEL_%q2,%q1,edit(%q3,~,%B)))
+			u(%va/fn_s-push,map(%va/SEL_%q2,%q1))
 		))]
 		[sortby(%va/sortby_jobnum,u(%va/fn_s-peek))]
 		={
@@ -3758,10 +3758,10 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 -
 
 #
-# Job list generation for +jobs/select 
-# SEL_<argument before = sign> called with arguments
-# %0 = List of all job dbrefs
-# %1 = Argument after = sign
+# Job list generation for +jobs/select -- called via map
+# SEL_<portion before = sign> called with arguments
+# %0 = Job dbref to include/exclude
+# %qa = argument passed to the select
 #
 
 &SEL_ALL Job Database <JD>=%0
@@ -3777,114 +3777,82 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 -
 
 &SEL_WHO Job Database <JD>=
-	iter(%0,
-		ifelse(u(%va/FIL_WHO,itext(0),
-			switch(%1,none,,pmatch(%1))
-		),itext(0),)
-	)
+	ifelse(u(%va/FIL_WHO,%0,
+		switch(%qa,none,,pmatch(%qa))
+	),%0,)
 -
 
 &SEL_SOURCE Job Database <JD>=
-	iter(%0,
-		ifelse(u(%va/FIL_SOURCE,itext(0),
-			switch(%1,none,,pmatch(%1))
-		),itext(0),)
-	)
+	ifelse(u(%va/FIL_SOURCE,%0,
+		switch(%qa,none,,pmatch(%qa))
+	),%0,)
 -
 
-&SEL_PRI Job Database <JD>=u(SEL_ESC,%0,%1)
+&SEL_PRI Job Database <JD>=u(SEL_ESC,%0)
 -
 
 &SEL_ESC Job Database <JD>=
-	iter(%0,
-		ifelse(u(%va/FIL_ESC,itext(0),
-			match(green yellow red,%1*)
-		),itext(0),)
-	)
+	ifelse(u(%va/FIL_ESC,%0,
+		match(green yellow red,%qa*)
+	),%0,)
 -
 
 &SEL_STATUS Job Database <JD>=
-	iter(%0,
-		ifelse(u(%va/FIL_STATUS,itext(0),
-			dec(match(HOLD NEW UNDERWAY 25 50 75 100,%1*))
-		),itext(0),)
-	)
+	ifelse(u(%va/FIL_STATUS,%0,
+		dec(match(HOLD NEW UNDERWAY 25 50 75 100,%qa*))
+	),%0,)
 -
 
 &SEL_BUCKET Job Database <JD>=
-	iter(%0,
-		ifelse(u(%va/FIL_BUCKET,itext(0),
-			u(%va/FN_FIND-BUCKET,%1)
-		),itext(0),)
-	)
+	ifelse(u(%va/FIL_BUCKET,%0,
+		u(%va/FN_FIND-BUCKET,%qa)
+	),%0,)
 -
 
 &SEL_SEARCH Job Database <JD>=
-	iter(%0,
-		ifelse(u(%va/FIL_SEARCH,itext(0),%1),itext(0),)
-	)
+	ifelse(u(%va/FIL_SEARCH,%0,%qa),%0,)
 -
 
 &SEL_VIEWING Job Database <JD>=u(SEL_MONITOR,%0)
 -
 
 &SEL_MONITOR Job Database <JD>=
-	iter(%0,
-		ifelse(u(%va/FN_MONITORCHECK,parent(itext(0)),%#),itext(0),)
-	)
+	ifelse(u(%va/FN_MONITORCHECK,parent(%0),%#),%0,)
 -
 
 &SEL_HIDDEN Job Database <JD>=
-	iter(%0,
-		ifelse(u(%va/IS_HIDDEN,parent(itext(0))),itext(0),)
-	)
+	ifelse(u(%va/IS_HIDDEN,parent(%0)),%0,)
 -
 
 &SEL_LOCKED Job Database <JD>=
-	iter(%0,
-		ifelse(u(%va/IS_LOCKED,itext(0)),itext(0),)
-	)
+	ifelse(u(%va/IS_LOCKED,%0),%0,)
 -
 
 &SEL_TAGGED Job Database <JD>=
-	iter(%0,
-		ifelse(u(%va/IS_TAGGED,itext(0)),itext(0),)
-	)
+	ifelse(u(%va/IS_TAGGED,%0),%0,)
 -
 
 &SEL_MYJOBS Job Database <JD>=u(SEL_PUBLIC,%0)
 -
 
 &SEL_PUBLIC Job Database <JD>=
-	iter(%0,
-		ifelse(u(%va/IS_PUBLIC,parent(itext(0))),itext(0),)
-	)
+	ifelse(u(%va/IS_PUBLIC,parent(%0)),%0,)
 -
 
 &SEL_PUBLISHED Job Database <JD>=
-	iter(%0,
-		ifelse(u(%va/IS_PUBLISHED,itext(0)),itext(0),)
-	)
+	ifelse(u(%va/IS_PUBLISHED,%0),%0,)
 -
 
 &SEL_SUMMARY Job Database <JD>=
-	iter(%0,
-		ifelse(u(%va/IS_SUMMARY,parent(itext(0))),itext(0),)
-	)
+	ifelse(u(%va/IS_SUMMARY,parent(%0)),%0,)
 -
 
 &SEL_DUE> Job Database <JD>=
-	[setq(D,u(FN_DATECONV,%1))]
-	[iter(%0,
-		ifelse(u(%va/FIL_DUEAFTER,itext(0),%qD),itext(0),)
-	)]
+	ifelse(u(%va/FIL_DUEAFTER,%0,u(FN_DATECONV,%qa)),%0,)
 -
 
 &SEL_DUE< Job Database <JD>=
-	[setq(D,u(FN_DATECONV,%1))]
-	[iter(%0,
-		ifelse(not(u(%va/FIL_DUEAFTER,itext(0),%qD)),itext(0),)
-	)]
+	ifelse(not(u(%va/FIL_DUEAFTER,%0,u(FN_DATECONV,%qa))),%0,)
 -
 
 &SORTBY_COMMENTS Job Database <JD>=sub(after(%0,_),after(%1,_))
