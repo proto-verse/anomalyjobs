@@ -577,7 +577,7 @@ $+job/assign *=*:
 			[setq(5,member(%q4,0))]
 			[not(gt(%q5,0))],
 			u(%va/FN_ACCESSCHECK,parent(%q0),%q1)
-		)] 
+		)]
 		=0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=There is no player or jgroup by that name.},
 		110*,{@pemit %#=That is not a valid job number.},
@@ -1400,23 +1400,18 @@ $+job/tag *:
 				[setq(8,secure(first(%0,=)))]
 				[setq(9,secure(rest(%0,=)))],
 			[setq(8,secure(%0))][setq(9,%#)]
-		)] 
-		[setq(7,iter(%q9,
-			switch(itext(0),
-				+*,u(%va/FN_JGROUPMEMBERS,u(%va/FN_FIND-JGROUP,itext(0))),
-				pmatch(itext(0))
-			)
-		))]
+		)]
+		[setq(7,map(%va/MAP_JGROUP,%q9))]
 		[setq(6,
 			u(%va/fn_trim,
 				squish(
 					iter(%q9,
 						ifelse(
-							not(or(
-								isdbref(pmatch(itext(0)))),
-								u(%va/FN_FIND-JGROUP,itext(0))
-							),
-								I don't recognize '[itext(0)]' as a player or jgroup.,
+							or(
+								isdbref(pmatch(itext(0))),
+								isdbref(u(%va/FN_FIND-JGROUP,itext(0)))
+							),,
+								I don't recognize '[itext(0)]' as a player or jgroup.
 						)
 					)
 				)
@@ -1520,12 +1515,7 @@ $+job/untag *:
 			[setq(8,secure(%0))]
 			[setq(9,%#)]
 		)]
-		[setq(7,iter(%q9,
-			switch(itext(0),
-				+*,u(%va/FN_JGROUPMEMBERS,u(%va/FN_FIND-JGROUP,itext(0))),
-				pmatch(itext(0))
-			)
-		))]
+		[setq(7,map(%va/MAP_JGROUP,%q9))]
 		[setq(6,
 			u(%va/fn_trim,
 				squish(
@@ -2703,6 +2693,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[setq(b,%qa%qa)]
 	[setq(c,%qb%qb)]
 	[null(map(map_colorpie,%q0,%2))]
+	[setq(p,edit(%qp,|,ansi(n,|)))]
 	%qP
 -
 
@@ -2895,8 +2886,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	switch(
 		first(version()),
 		PennMUSH,lsearch(all,eplayers,\[u(%0/ISMEMBER,##)\]),
-		RhostMUSH,search(eplayer=u(%0/ISMEMBER,##)),
-		search(eplayer=\[u(%0/ISMEMBER,##)\])
+		search(eplayer=u(%0/ISMEMBER,##))
 	)
 -
 
@@ -2951,7 +2941,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 # &FN_NEW_JOBS Job Database <JD>
 #
 # &FN_PACK Job Database <JD>=
-#	
+#
 -
 
 &FN_PCT Job Database <JD>=%([mul(round(fdiv(%0,ifelse(t(lcon(%va)),words(lcon(%va)),0)),2),100)]%%%)
@@ -3248,7 +3238,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		mid(%q1,0,setr(9,last(%0,:)))
 	)
 	[setq(x,before(mid(%0,1,100),:))]
-	[setq(h,u(fn_pieescape,mid(%0,0,1)))]
+	[setq(h,u(%va/fn_pieescape,mid(%0,0,1)))]
 	[setq(i,%qh%qh)]
 	[setq(j,%qi%qi)]
 	[setq(k,%qj%qj)]
@@ -3301,10 +3291,10 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 
 &MAP_GENDATA Job Database <JD>=
 	setq(1,%0)%[
-	[map(map_gendata2,lnum(-%q0,%q0),,%[)]
+	[map(%va/map_gendata2,lnum(-%q0,%q0),,%[)]
 -
 
-&MAP_GENDATA2 Job Database <JD>=mid(%q8,mod(round(mul(add(u(fn_coord2ang,%0,%q1),%qs),%q9),0),%qm),1)
+&MAP_GENDATA2 Job Database <JD>=mid(%q8,mod(round(mul(add(u(%va/fn_coord2ang,%0,%q1),%qs),%q9),0),%qm),1)
 -
 
 &MAP_GRAPH Job Database <JD>=
@@ -3323,6 +3313,13 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 -
 
 &MAP_ISPLAYER Job Database <JD>=isdbref(pmatch(%0))
+-
+
+&MAP_JGROUP Job Database <JD>=
+	switch(%0,
+		+*,u(%va/FN_JGROUPMEMBERS,u(%va/FN_FIND-JGROUP,%0)),
+		pmatch(%0)
+	)
 -
 
 &MAP_MAXWIDTH Job Database <JD>=strlen(%0)
@@ -3770,13 +3767,16 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 &SEL_ALL Job Database <JD>=%0
 -
 
-&SEL_NEW Job Database <JD>=filter(FIL_NEW[default(%#/JOBSN,0)],%0)
+&SEL_NEW Job Database <JD>=
+	ifelse(u(%va/FIL_NEW[default(%#/JOBSN,0)],%0),%0,)
 -
 
-&SEL_OVERDUE Job Database <JD>=filter(FIL_OVERDUE,%0)
+&SEL_OVERDUE Job Database <JD>=
+	ifelse(u(%va/FIL_OVERDUE,%0),%0,)
 -
 
-&SEL_MINE Job Database <JD>=filter(FIL_MINE,%0)
+&SEL_MINE Job Database <JD>=
+	ifelse(u(%va/FIL_MINE,%0),%0,)
 -
 
 &SEL_WHO Job Database <JD>=
@@ -3791,7 +3791,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	),%0,)
 -
 
-&SEL_PRI Job Database <JD>=u(SEL_ESC,%0)
+&SEL_PRI Job Database <JD>=u(%va/SEL_ESC,%0)
 -
 
 &SEL_ESC Job Database <JD>=
@@ -3816,7 +3816,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	ifelse(u(%va/FIL_SEARCH,%0,%qa),%0,)
 -
 
-&SEL_VIEWING Job Database <JD>=u(SEL_MONITOR,%0)
+&SEL_VIEWING Job Database <JD>=u(%va/SEL_MONITOR,%0)
 -
 
 &SEL_MONITOR Job Database <JD>=
@@ -3835,7 +3835,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	ifelse(u(%va/IS_TAGGED,%0),%0,)
 -
 
-&SEL_MYJOBS Job Database <JD>=u(SEL_PUBLIC,%0)
+&SEL_MYJOBS Job Database <JD>=u(%va/SEL_PUBLIC,%0)
 -
 
 &SEL_PUBLIC Job Database <JD>=
