@@ -1521,7 +1521,7 @@ $+job/untag *:
 						ifelse(
 							or(
 								isdbref(pmatch(itext(0))),
-								u(%va/FN_FIND-JGROUP,itext(0))
+								isdbref(u(%va/FN_FIND-JGROUP,itext(0)))
 							),,
 							I don't recognize '[itext(0)]' as a player or jgroup.
 						)
