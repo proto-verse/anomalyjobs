@@ -1,11 +1,5 @@
 #
-# Branch to merge all 6.0 changes into single file
-#
-# Files merged:  
-#   jobs-select (Minion@Crossroads)
-#   bletters (Starfleet)
-#   jgroups (Minion@Crossroads)
-#   myjobs (Starfleet)
+# Anomaly Jobs 6.0 Release Candidate
 #
 
 think [ansi(hc,ANOMALY JOBS:)] Please wait.
@@ -5153,7 +5147,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 -
 # This will accomplish the same thing as @daily
-# Penn users will need to add to a CRON
+# Penn/Rhost users will need to add to a CRON
 &daily Job Parent Object <JPO>=
 	@dolist 
 		lcon(me)
@@ -5169,6 +5163,10 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 	PennMUSH,{
 		think [ansi(hc,ANOMALY JOBS:)] PennMUSH does not have @daily.%B
 		Add a daily trigger to [num(Job Parent Object <JPO>)]/DAILY to your CRON object.
+	},
+	RhostMUSH,{
+		think [ansi(hc,ANOMALY JOBS:)] RhostMUSH does not have @daily.%B
+		Install an @daily emulator or add a daily trigger to [num(Job Parent Object <JPO>)]/DAILY to your CRON object.
 	}
 -
 
@@ -6367,16 +6365,16 @@ think [ansi(hc,ANOMALY JOBS:)] Creating initial job.
 # The following waits are used to let the rest of the code catch up before final
 # cleanup.
 
-@wait 7=@tel Job 1=jd
+@wait 7=@tel Job 1=Job Database <JD>
 -
 
-@wait 8=@tel jd=jgo
+@wait 8=@tel jd=Job Global Object <JGO>
 -
 
-@wait 9=@tel Job Tracker=jgo
+@wait 9=@tel Job Tracker=Job Global Object <JGO>
 -
 
-@wait 9=@tel Job Parent Object <JPO>=jgo
+@wait 9=@tel Job Parent Object <JPO>=Job Global Object <JGO>
 -
 
 &JOBSH me=
