@@ -1029,16 +1029,20 @@ $+job/log *:
 		[setq(0,u(%va/FN_FIND-JOB,%0))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
+		[u(%va/FN_HASATTRP,%q0,LOGFILE)]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=Permission denied.},
 		110*,{@pemit %#=There is no job by that name. Please type '+jobs/all' for all jobs or '+jobs/<type>' to list by type.},
 		1110*,{@pemit %#=You do not have access to that job.},
+		11110*,{@pemit %#=There is no logfile for that bucket.},
 		{
-			@pemit %#=Logging Job %0 to game/log[switch(
+			@pemit %#=Logging Job %0 to game/[switch(
 				first(version()),
-				PennMUSH,/command.log,
-				s/M-[get(%q0/LOGFILE)].log%rNote that if the log file does not exist, then it did not get logged.
+				PennMUSH,log/command.log,
+				TinyMUSH,netmush.log,
+				RhostMUSH,[get(%q0/LOGFILE)]_manual.log,
+				logs/M-[get(%q0/LOGFILE)].log%rNote that if the log file does not exist, then it did not get logged.
 			)];
 			@trigger %va/TRIG_LOG=%q0,%#
 		}
@@ -1411,7 +1415,7 @@ $+job/tag *:
 								isdbref(pmatch(itext(0))),
 								isdbref(u(%va/FN_FIND-JGROUP,itext(0)))
 							),,
-								I don't recognize '[itext(0)]' as a player or jgroup.
+							I don't recognize '[itext(0)]' as a player or jgroup.
 						)
 					)
 				)
@@ -1430,7 +1434,7 @@ $+job/tag *:
 		11110*,{@pemit %#=That action is not available for that job.},
 		{
 			@switch 
-			[gt(strlen(%q6),0)]=1,
+			[t(strlen(%q6))]=1,
 			{
 				@pemit %#=%q6
 			},{
@@ -1521,11 +1525,11 @@ $+job/untag *:
 				squish(
 					iter(%q9,
 						ifelse(
-							not(or(
-								isdbref(pmatch(itext(0)))),
+							or(
+								isdbref(pmatch(itext(0))),
 								u(%va/FN_FIND-JGROUP,itext(0))
-							),
-								I don't recognize '[itext(0)]' as a player or jgroup.,
+							),,
+							I don't recognize '[itext(0)]' as a player or jgroup.
 						)
 					)
 				)
@@ -1544,7 +1548,7 @@ $+job/untag *:
 		11110*,{@pemit %#=That action is not available for that job.},
 		{
 			@switch 
-			[gt(strlen(%q6),0)]=1,
+			[t(strlen(%q6))]=1,
 			{
 				@pemit %#=%q6
 			},{
@@ -1823,7 +1827,7 @@ $+jobs/select *:
 		1,get(%#/JOBSELECT_%0),
 		%0
 	))]
-	[setq(0,u(%va/fn_infix2postfix,%q0))]
+	[setq(0,u(%va/FN_INFIX2POSTFIX,%q0))]
 	[not(strmatch(%q0,*#-1 MISMATCHED PARENS*))]
 	[not(strmatch(%q0,*#-1 SYNTAX ERROR*))]
 	=
@@ -1834,14 +1838,9 @@ $+jobs/select *:
 		@pemit %#=[u(%va/FN_JOBSHEADER,%#)];
 		@dolist 
 		[setq(1,filter(%va/FIL_GOING,revwords(lcon(%va))))]
-		[u(%va/fn_s-init)]
-		[iter(%q0,switch([setr(2,first(itext(0),=))][setq(a,edit(rest(itext(0),=),~,%B))],
-			OR,u(%va/fn_s-push,setunion(u(%va/fn_s-pop),u(%va/fn_s-pop))),
-			AND,u(%va/fn_s-push,setinter(u(%va/fn_s-pop),u(%va/fn_s-pop))),
-			NOT,u(%va/fn_s-push,setdiff(%q1,u(%va/fn_s-pop))),
-			u(%va/fn_s-push,map(%va/SEL_%q2,%q1))
-		))]
-		[sortby(%va/sortby_jobnum,u(%va/fn_s-peek))]
+		[u(%va/FN_S-INIT)]
+		[map(%va/MAP_PARSESTACK,%q0)]
+		[sortby(%va/SORTBY_JOBNUM,u(%va/FN_S-PEEK))]
 		={
 			@pemit %#=
 				[ifelse(
@@ -2343,13 +2342,14 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 			[get(%q0/TURNAROUND)] hours 
 			%([div(get(%q0/TURNAROUND),24)] days%),
 	)]
+	%r[rjust(ansi(h,Logfile:),20)] 
 	[switch(
-		first(version()),
-		PennMUSH,%r[rjust(ansi(h,Logfile:),20)] command.log,
-		ifelse(
-			u(%va/FN_HASATTRP,%q0,LOGFILE),
-				%r[rjust(ansi(h,Logfile:),20)] M-[u(%q0/LOGFILE)].log,
-		)
+		[first(version())]-[u(%va/FN_HASATTRP,%q0,LOGFILE)],
+		PennMUSH-1,command.log,
+		TinyMUSH-1,netmush.log,
+		RhostMUSH-1,[get(%q0/LOGFILE)]_manual.log,
+		*-1,M-[u(%q0/LOGFILE)].log,
+		None
 	)]%r
 	[rjust(ansi(h,Hidden Status:),20)] 
 	[switch(
@@ -2479,7 +2479,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	%#),0)
 -
 
-&FIL_NEW Job Database <JD>=u(FIL_NEW0,%0)
+&FIL_NEW Job Database <JD>=u(%va/FIL_NEW0,%0)
 -
 
 &FIL_NEW0 Job Database <JD>=gt(get(%0/MODIFIED_ON),get(%#/LAST_CONN))
@@ -2667,12 +2667,12 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 
 &FN_CLEANFIND Job Database <JD>=
 	t(words(
-		filter(FIL_NOTPLAYER,get(%0/%1))
+		filter(%va/FIL_NOTPLAYER,get(%0/%1))
 	))
 -
 
 &FN_CLEANFIX Job Database <JD>=
-	[setq(0,filter(FIL_ISPLAYER,get(%0/%1)))]
+	[setq(0,filter(%va/FIL_ISPLAYER,get(%0/%1)))]
 	[ifelse(
 		words(%q0),
 		%q0,
@@ -2684,7 +2684,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	setq(0,u(fn_equalizepie,%1,%2))
 	[setq(p,%0)]
 	[setq(1,
-		u(fn_rotatestr,
+		u(%va/fn_rotatestr,
 			setr(1,v(data_chars)),
 			mod(round(fdiv(mul(%3,strlen(%q1)),360),0),360)
 		)
@@ -2769,20 +2769,20 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 #
 
 &FN_EASYPIE Job Database <JD>=
-	edit(u(fn_pielegend,
-		u(fn_colorpie,
-			u(fn_cutpie,foreach(foreach_bracket,v(data_31-15)),31,15,%0),
-			map(map_easypie,%1,%2),
+	edit(u(%va/FN_PIELEGEND,
+		u(%va/FN_COLORPIE,
+			u(%va/FN_CUTPIE,foreach(%va/FOREACH_BRACKET,v(DATA_31-15)),31,15,%0),
+			map(%va/MAP_EASYPIE,%1,%2),
 			%2,%4
 		),
-		map(map_easypie2,%1,%2),
+		map(%va/MAP_EASYPIE2,%1,%2),
 	%2,%3),|,%r)
 -
 
 &FN_EQUALIZEPIE Job Database <JD>=
-	setq(0,u(FN_LADD,map(map_equalizepie,%0,%1),%1))
-	[setq(1,strlen(v(data_chars)))]
-	[map(map_equalizepie2,%0,%1)]
+	setq(0,u(FN_LADD,map(%va/MAP_EQUALIZEPIE,%0,%1),%1))
+	[setq(1,strlen(v(DATA_CHARS)))]
+	[map(MAP_EQUALIZEPIE2,%0,%1)]
 -
 
 &FN_FIND-BUCKET Job Database <JD>=
@@ -2825,7 +2825,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 &FN_GENDATA Job Database <JD>=
 	setq(0,%0)
 	[setq(z,fdiv(inc(shl(%1,1)),inc(shl(%0,1))))]
-	[setq(9,fdiv(dec(setr(m,strlen(setr(8,v(data_charS))))),360))]
+	[setq(9,fdiv(dec(setr(m,strlen(setr(8,v(DATA_CHARS))))),360))]
 	[setq(s,%2)]
 	[map(map_gendata,lnum(-%1,%1))]
 -
@@ -2847,22 +2847,13 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 #
 
 &FN_INFIX2POSTFIX Job Database <JD>=
-	[u(fn_s-init)]
-	[setq(V,iter(lattr(%va/SEL_*),after(itext(0),_)))]
-	[u(fn_trim,squish(
-		[iter(u(fn_tokenlist,%0),switch(1,
-			t(match(%qV,first(itext(0),=))),[itext(0)]%B[u(fn_s-pop-unary)],
-			t(match(OR AND,itext(0))),[u(fn_s-pop-binary)][u(fn_s-push,itext(0))],
-			strmatch(NOT,itext(0)),[u(fn_s-push,itext(0))],
-			strmatch(%(,itext(0)),[u(fn_s-push,itext(0))],
-			strmatch(%),itext(0)),[u(fn_s-pop-binary)]
-			[switch(u(fn_s-peek),%(,null(u(fn_s-pop)),#-1 MISMATCHED PARENS)]
-			%B[u(fn_s-pop-unary)],
-			#-1 SYNTAX ERROR
-		))]%B
-		[u(fn_s-pop-binary)]
+	[u(%va/FN_S-INIT)]
+	[setq(v,map(%va/MAP_PARAMS,lattr(%va/SEL_*)))]
+	[u(%va/FN_TRIM,squish(
+		[map(%va/MAP_INFIX2POSTFIX,u(%va/FN_TOKENLIST,%0))]%B
+		[u(%va/FN_S-POP-BINARY)]
 		[switch(1,
-			t(member(%( %),u(fn_s-peek))),
+			t(member(%( %),u(%va/FN_S-PEEK))),
 			#-1 MISMATCHED PARENS
 		)]
 	))]
@@ -3312,6 +3303,19 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
+&MAP_INFIX2POSTFIX Job Database <JD>=
+	switch(1,
+		t(match(%qv,first(%0,=))),[%0]%B[u(%va/FN_S-POP-UNARY)],
+		t(match(OR AND,%0)),[u(%va/FN_S-POP-BINARY)][u(%va/FN_S-PUSH,%0)],
+		strmatch(NOT,%0),[u(%va/FN_S-PUSH,%0)],
+		strmatch(%(,%0),[u(%va/FN_S-PUSH,%0)],
+		strmatch(%),%0),[u(%va/FN_S-POP-BINARY)]
+		[switch(u(%va/FN_S-PEEK),%(,null(u(%va/FN_S-POP)),#-1 MISMATCHED PARENS)]
+		%B[u(%va/FN_S-POP-UNARY)],
+		#-1 SYNTAX ERROR
+	)
+-
+
 &MAP_ISPLAYER Job Database <JD>=isdbref(pmatch(%0))
 -
 
@@ -3336,6 +3340,15 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 #
 
 &MAP_PARAMS Job Database <JD>=lcstr(rest(%0,_))
+-
+
+&MAP_PARSESTACK Job Database <JD>=
+	switch([setr(2,first(%0,=))][setq(a,edit(rest(%0,=),~,%B))],
+		OR,u(%va/FN_S-PUSH,setunion(u(%va/FN_S-POP),u(%va/FN_S-POP))),
+		AND,u(%va/FN_S-PUSH,setinter(u(%va/FN_S-POP),u(%va/FN_S-POP))),
+		NOT,u(%va/FN_S-PUSH,setdiff(%q1,u(%va/FN_S-POP))),
+		u(%va/FN_S-PUSH,map(%va/SEL_%q2,%q1))
+	)
 -
 
 &MAP_PIEDATA Job Database <JD>=
@@ -4021,10 +4034,13 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 
 &TRIG_LOG Job Database <JD>=
 	@switch 
-		[u(%va/FN_HASATTRP,%va,JOB_LOGGING)]
 		[setq(0,%0)]
 		[setq(1,parent(%q0))]
 		[setq(x,u(%va/FN_ITEMIZE,map(MAP_NAME,get(%q0/OPENED_BY),%b,|),|))]
+		[and(
+			u(%va/FN_HASATTRP,%va,JOB_LOGGING),
+			u(%va/FN_HASATTRP,%q1,LOGFILE)
+		)]
 		=
 		0,{@@},
 		{
