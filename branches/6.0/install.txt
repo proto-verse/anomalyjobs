@@ -1,0 +1,149 @@
+#
+# 
+#
+
+think [repeat(=,79)]%r%r[center(ansi(hc,Setting up Anomaly Jobs v6.0),79)]%r%r[repeat(=,79)]
+-
+
+@set me=quiet
+-
+
+think [ansi(hc,ANOMALY JOBS:)] Checking current installation.
+-
+#
+# Try to find JGO. If it has been renamed, hopefully loc(JD) works.
+#
+
+@switch 
+	[ifelse(
+		isdbref(setr(0,
+			switch(
+				first(version()),
+				PennMUSH,lsearch(all,eobjects,\[strmatch(name(##),Job Global Object <JGO>)\]),
+				search(object=Job Global Object <JGO>)
+			)
+		)),
+		setq(1,get(%q0/VA)),
+		[setq(1,
+			switch(
+				first(version()),
+				PennMUSH,lsearch(all,eobjects,\[strmatch(name(##),Job Database <JD>)\]),
+				search(object=Job Database <JD>)
+			)
+		)]
+		[setq(0,loc(%q1))]
+	)]
+	[isdbref(%q0)]
+	[and(
+		isdbref(%q1),
+		gte(edit(first(default(%q1/version,0),.),v,),5)
+	)]
+	=
+	0*,{
+		think [ansi(hc,ANOMALY JOBS:)] No previous jobs installation found.  Creating a new one.;
+		&JOB_GO %#=setq(0,create(Job Global Object <JGO>,10));
+		&JOB_VA %#=setq(1,create(Job Database <JD>,10));
+		&JOB_VB %#=setq(2,create(Job Tracker,10));
+		&JOB_VC %#=setq(3,create(Job Parent Object <JPO>,10));
+		&JOB_PATCH %#=0;
+		@tel %q1=%q0;
+		@tel %q2=%q0;
+		@tel %q3=%q0;
+	},
+	10*,{
+		think [ansi(hc,ANOMALY JOBS:)] [ansi(hr,Not a valid Jobs 5 or later installation.)];
+		think [ansi(hc,ANOMALY JOBS:)] [ansi(hr,Aborting. Cancel this script in your client.)];
+		&JOB_GO %#=#-1;
+		&JOB_VA %#=#-1;
+		&JOB_VB %#=#-1;
+		&JOB_VC %#=#-1;
+		&JOB_PATCH %#=1;
+	},{
+		think [ansi(hc,ANOMALY JOBS:)] [ansi(hr,Current installation found.  Updating.)];
+		&JOB_GO %#=%q0;
+		&JOB_VA %#=%q1;
+		&JOB_VB %#=get(%q0/VB);
+		&JOB_VC %#=get(%q0/VC);
+		&JOB_PATCH %#=1;
+	}
+-
+
+@dolist JOB_GO JOB_VA JOB_VB JOB_VC=
+	@switch [first(version())]
+		=RhostMUSH,{
+			@Desc v(##)=lit(%r[columns(sort(lattr(me/*)),18,4)]%r%r[center(Please do not rename this object.,79)])
+		},
+		{
+			@Desc v(##)=lit(%r[table(sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)])
+		}
+-
+
+think [ansi(hc,ANOMALY JOBS:)] Setting up commands.
+-
+
+&FOO [v(JOB_GO)]=JGO commands here
+-
+#
+# @fo required here to cause v(job_va) to evaluate
+#
+
+@fo me=@cpattr %#/JOB_VA=[v(JOB_VA)]/VA
+-
+
+@fo me=@cpattr %#/JOB_VB=[v(JOB_VA)]/VB
+-
+
+@fo me=@cpattr %#/JOB_VC=[v(JOB_VA)]/VC
+-
+
+think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
+-
+
+&FOO [v(JOB_VA)]=JD stuff here
+-
+
+# Job Tracker Setup
+
+@switch 
+	first(version())
+	=
+	RhostMUSH,{&TRIG_MAIL [v(JOB_VB)]=lit(mail [remove(%0,owner(me))]=%1//%2)},
+	PennMUSH,{&TRIG_MAIL [v(JOB_VB)]=lit(@mail [remove(%0,owner(me))]=%1/%2)},
+	{&TRIG_MAIL [v(JOB_VB)]=lit(@mail/quick [remove(%0,owner(me))]/%1=%2)}
+-
+
+&TRIG_POST [v(JOB_VB)]=+bbpost %0/%1=%2
+-
+
+# Job Parent Object <JPO> Setup
+
+think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
+-
+
+&FOO [v(JOB_VC)]=JPO stuff here
+-
+
+# Bucket Setup
+
+think [ansi(hc,ANOMALY JOBS:)] Setting up buckets.
+-
+
+# ADMIN Bucket
+
+@switch [v(JOB_PATCH)]=
+	0,{
+		think [setq(0,create(ADMIN,10))];
+		@Desc %q0=For game Administrative issues.;
+		@lock/Speech %q0=ACCESS/1;
+		&ACCESS %q0=lit([u(%va/FN_STAFFALL,%#)]);
+		@parent %q0=v(JOB_VC);
+		@tel %q0=v(JOB_VC);
+	}
+
+#
+# Do similar for other buckets and initial job
+#
+
+
+@set me=!quiet
+
