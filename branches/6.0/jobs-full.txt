@@ -1,84 +1,101 @@
 #
-# Anomaly Jobs 6.0 Release Candidate
+# Anomaly Jobs 6.0 Installer
+# For new installations or upgrades from 5.0+
 #
 
-think [ansi(hc,ANOMALY JOBS:)] Please wait.
+think [repeat(=,79)]%r%r[center(ansi(hc,Setting up Anomaly Jobs v6.0),79)]%r%r[repeat(=,79)]
 -
 
 @set me=quiet
 -
 
-think [repeat(=,79)]%r%r[center(ansi(hc,Setting up Anomaly Jobs v6.0),79)]%r%r[repeat(=,79)]
+think [ansi(hc,ANOMALY JOBS:)] Checking current installation.
 -
+#
+# Try to find JGO. If it has been renamed, hopefully loc(JD) works.
+#
 
-think [ansi(hc,ANOMALY JOBS:)] Creating objects.
--
-
-@create Job Global Object <JGO>=10
--
-
-@fo me=
-{
-	think [setq(0,create(Job Database <JD>,10))]
-			[setq(1,create(Job Tracker,10))]
-			[setq(2,create(Job Parent Object <JPO>,10))];
-			&JOB_VA %#=%q0;&JOB_VB %#=%q1;&JOB_VC %#=%q2
-}
--
-
-@switch [first(version())]
-	=RhostMUSH,{
-		@Desc Job Global Object <JGO>=%%r%[columns%(sort%(lattr%(me/*%)%),18,4%)%]%%r%%r%[center%(Please do not rename this object.,79%)%]
+@switch 
+	[ifelse(
+		isdbref(setr(0,
+			switch(
+				first(version()),
+				PennMUSH,lsearch(all,eobjects,\[strmatch(name(##),Job Global Object <JGO>)\]),
+				search(object=Job Global Object <JGO>)
+			)
+		)),
+		setq(1,get(%q0/VA)),
+		[setq(1,
+			switch(
+				first(version()),
+				PennMUSH,lsearch(all,eobjects,\[strmatch(name(##),Job Database <JD>)\]),
+				search(object=Job Database <JD>)
+			)
+		)]
+		[setq(0,loc(%q1))]
+	)]
+	[isdbref(%q0)]
+	[and(
+		isdbref(%q1),
+		gte(edit(first(default(%q1/version,0),.),v,),5)
+	)]
+	=
+	0*,{
+		think [ansi(hc,ANOMALY JOBS:)] No previous jobs installation found.  Creating a new one.;
+		&JOB_GO %#=setr(0,create(Job Global Object <JGO>,10));
+		&JOB_VA %#=setr(1,create(Job Database <JD>,10));
+		&JOB_VB %#=setr(2,create(Job Tracker,10));
+		&JOB_VC %#=setr(3,create(Job Parent Object <JPO>,10));
+		&JOB_PATCH %#=0;
+		@tel %q1=%q0;
+		@tel %q2=%q0;
+		@tel %q3=%q0;
 	},
-	{
-		@Desc Job Global Object <JGO>=%%r%[table%(sort%(lattr%(me/*%)%),18%)%]%%r%%r%[center%(Please do not rename this object.,79%)%]
+	10*,{
+		think [ansi(hc,ANOMALY JOBS:)] [ansi(hr,Not a valid Jobs 5 or later installation.)];
+		think [ansi(hc,ANOMALY JOBS:)] [ansi(hr,Aborting. Cancel this script in your client.)];
+		&JOB_GO %#=#-1;
+		&JOB_VA %#=#-1;
+		&JOB_VB %#=#-1;
+		&JOB_VC %#=#-1;
+		&JOB_PATCH %#=1;
+	},{
+		think [ansi(hc,ANOMALY JOBS:)] Current installation found.  Updating.;
+		&JOB_GO %#=%q0;
+		&JOB_VA %#=%q1;
+		&JOB_VB %#=get(%q0/VB);
+		&JOB_VC %#=get(%q0/VC);
+		&JOB_PATCH %#=1;
 	}
 -
 
-@switch [first(version())]
-	=RhostMUSH,{
-		@Desc Job Database <JD>=%%r%[columns%(sort%(lattr%(me/*%)%),18,4%)%]%%r%%r%[center%(Please do not rename this object.,79%)%]
-	},
-	{
-		@Desc Job Database <JD>=%%r%[table%(sort%(lattr%(me/*%)%),18%)%]%%r%%r%[center%(Please do not rename this object.,79%)%]
-	}
--
-
-@switch [first(version())]
-	=RhostMUSH,{
-		@Desc Job Parent Object <JPO>=%%r%[columns%(sort%(lattr%(me/*%)%),18,4%)%]%%r%%r%[center%(Please do not rename this object.,79%)%]
-	},
-	{
-		@Desc Job Parent Object <JPO>=%%r%[table%(sort%(lattr%(me/*%)%),18%)%]%%r%%r%[center%(Please do not rename this object.,79%)%]
-	}
--
-
-@switch [first(version())]
-	=RhostMUSH,{
-		@Desc Job Tracker=%%r%[columns%(sort%(lattr%(me/*%)%),18,4%)%]%%r%%r%[center%(Please do not rename this object.,79%)%]
-	},
-	{
-		@Desc Job Tracker=%%r%[table%(sort%(lattr%(me/*%)%),18%)%]%%r%%r%[center%(Please do not rename this object.,79%)%]
-	}
+@dolist GO VA VB VC=
+	@switch [first(version())]
+		=RhostMUSH,{
+			@Desc [v(JOB_##)]=lit(%r[columns(sort(lattr(me/*)),18,4)]%r%r[center(Please do not rename this object.,79)])
+		},
+		{
+			@Desc [v(JOB_##)]=lit(%r[table(sort(lattr(me/*)),18)]%r%r[center(Please do not rename this object.,79)])
+		}
 -
 
 think [ansi(hc,ANOMALY JOBS:)] Setting up commands.
 -
 
-@Startup Job Global Object <JGO>=
+@Startup [v(JOB_GO)]=
 	@drain me;
 	@notify me
 -
 
-@adisconnect Job Global Object <JGO>=
+@adisconnect [v(JOB_GO)]=
 	@pemit me=[ifelse(u(%va/HAS_ACCESS,%#),set(%#,LAST_CONN:[secs()]),)]
 -
 
-@aconnect Job Global Object <JGO>=
+@aconnect [v(JOB_GO)]=
 	@switch [u(%va/HAS_ACCESS,%#)]=1,{@fo %#=+jobs/new},{@fo %#=+myjobs}
 -
 
-&CMD_BUCKET/ACCESS Job Global Object <JGO>=
+&CMD_BUCKET/ACCESS [v(JOB_GO)]=
 $+bucket/access *=*:
 	@switch 
 		[u(%va/GIVE_ACCESS,%#)]
@@ -116,7 +133,7 @@ $+bucket/access *=*:
 		}
 -
 
-&CMD_BUCKET/CHECK Job Global Object <JGO>=
+&CMD_BUCKET/CHECK [v(JOB_GO)]=
 $+bucket/check *:
 	@switch 
 		[isdbref(setr(0,pmatch(%0)))]
@@ -140,7 +157,7 @@ $+bucket/check *:
 		}
 -
 
-&CMD_BUCKET/CREATE Job Global Object <JGO>=
+&CMD_BUCKET/CREATE [v(JOB_GO)]=
 $+bucket/create *=*:
 	@switch 
 		[setq(0,u(%va/FN_FIND-BUCKET,%0))]
@@ -164,14 +181,14 @@ $+bucket/create *=*:
 
 @switch [first(version())]
 	=PennMUSH,{
-		@edit Job Global Object <JGO>/CMD_BUCKET/CREATE=inherit !safe !halted,wizard !safe !halt
+		@edit [v(JOB_GO)]/CMD_BUCKET/CREATE=inherit !safe !halted,wizard !safe !halt
 	},
 	TinyMUSH,{
-		@edit Job Global Object <JGO>/CMD_BUCKET/CREATE=!no_command,commands
+		@edit [v(JOB_GO)]/CMD_BUCKET/CREATE=!no_command,commands
 	}
 -
 
-&CMD_BUCKET/DELETE Job Global Object <JGO>=
+&CMD_BUCKET/DELETE [v(JOB_GO)]=
 $+bucket/delete *:
 	@switch 
 		[u(%va/FN_WIZONLY,%#)]
@@ -201,7 +218,7 @@ $+bucket/delete *:
 		}
 -
 
-&CMD_BUCKET/HELP Job Global Object <JGO>=
+&CMD_BUCKET/HELP [v(JOB_GO)]=
 $+bucket/help *:
 	@switch 
 		[setq(0,u(%va/FN_FIND-BUCKET,%0))]
@@ -219,7 +236,7 @@ $+bucket/help *:
 		}
 -
 
-&CMD_BUCKET/INFO Job Global Object <JGO>=
+&CMD_BUCKET/INFO [v(JOB_GO)]=
 $+bucket/info *:
 	@switch 
 		[u(%va/FN_STAFFALL,%#)]
@@ -237,7 +254,7 @@ $+bucket/info *:
 		}
 -
 
-&CMD_BUCKET/MONITOR Job Global Object <JGO>=
+&CMD_BUCKET/MONITOR [v(JOB_GO)]=
 $+bucket/monitor *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -270,7 +287,7 @@ $+bucket/monitor *:
 		}
 -
 
-&CMD_BUCKET/SET Job Global Object <JGO>=
+&CMD_BUCKET/SET [v(JOB_GO)]=
 $+bucket/set */*=*:
 	@switch 
 		[setq(0,u(%va/FN_FIND-BUCKET,%0))]
@@ -290,7 +307,7 @@ $+bucket/set */*=*:
 		{@pemit %#=[name(%q0)]'s [ucstr(%1)] successfully updated to: '%2'.;&%q3 %q0=%q1}
 -
 
-&CMD_BUCKETS Job Global Object <JGO>=
+&CMD_BUCKETS [v(JOB_GO)]=
 $+buckets:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -304,7 +321,7 @@ $+buckets:
 		}
 -
 
-&CMD_BUG Job Global Object <JGO>=
+&CMD_BUG [v(JOB_GO)]=
 $+bug *=*:
 	@switch 
 		[not(haspower(%#,guest))]
@@ -316,7 +333,7 @@ $+bug *=*:
 		}
 -
 
-&CMD_JGROUPS Job Global Object <JGO>=
+&CMD_JGROUPS [v(JOB_GO)]=
 $+jgroups:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -337,7 +354,7 @@ $+jgroups:
 		}
 -
 
-&CMD_JGROUP/CREATE Job Global Object <JGO>=
+&CMD_JGROUP/CREATE [v(JOB_GO)]=
 $+jgroup/create *=*:
 	@switch 
 		[u(%va/FN_WIZONLY,%#)]
@@ -361,14 +378,14 @@ $+jgroup/create *=*:
 
 @switch [first(version())]
 	=PennMUSH,{
-		@edit Job Global Object <JGO>/CMD_JGROUP/CREATE=inherit !safe !halted,wizard !safe !halt
+		@edit [v(JOB_GO)]/CMD_JGROUP/CREATE=inherit !safe !halted,wizard !safe !halt
 	},
 	TinyMUSH,{
-		@edit Job Global Object <JGO>/CMD_JGROUP/CREATE=!no_command,commands
+		@edit [v(JOB_GO)]/CMD_JGROUP/CREATE=!no_command,commands
 	}
 -
 
-&CMD_JGROUP/DELETE Job Global Object <JGO>=
+&CMD_JGROUP/DELETE [v(JOB_GO)]=
 $+jgroup/delete *:
 	@switch 
 		[u(%va/FN_WIZONLY,%#)]
@@ -384,7 +401,7 @@ $+jgroup/delete *:
 		}
 -
 
-&CMD_JGROUP/INFO Job Global Object <JGO>=
+&CMD_JGROUP/INFO [v(JOB_GO)]=
 $+jgroup/info *:
 	@switch 
 		[u(%va/FN_STAFFALL,%#)]
@@ -404,7 +421,7 @@ $+jgroup/info *:
 		}
 -
 
-&CMD_JGROUP/MEMBER Job Global Object <JGO>=
+&CMD_JGROUP/MEMBER [v(JOB_GO)]=
 $+jgroup/member *=*:
 	@switch 
 		[u(%va/FN_WIZONLY,%#)]
@@ -432,7 +449,7 @@ $+jgroup/member *=*:
 		}
 -
 
-&CMD_JOB/ACT Job Global Object <JGO>=
+&CMD_JOB/ACT [v(JOB_GO)]=
 $+job/act *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -464,7 +481,7 @@ $+job/act *:
 		}
 -
 
-&CMD_JOB/ADD Job Global Object <JGO>=
+&CMD_JOB/ADD [v(JOB_GO)]=
 $+job/add *=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -487,7 +504,7 @@ $+job/add *=*:
 		}
 -
 
-&CMD_JOB/ALL Job Global Object <JGO>=
+&CMD_JOB/ALL [v(JOB_GO)]=
 $+job/all *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -515,7 +532,7 @@ $+job/all *:
 		}
 -
 
-&CMD_JOB/APPROVE Job Global Object <JGO>=
+&CMD_JOB/APPROVE [v(JOB_GO)]=
 $+job/approve *=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -544,7 +561,7 @@ $+job/approve *=*:
 		}
 -
 
-&CMD_JOB/ASSIGN Job Global Object <JGO>=
+&CMD_JOB/ASSIGN [v(JOB_GO)]=
 $+job/assign *=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -597,7 +614,7 @@ $+job/assign *=*:
 		}
 -
 
-&CMD_JOB/CHECKOUT Job Global Object <JGO>=
+&CMD_JOB/CHECKOUT [v(JOB_GO)]=
 $+job/checkout *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -623,7 +640,7 @@ $+job/checkout *:
 		}
 -
 
-&CMD_JOB/CHECKIN Job Global Object <JGO>=
+&CMD_JOB/CHECKIN [v(JOB_GO)]=
 $+job/checkin *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -648,12 +665,12 @@ $+job/checkin *:
 		}
 -
 
-&CMD_JOB/CLAIM Job Global Object <JGO>=
+&CMD_JOB/CLAIM [v(JOB_GO)]=
 $+job/claim *:
 	@fo %#=+job/assign %0=%#
 -
 
-&CMD_JOB/CLONE Job Global Object <JGO>=
+&CMD_JOB/CLONE [v(JOB_GO)]=
 $+job/clone *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -677,7 +694,7 @@ $+job/clone *:
 		}
 -
 
-&CMD_JOB/COMPLETE Job Global Object <JGO>=
+&CMD_JOB/COMPLETE [v(JOB_GO)]=
 $+job/complete *=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -703,7 +720,7 @@ $+job/complete *=*:
 		}
 -
 
-&CMD_JOB/CREATE Job Global Object <JGO>=
+&CMD_JOB/CREATE [v(JOB_GO)]=
 $+job/create */*=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -724,7 +741,7 @@ $+job/create */*=*:
 		}
 -
 
-&CMD_JOB/DELETE Job Global Object <JGO>=
+&CMD_JOB/DELETE [v(JOB_GO)]=
 $+job/delete *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -756,7 +773,7 @@ $+job/delete *:
 		}
 -
 
-&CMD_JOB/DENY Job Global Object <JGO>=
+&CMD_JOB/DENY [v(JOB_GO)]=
 $+job/deny *=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -786,7 +803,7 @@ $+job/deny *=*:
 		}
 -
 
-&CMD_JOB/DUE Job Global Object <JGO>=
+&CMD_JOB/DUE [v(JOB_GO)]=
 $+job/due *=*:
 	@switch 
 		[not(eq(words(%1,/),3))]
@@ -828,7 +845,7 @@ $+job/due *=*:
 		}
 -
 
-&CMD_JOB/DUE2 Job Global Object <JGO>=
+&CMD_JOB/DUE2 [v(JOB_GO)]=
 $+job/due *=*/*/*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -866,7 +883,7 @@ $+job/due *=*/*/*:
 		}
 -
 
-&CMD_JOB/EDIT Job Global Object <JGO>=
+&CMD_JOB/EDIT [v(JOB_GO)]=
 $+job/edit */*=*/*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -900,7 +917,7 @@ $+job/edit */*=*/*:
 		}
 -
 
-&CMD_JOB/ERROR Job Global Object <JGO>=
+&CMD_JOB/ERROR [v(JOB_GO)]=
 $+job:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -909,7 +926,7 @@ $+job:
 		{@pemit %#=Type '+jobs' for a list of jobs, or '+job <#>' to view a specific job.}
 -
 
-&CMD_JOB/ESC Job Global Object <JGO>=
+&CMD_JOB/ESC [v(JOB_GO)]=
 $+job/esc *=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -936,7 +953,7 @@ $+job/esc *=*:
 		}
 -
 
-&CMD_JOB/HELP Job Global Object <JGO>=
+&CMD_JOB/HELP [v(JOB_GO)]=
 $+job/help *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -956,7 +973,7 @@ $+job/help *:
 		}
 -
 
-&CMD_JOB/LAST Job Global Object <JGO>=
+&CMD_JOB/LAST [v(JOB_GO)]=
 $+job/last *=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -991,7 +1008,7 @@ $+job/last *=*:
 		}
 -
 
-&CMD_JOB/LOCK Job Global Object <JGO>=
+&CMD_JOB/LOCK [v(JOB_GO)]=
 $+job/lock *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -1015,7 +1032,7 @@ $+job/lock *:
 		}
 -
 
-&CMD_JOB/LOG Job Global Object <JGO>=
+&CMD_JOB/LOG [v(JOB_GO)]=
 $+job/log *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -1042,7 +1059,7 @@ $+job/log *:
 		}
 -
 
-&CMD_JOB/MAIL Job Global Object <JGO>=
+&CMD_JOB/MAIL [v(JOB_GO)]=
 $+job/mail *=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -1068,7 +1085,7 @@ $+job/mail *=*:
 		}
 -
 
-&CMD_JOB/MERGE Job Global Object <JGO>=
+&CMD_JOB/MERGE [v(JOB_GO)]=
 $+job/merge *=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -1114,7 +1131,7 @@ $+job/merge *=*:
 		};
 -
 
-&CMD_JOB/NAME Job Global Object <JGO>=
+&CMD_JOB/NAME [v(JOB_GO)]=
 $+job/name *=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -1136,7 +1153,7 @@ $+job/name *=*:
 		}
 -
 
-&CMD_JOB/NEW Job Global Object <JGO>=
+&CMD_JOB/NEW [v(JOB_GO)]=
 $+job/new *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -1176,7 +1193,7 @@ $+job/new *:
 			}
 -
 
-&CMD_JOB/PUBLISH Job Global Object <JGO>=
+&CMD_JOB/PUBLISH [v(JOB_GO)]=
 $+job/publish *:
 	@switch 
 		[eq(words(%0,=),1)]
@@ -1213,7 +1230,7 @@ $+job/publish *:
 		}
 -
 
-&CMD_JOB/PUBLISH2 Job Global Object <JGO>=
+&CMD_JOB/PUBLISH2 [v(JOB_GO)]=
 $+job/publish *=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -1250,7 +1267,7 @@ $+job/publish *=*:
 		}
 -
 
-&CMD_JOB/QUERY Job Global Object <JGO>=
+&CMD_JOB/QUERY [v(JOB_GO)]=
 $+job/query */*=*:
 	@switch 
 		[and(
@@ -1273,7 +1290,7 @@ $+job/query */*=*:
 		}
 -
 
-&CMD_JOB/SET Job Global Object <JGO>=
+&CMD_JOB/SET [v(JOB_GO)]=
 $+job/set *=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -1299,7 +1316,7 @@ $+job/set *=*:
 		}
 -
 
-&CMD_JOB/SOURCE Job Global Object <JGO>=
+&CMD_JOB/SOURCE [v(JOB_GO)]=
 $+job/source *=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -1326,7 +1343,7 @@ $+job/source *=*:
 		}
 -
 
-&CMD_JOB/SUMMARY Job Global Object <JGO>=
+&CMD_JOB/SUMMARY [v(JOB_GO)]=
 $+job/summary *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -1356,7 +1373,7 @@ $+job/summary *:
 		}
 -
 
-&CMD_JOB/SUMSET Job Global Object <JGO>=
+&CMD_JOB/SUMSET [v(JOB_GO)]=
 $+job/sumset */*=*:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -1389,7 +1406,7 @@ $+job/sumset */*=*:
 		}
 -
 
-&CMD_JOB/TAG Job Global Object <JGO>=
+&CMD_JOB/TAG [v(JOB_GO)]=
 $+job/tag *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -1448,7 +1465,7 @@ $+job/tag *:
 		}
 -
 
-&CMD_JOB/TRANS Job Global Object <JGO>=
+&CMD_JOB/TRANS [v(JOB_GO)]=
 $+job/trans *=*:
 	@switch 
 	[u(%va/HAS_ACCESS,%#)]
@@ -1477,7 +1494,7 @@ $+job/trans *=*:
 	}
 -
 
-&CMD_JOB/UNLOCK Job Global Object <JGO>=
+&CMD_JOB/UNLOCK [v(JOB_GO)]=
 $+job/unlock *:
 	@switch 
 	[u(%va/HAS_ACCESS,%#)]
@@ -1502,7 +1519,7 @@ $+job/unlock *:
 	}
 -
 
-&CMD_JOB/UNTAG Job Global Object <JGO>=
+&CMD_JOB/UNTAG [v(JOB_GO)]=
 $+job/untag *:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
@@ -1562,7 +1579,7 @@ $+job/untag *:
 		}
 -
 
-&CMD_JOB/VIEW Job Global Object <JGO>=
+&CMD_JOB/VIEW [v(JOB_GO)]=
 $+job *:
 	@switch 
 	[u(%va/HAS_ACCESS,%#)]
@@ -1590,7 +1607,7 @@ $+job *:
 	}
 -
 
-&CMD_JOBS Job Global Object <JGO>=
+&CMD_JOBS [v(JOB_GO)]=
 $+jobs:@fo %#=
 	+jobs/select [switch(
 		u(%va/FN_HASATTR,%#,JOBSELECT),
@@ -1599,10 +1616,10 @@ $+jobs:@fo %#=
 	)]
 -
 
-&CMD_JOBS/ALL Job Global Object <JGO>=$+jobs/all:@fo %#=+jobs/select all
+&CMD_JOBS/ALL [v(JOB_GO)]=$+jobs/all:@fo %#=+jobs/select all
 -
 
-&CMD_JOBS/CATCHUP Job Global Object <JGO>=$+jobs/catchup:
+&CMD_JOBS/CATCHUP [v(JOB_GO)]=$+jobs/catchup:
 	@switch [u(%va/HAS_ACCESS,%#)]=
 		0*,{@pemit %#=Permission denied.},
 		{
@@ -1615,7 +1632,7 @@ $+jobs:@fo %#=
 		}
 -
 
-&CMD_JOBS/CLEAN Job Global Object <JGO>=
+&CMD_JOBS/CLEAN [v(JOB_GO)]=
 $+jobs/clean:
 	@switch [u(%va/HAS_ACCESS,%#)]=0*,
 	{
@@ -1626,7 +1643,7 @@ $+jobs/clean:
 	}
 -
 
-&CMD_JOBS/COMPRESS Job Global Object <JGO>=
+&CMD_JOBS/COMPRESS [v(JOB_GO)]=
 $+jobs/compress:
 	@switch 
 		[u(%va/FN_WIZONLY,%#)]
@@ -1649,7 +1666,7 @@ $+jobs/compress:
 	}
 -
 
-&CMD_JOBS/CREDITS Job Global Object <JGO>=
+&CMD_JOBS/CREDITS [v(JOB_GO)]=
 $+jobs/credits:
 	@pemit %#=
 		[u(%va/FN_HEADER,Anomaly Jobs)]%r%r
@@ -1661,7 +1678,7 @@ $+jobs/credits:
 		[u(%va/FN_FOOTER)]
 -
 
-&CMD_JOBS/DATE Job Global Object <JGO>=
+&CMD_JOBS/DATE [v(JOB_GO)]=
 $+jobs/date:
 	@switch [u(%va/HAS_ACCESS,%#)]=0*,
 	{
@@ -1677,7 +1694,7 @@ $+jobs/date:
 	}
 -	
 
-&CMD_JOBS/LIST Job Global Object <JGO>=
+&CMD_JOBS/LIST [v(JOB_GO)]=
 $+jobs/list *:
 	@switch 
 	[u(%va/HAS_ACCESS,%#)]
@@ -1704,16 +1721,16 @@ $+jobs/list *:
 	}
 -
 
-&CMD_JOBS/MINE Job Global Object <JGO>=$+jobs/mine:@fo %#=+jobs/select mine
+&CMD_JOBS/MINE [v(JOB_GO)]=$+jobs/mine:@fo %#=+jobs/select mine
 -
 
-&CMD_JOBS/NEW Job Global Object <JGO>=$+jobs/new:@fo %#=+jobs/select new
+&CMD_JOBS/NEW [v(JOB_GO)]=$+jobs/new:@fo %#=+jobs/select new
 -
 
-&CMD_JOBS/OVERDUE Job Global Object <JGO>=$+jobs/overdue:@fo %#=+jobs/select overdue
+&CMD_JOBS/OVERDUE [v(JOB_GO)]=$+jobs/overdue:@fo %#=+jobs/select overdue
 -
 
-&CMD_JOBS/PRI Job Global Object <JGO>=
+&CMD_JOBS/PRI [v(JOB_GO)]=
 $+jobs/pri:
 	@switch [u(%va/HAS_ACCESS,%#)]=0*,{
 		@pemit %#=Permission denied.
@@ -1736,7 +1753,7 @@ $+jobs/pri:
 	}
 -
 
-&CMD_JOBS/REPORTS Job Global Object <JGO>=
+&CMD_JOBS/REPORTS [v(JOB_GO)]=
 $+jobs/reports *:
 	@switch 
 	[and(u(%va/HAS_ACCESS,%#),u(%va/STATS_ACCESS,%#))]
@@ -1757,7 +1774,7 @@ $+jobs/reports *:
 	}
 -
 
-&CMD_JOBS/REPORTS2 Job Global Object <JGO>=
+&CMD_JOBS/REPORTS2 [v(JOB_GO)]=
 $+jobs/reports:
 	@switch 
 		[and(
@@ -1785,7 +1802,7 @@ $+jobs/reports:
 	}
 -
 
-&CMD_JOBS/SEARCH Job Global Object <JGO>=
+&CMD_JOBS/SEARCH [v(JOB_GO)]=
 $+jobs/search *:
 	@switch [u(%va/HAS_ACCESS,%#)]=0*,{
 		@pemit %#=Permission denied.
@@ -1812,7 +1829,7 @@ $+jobs/search *:
 	}
 -
 
-&CMD_JOBS/SELECT Job Global Object <JGO>=
+&CMD_JOBS/SELECT [v(JOB_GO)]=
 $+jobs/select *:
 	@switch 
 	[u(%va/HAS_ACCESS,%#)]
@@ -1849,7 +1866,7 @@ $+jobs/select *:
 	}
 -
 
-&CMD_JOBS/SORT Job Global Object <JGO>=
+&CMD_JOBS/SORT [v(JOB_GO)]=
 $+jobs/sort:
 	@switch [u(%va/HAS_ACCESS,%#)]=0*,{
 		@pemit %#=Permission denied.;
@@ -1865,7 +1882,7 @@ $+jobs/sort:
 	}
 -
 
-&CMD_JOBS/WHO Job Global Object <JGO>=
+&CMD_JOBS/WHO [v(JOB_GO)]=
 $+jobs/who *:
 	@switch 
 	[u(%va/HAS_ACCESS,%#)]
@@ -1903,7 +1920,7 @@ $+jobs/who *:
 	}
 -
 
-&CMD_JOBS/WHO2 Job Global Object <JGO>=
+&CMD_JOBS/WHO2 [v(JOB_GO)]=
 $+jobs/who:
 	@switch [u(%va/HAS_ACCESS,%#)]=0*,{
 		@pemit %#=Permission denied.
@@ -1912,7 +1929,7 @@ $+jobs/who:
 	}
 -
 
-&CMD_MYJOB/ADD Job Global Object <JGO>=
+&CMD_MYJOB/ADD [v(JOB_GO)]=
 $+myjob/add *=*:
 	@switch 
 		[not(haspower(%#,guest))]
@@ -1932,7 +1949,7 @@ $+myjob/add *=*:
 		}
 -
 
-&CMD_MYJOB/HELP Job Global Object <JGO>=
+&CMD_MYJOB/HELP [v(JOB_GO)]=
 $+myjob/help *:
 	@switch 
 		[setq(0,u(%va/FN_FIND-JOB,%0))]
@@ -1949,7 +1966,7 @@ $+myjob/help *:
 		}
 -
 
-&CMD_MYJOB/SUMSET Job Global Object <JGO>=
+&CMD_MYJOB/SUMSET [v(JOB_GO)]=
 $+myjob/sumset */*=*:
 	@switch 
 		[not(haspower(%#,guest))]
@@ -1984,7 +2001,7 @@ $+myjob/sumset */*=*:
 		}
 -
 
-&CMD_MYJOB/VIEW Job Global Object <JGO>=
+&CMD_MYJOB/VIEW [v(JOB_GO)]=
 $+myjob *:
 	@switch 
 		[not(haspower(%#,guest))]
@@ -2033,7 +2050,7 @@ $+myjob *:
 		}
 -
 
-&CMD_MYJOBS Job Global Object <JGO>=
+&CMD_MYJOBS [v(JOB_GO)]=
 $+myjobs:
 	@switch 
 		[haspower(%#,guest)]
@@ -2061,7 +2078,7 @@ $+myjobs:
 		}
 -
 
-&CMD_PITCH Job Global Object <JGO>=
+&CMD_PITCH [v(JOB_GO)]=
 $+pitch *=*:
 	@switch [not(haspower(%#,guest))]=0*,{
 		@pemit %#=Permission Denied.
@@ -2074,7 +2091,7 @@ $+pitch *=*:
 	}
 -
 
-&CMD_REQUEST Job Global Object <JGO>=
+&CMD_REQUEST [v(JOB_GO)]=
 $+request *=*:
 	@switch [not(haspower(%#,guest))]=0*,{
 		@pemit %#=Permission denied.
@@ -2085,7 +2102,8 @@ $+request *=*:
 		@trigger %va/TRIG_CREATE=%#,[locate(%vc,REQ,i)],2,[u(%va/fn_strtrunc,secure(%0),30)],[u(%va/fn_strtrunc,%1,get(%va/BUFFER))],,,2
 	}
 -
-&CMD_TYPO Job Global Object <JGO>=
+
+&CMD_TYPO [v(JOB_GO)]=
 $+typo *:
 	@switch [not(haspower(%#,guest))]=0*,{
 		@pemit %#=Permission denied.
@@ -2096,89 +2114,86 @@ $+typo *:
 	}
 -
 
-@cpattr %#/JOB_VA=Job Global Object <JGO>/VA
--
-
-@cpattr %#/JOB_VB=Job Global Object <JGO>/VB
--
-
-@cpattr %#/JOB_VC=Job Global Object <JGO>/VC
+@dolist VA VB VC=
+	{
+		@cpattr %#/JOB_##=[v(JOB_GO)]/##
+	}
 -
 
 think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 -
 
-@Startup Job Database <JD>=@drain me;@notify me
+@Startup [v(JOB_VA)]=@drain me;@notify me
 -
 
-&CHARGRAPH Job Database <JD>=@+-/!*ox#.X$^`~O>
+&CHARGRAPH [v(JOB_VA)]=@+-/!*ox#.X$^`~O>
 -
 
-&COLORGRAPH_1 Job Database <JD>=gG
+&COLORGRAPH_1 [v(JOB_VA)]=gG
 -
 
-&COLORGRAPH_2 Job Database <JD>=yY
+&COLORGRAPH_2 [v(JOB_VA)]=yY
 -
 
-&COLORGRAPH_3 Job Database <JD>=rR
+&COLORGRAPH_3 [v(JOB_VA)]=rR
 -
 
-&COLORGRAPH_4 Job Database <JD>=cC
+&COLORGRAPH_4 [v(JOB_VA)]=cC
 -
 
-&COLORGRAPH_5 Job Database <JD>=bB
+&COLORGRAPH_5 [v(JOB_VA)]=bB
 -
 
-&COLORGRAPH_6 Job Database <JD>=mM
+&COLORGRAPH_6 [v(JOB_VA)]=mM
 -
 
-&COLORGRAPH_7 Job Database <JD>=wW
+&COLORGRAPH_7 [v(JOB_VA)]=wW
 -
 
-&COLORGRAPH_8 Job Database <JD>=hX
+&COLORGRAPH_8 [v(JOB_VA)]=hX
 -
 
-&COLORGRAPH_9 Job Database <JD>=hC
+&COLORGRAPH_9 [v(JOB_VA)]=hC
 -
 
-&COLORGRAPH_10 Job Database <JD>=hB
+&COLORGRAPH_10 [v(JOB_VA)]=hB
 -
 
-&COLORGRAPH_11 Job Database <JD>=hR
+&COLORGRAPH_11 [v(JOB_VA)]=hR
 -
 
-&COLORGRAPH_12 Job Database <JD>=hY
+&COLORGRAPH_12 [v(JOB_VA)]=hY
 -
 
-&COLORGRAPH_13 Job Database <JD>=hG
+&COLORGRAPH_13 [v(JOB_VA)]=hG
 -
 
-&COLORGRAPH_14 Job Database <JD>=hM
+&COLORGRAPH_14 [v(JOB_VA)]=hM
 -
 
-&COLORGRAPH_15 Job Database <JD>=hW
+&COLORGRAPH_15 [v(JOB_VA)]=hW
 -
 
-&COLORGRAPH_16 Job Database <JD>=hX
+&COLORGRAPH_16 [v(JOB_VA)]=hX
 -
 
-&COLORGRAPH_17 Job Database <JD>=hC
+&COLORGRAPH_17 [v(JOB_VA)]=hC
 -
 
-&DATA_31-15 Job Database <JD>=@@@@####$$$^^^&&&**((())__+++{{}}//;;'':::""<<<>>>???,,,....aaa !!@@@@###$$$^^^&&&**(()))__++{{}}//;;''::""<<<>>???,,,....aaaab !!!!@@@@###$$$^^&&&**(())__++{{}}//;''::"""<<>>???,,,...aaaabbb ~~!!!!@@@@###$$^^^&&**(())_++{{}}/;;''::""<<>>???,,...aaaabbbbc =~~~~!!!@@@###$$^^^&&**())__+{{}//;;'::""<<>>??,,,..aaabbbbcccc ===~~~~!!!@@@###$$^^&&*(())_++{}//;'':""<<>>??,,..aaabbbbccccdd --====~~~~!!!@@##$$^^&&*(()_++{}//;'::"<<>??,,...aabbbccccdddde 0----====~~~!!!@@##$$^&&*())_+{}/;;':"<<>??,,..aabbbcccddddeeee 00000----===~~~!!@@#$$^&&*()_+{}/;':"<<>?,,..aabbcccdddeeeeefff 99990000----===~~!!@@#$^^&*()+{}/;':"<>?,..aabbccdddeeeefffffgg 888999990000---==~~!!@##$^&()_+}/':"<>?,.abbccdddeeeffffggggggh 7778888889999000--==~~!@#$^&()+};'"<?,.abbcddeeefffggggghhhhhhh 66777777778888999900--=~!@#^&(+};:<?.abcddeeffgggghhhhhiiiiiiii 566666666666777778889900-=~@$&)}'<,abdeefggghhhiiiiiijjjjjjjjjj 5555555555555555666666778890=@&}<adegghiiijjjjjjjkkkkkkkkkkkkkk 4444444444444444444444444444444llllllllllllllllllllllllllllllll 3333332222222222221111```ZYXVSOHBwusrqppoooonnnnnnnnmmmmmmmmmmm 2222211111111`````ZZZYYXWVUSQOLHEBywvutsrrqqppppoooooooonnnnnnn 1111```````ZZZZYYYXXWWVUTSRQOMKHFDBzywvuutssrrrqqqqppppppoooooo ````ZZZZZZYYYYXXXWWVVUTSRQPOMLJHGECBAyxwwvuuttssrrrrqqqqqpppppp ZZZZZYYYYXXXXWWWVVUUTSSRQPONLKJHGFDCBAzyxwwvvuuttssssrrrrqqqqqq YYYYYXXXXWWWWVVUUTTSSRQQPONMLKJHGFEDCBAzyyxwwvvuuutttssssrrrrrq YXXXXXWWWVVVVUUTTSSRRQPPONMLKJIHGFEDDCBAzzyxxwwvvvuuutttsssssrr XXWWWWVVVVUUUTTSSRRQQPPONMMLKJIHHGFEDCCBAAzyyxxwwwvvuuuuttttsss WWWVVVVUUUTTTSSSRRQQPOONNMLKKJIHHGFEEDCCBAAzzyyxxwwwvvvuuuutttt VVVVUUUUTTTSSSRRQQPPOONNMLLKJJIHHGFFEDDCBBAAzzyyyxxwwwvvvvuuuut VVUUUUTTTSSSRRRQQPPOONNMMLKKJJIHHGFFEEDDCBBAAzzzyyxxxwwwvvvvuuu UUUTTTTSSSRRRQQQPPOONNMMLLKKJJIHHGGFFEDDCCBBAAAzzyyyxxxwwwwvvvv UTTTTSSSSRRRQQPPPOONNNMMLLKKJIIHHGGFFEEDDCCBBAAAzzzyyyxxxwwwwvv TTTSSSSRRRQQQPPPOONNNMMLLKKJJIIHHGGFFEEDDDCCBBBAAzzzyyyxxxxwwww TSSSSRRRRQQQPPPOONNNMMLLLKKJJIIHHGGGFFEEDDCCCBBBAAzzzzyyyxxxxww
+&DATA_31-15 [v(JOB_VA)]=@@@@####$$$^^^&&&**((())__+++{{}}//;;'':::""<<<>>>???,,,....aaa !!@@@@###$$$^^^&&&**(()))__++{{}}//;;''::""<<<>>???,,,....aaaab !!!!@@@@###$$$^^&&&**(())__++{{}}//;''::"""<<>>???,,,...aaaabbb ~~!!!!@@@@###$$^^^&&**(())_++{{}}/;;''::""<<>>???,,...aaaabbbbc =~~~~!!!@@@###$$^^^&&**())__+{{}//;;'::""<<>>??,,,..aaabbbbcccc ===~~~~!!!@@@###$$^^&&*(())_++{}//;'':""<<>>??,,..aaabbbbccccdd --====~~~~!!!@@##$$^^&&*(()_++{}//;'::"<<>??,,...aabbbccccdddde 0----====~~~!!!@@##$$^&&*())_+{}/;;':"<<>??,,..aabbbcccddddeeee 00000----===~~~!!@@#$$^&&*()_+{}/;':"<<>?,,..aabbcccdddeeeeefff 99990000----===~~!!@@#$^^&*()+{}/;':"<>?,..aabbccdddeeeefffffgg 888999990000---==~~!!@##$^&()_+}/':"<>?,.abbccdddeeeffffggggggh 7778888889999000--==~~!@#$^&()+};'"<?,.abbcddeeefffggggghhhhhhh 66777777778888999900--=~!@#^&(+};:<?.abcddeeffgggghhhhhiiiiiiii 566666666666777778889900-=~@$&)}'<,abdeefggghhhiiiiiijjjjjjjjjj 5555555555555555666666778890=@&}<adegghiiijjjjjjjkkkkkkkkkkkkkk 4444444444444444444444444444444llllllllllllllllllllllllllllllll 3333332222222222221111```ZYXVSOHBwusrqppoooonnnnnnnnmmmmmmmmmmm 2222211111111`````ZZZYYXWVUSQOLHEBywvutsrrqqppppoooooooonnnnnnn 1111```````ZZZZYYYXXWWVUTSRQOMKHFDBzywvuutssrrrqqqqppppppoooooo ````ZZZZZZYYYYXXXWWVVUTSRQPOMLJHGECBAyxwwvuuttssrrrrqqqqqpppppp ZZZZZYYYYXXXXWWWVVUUTSSRQPONLKJHGFDCBAzyxwwvvuuttssssrrrrqqqqqq YYYYYXXXXWWWWVVUUTTSSRQQPONMLKJHGFEDCBAzyyxwwvvuuutttssssrrrrrq YXXXXXWWWVVVVUUTTSSRRQPPONMLKJIHGFEDDCBAzzyxxwwvvvuuutttsssssrr XXWWWWVVVVUUUTTSSRRQQPPONMMLKJIHHGFEDCCBAAzyyxxwwwvvuuuuttttsss WWWVVVVUUUTTTSSSRRQQPOONNMLKKJIHHGFEEDCCBAAzzyyxxwwwvvvuuuutttt VVVVUUUUTTTSSSRRQQPPOONNMLLKJJIHHGFFEDDCBBAAzzyyyxxwwwvvvvuuuut VVUUUUTTTSSSRRRQQPPOONNMMLKKJJIHHGFFEEDDCBBAAzzzyyxxxwwwvvvvuuu UUUTTTTSSSRRRQQQPPOONNMMLLKKJJIHHGGFFEDDCCBBAAAzzyyyxxxwwwwvvvv UTTTTSSSSRRRQQPPPOONNNMMLLKKJIIHHGGFFEEDDCCBBAAAzzzyyyxxxwwwwvv TTTSSSSRRRQQQPPPOONNNMMLLKKJJIIHHGGFFEEDDDCCBBBAAzzzyyyxxxxwwww TSSSSRRRRQQQPPPOONNNMMLLLKKJJIIHHGGGFFEEDDCCCBBBAAzzzzyyyxxxxww
 -
 
-&DATA_CHARS Job Database <JD>=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ`1234567890-=~!@#$^&*()_+{}/;':"<>?,.
+&DATA_CHARS [v(JOB_VA)]=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ`1234567890-=~!@#$^&*()_+{}/;':"<>?,.
 -
 #
 # This isn't used any more. Delete.
 #
-# &DATA_CHARS2 Job Database <JD>
+# &DATA_CHARS2 [v(JOB_VA)]
 
-&DISPLAY_# Job Database <JD>=[u(%va/FN_STRTRUNC,ljust(%0,default(%#/JOBSWIDTH_#,8)),default(%#/JOBSWIDTH_#,8))]
+&DISPLAY_# [v(JOB_VA)]=[u(%va/FN_STRTRUNC,ljust(%0,default(%#/JOBSWIDTH_#,8)),default(%#/JOBSWIDTH_#,8))]
 -
 
-&DISPLAY_A Job Database <JD>=
+&DISPLAY_A [v(JOB_VA)]=
 	[u(%va/FN_STRTRUNC,ljust(
 		ifelse(
 			isdbref(get(%0/ASSIGNED_TO)),
@@ -2189,13 +2204,13 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	),default(%#/JOBSWIDTH_A,16))]
 -
 
-&DISPLAY_B Job Database <JD>=[u(%va/FN_STRTRUNC,ljust(u(%va/FN_BUCKETNAME,%0),default(%#/JOBSWIDTH_B,5)),default(%#/JOBSWIDTH_B,5))]
+&DISPLAY_B [v(JOB_VA)]=[u(%va/FN_STRTRUNC,ljust(u(%va/FN_BUCKETNAME,%0),default(%#/JOBSWIDTH_B,5)),default(%#/JOBSWIDTH_B,5))]
 -
 
-&DISPLAY_C Job Database <JD>=[u(%va/FN_STRTRUNC,ljust(u(%va/FN_SHORT_DATE,convsecs(get(%0/OPENED_ON))),default(%#/JOBSWIDTH_C,8)),default(%#/JOBSWIDTH_C,8))]
+&DISPLAY_C [v(JOB_VA)]=[u(%va/FN_STRTRUNC,ljust(u(%va/FN_SHORT_DATE,convsecs(get(%0/OPENED_ON))),default(%#/JOBSWIDTH_C,8)),default(%#/JOBSWIDTH_C,8))]
 -
 
-&DISPLAY_D Job Database <JD>=
+&DISPLAY_D [v(JOB_VA)]=
 	[u(%va/FN_STRTRUNC,ljust(
 		switch(
 			get(%0/STATUS),
@@ -2215,7 +2230,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	),default(%#/JOBSWIDTH_D,8))]
 -
 
-&DISPLAY_F Job Database <JD>=
+&DISPLAY_F [v(JOB_VA)]=
 	[u(%va/FN_STRTRUNC,ljust(
 		[ifelse(u(me/IS_LOCKED,%0),ifelse(u(%va/FN_HASATTRP,%0,CHECKOUT),C,L),-)]
 		[ifelse(u(me/IS_PUBLIC,%0),M,-)]
@@ -2225,13 +2240,13 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	),default(%#/JOBSWIDTH_F,4))]
 -
 
-&DISPLAY_M Job Database <JD>=[u(%va/FN_STRTRUNC,ljust(u(%va/FN_SHORT_DATE,convsecs(get(%0/MODIFIED_ON))),default(%#/JOBSWIDTH_M,8)),default(%#/JOBSWIDTH_M,8))]
+&DISPLAY_M [v(JOB_VA)]=[u(%va/FN_STRTRUNC,ljust(u(%va/FN_SHORT_DATE,convsecs(get(%0/MODIFIED_ON))),default(%#/JOBSWIDTH_M,8)),default(%#/JOBSWIDTH_M,8))]
 -
 
-&DISPLAY_O Job Database <JD>=[u(%va/FN_STRTRUNC,ljust(name(first(get(%0/OPENED_BY))),default(%#/JOBSWIDTH_O,16)),default(%#/JOBSWIDTH_O,16))]
+&DISPLAY_O [v(JOB_VA)]=[u(%va/FN_STRTRUNC,ljust(name(first(get(%0/OPENED_BY))),default(%#/JOBSWIDTH_O,16)),default(%#/JOBSWIDTH_O,16))]
 -
 
-&DISPLAY_S Job Database <JD>=
+&DISPLAY_S [v(JOB_VA)]=
 	[u(%va/FN_STRTRUNC,center(
 		switch(
 			[u(%va/FN_HASATTRP,%0,LOCKED)][u(%va/FN_HASATTRP,%0,CHECKOUT)][get(%0/STATUS)],
@@ -2250,10 +2265,10 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	),default(%#/JOBSWIDTH_S,8))]
 -
 
-&DISPLAY_T Job Database <JD>=[u(%va/FN_STRTRUNC,ljust(mid(get(%0/TITLE),0,30),default(%#/JOBSWIDTH_T,30)),default(%#/JOBSWIDTH_T,30))]
+&DISPLAY_T [v(JOB_VA)]=[u(%va/FN_STRTRUNC,ljust(mid(get(%0/TITLE),0,30),default(%#/JOBSWIDTH_T,30)),default(%#/JOBSWIDTH_T,30))]
 -
 
-&DISPLAY_MYHEADERS Job Database <JD>=
+&DISPLAY_MYHEADERS [v(JOB_VA)]=
 	[setq(0,%0)]
 	[setq(x,
 		u(%va/FN_ITEMIZE,
@@ -2305,9 +2320,9 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 # SUPERCEDED BY <skin>_MYJOBLIST
 # THIS IS NOT CALLED ANYMORE AND SHOULD BE REMOVED
 #
-# &DISPLAY_MYJOB Job Database <JD>
+# &DISPLAY_MYJOB [v(JOB_VA)]
 
-&DISPLAY_BUCKET Job Database <JD>=
+&DISPLAY_BUCKET [v(JOB_VA)]=
 	[rjust(ansi(h,Name:),20)] [name(%q0)] 
 	[ifelse(u(%va/FN_STAFFALL,%#),%(%q0%),)] 
 	%([words(remove(children(%q0),#-1))] jobs in bucket%)%r
@@ -2398,7 +2413,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&DISPLAY_BUCKET2 Job Database <JD>=
+&DISPLAY_BUCKET2 [v(JOB_VA)]=
 	[rjust(ansi(h,Players:),20)] %(Connected players with access to this bucket)%r
 	[u(%va/fn_columns,
 		[u(%va/fn_trim,
@@ -2425,44 +2440,44 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&FIL_ACCESS Job Database <JD>=u(%va/FN_ACCESSCHECK,%0,%#)
+&FIL_ACCESS [v(JOB_VA)]=u(%va/FN_ACCESSCHECK,%0,%#)
 -
 
-&FIL_BROADCAST Job Database <JD>=ifelse(u(%va/FN_HASATTRP,%0,JOBS_SILENCE),0,u(%va/FN_ACCESSCHECK,%q0,%0))
+&FIL_BROADCAST [v(JOB_VA)]=ifelse(u(%va/FN_HASATTRP,%0,JOBS_SILENCE),0,u(%va/FN_ACCESSCHECK,%q0,%0))
 -
 
-&FIL_BUCKET Job Database <JD>=t(member(children(%1),%0))
+&FIL_BUCKET [v(JOB_VA)]=t(member(children(%1),%0))
 -
 
-&FIL_COMMENTS Job Database <JD>=t(member(get(%va/LIST_VISCOMMENTS),first(get(%q0/%0),|)))
+&FIL_COMMENTS [v(JOB_VA)]=t(member(get(%va/LIST_VISCOMMENTS),first(get(%q0/%0),|)))
 -
 #
 # Remove, unused and was buggy anyway
 #
-# &FIL_DELETE Job Database <JD>=[switch(parent(%0,%q0,1,0)]
+# &FIL_DELETE [v(JOB_VA)]=[switch(parent(%0,%q0,1,0)]
 #
 -
 
-&FIL_DUEAFTER Job Database <JD>=or(eq(default(%0/DUE_ON,0),0),gt(get(%0/DUE_ON),%1))
+&FIL_DUEAFTER [v(JOB_VA)]=or(eq(default(%0/DUE_ON,0),0),gt(get(%0/DUE_ON),%1))
 -
 
-&FIL_ESC Job Database <JD>=eq(get(%0/PRIORITY),%1)
+&FIL_ESC [v(JOB_VA)]=eq(get(%0/PRIORITY),%1)
 -
 
-&FIL_GOING Job Database <JD>=not(default(%0/GOING,0))
+&FIL_GOING [v(JOB_VA)]=not(default(%0/GOING,0))
 -
 
-&FIL_ISBUCKET Job Database <JD>=member(%vc,parent(%0))
+&FIL_ISBUCKET [v(JOB_VA)]=member(%vc,parent(%0))
 -
 
-&FIL_ISPLAYER Job Database <JD>=
+&FIL_ISPLAYER [v(JOB_VA)]=
 	or(
 			hastype(%0,player),
 			member(lcon(%vb),%0)
 	)
 -
 
-&FIL_MINE Job Database <JD>=
+&FIL_MINE [v(JOB_VA)]=
 	gt(member(
 		[switch(
 			loc(get(%0/assigned_to)),
@@ -2473,16 +2488,16 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	%#),0)
 -
 
-&FIL_NEW Job Database <JD>=u(%va/FIL_NEW0,%0)
+&FIL_NEW [v(JOB_VA)]=u(%va/FIL_NEW0,%0)
 -
 
-&FIL_NEW0 Job Database <JD>=gt(get(%0/MODIFIED_ON),get(%#/LAST_CONN))
+&FIL_NEW0 [v(JOB_VA)]=gt(get(%0/MODIFIED_ON),get(%#/LAST_CONN))
 -
 
-&FIL_NEW1 Job Database <JD>=gt(dec(get(%0/NUM_COMMENT)),last(grab(get(%0/LIST_READERS),%#|*),|))
+&FIL_NEW1 [v(JOB_VA)]=gt(dec(get(%0/NUM_COMMENT)),last(grab(get(%0/LIST_READERS),%#|*),|))
 -
 
-&FIL_NEWCOMMENTS0 Job Database <JD>=
+&FIL_NEWCOMMENTS0 [v(JOB_VA)]=
 	and(
 		gt(
 			extract(get(%q0/%0),2,1,|),
@@ -2498,13 +2513,13 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&FIL_NEWCOMMENTS1 Job Database <JD>=gt(last(%0,_),last(grab(get(%q0/LIST_READERS),%#|*),|))
+&FIL_NEWCOMMENTS1 [v(JOB_VA)]=gt(last(%0,_),last(grab(get(%q0/LIST_READERS),%#|*),|))
 -
 
-&FIL_NOSPAM Job Database <JD>=not(u(%va/FN_HASATTR,%0,JOBS_NOSPAM))
+&FIL_NOSPAM [v(JOB_VA)]=not(u(%va/FN_HASATTR,%0,JOBS_NOSPAM))
 -
 
-&FIL_NOTPLAYER Job Database <JD>=
+&FIL_NOTPLAYER [v(JOB_VA)]=
 	not(
 		or(
 			hastype(%0,player),
@@ -2513,22 +2528,22 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&FIL_OVERDUE Job Database <JD>=ifelse(get(%0/DUE_ON),gt(secs(),get(%0/DUE_ON)),0)
+&FIL_OVERDUE [v(JOB_VA)]=ifelse(get(%0/DUE_ON),gt(secs(),get(%0/DUE_ON)),0)
 -
 
-&FIL_SOURCE Job Database <JD>=t(member(get(%0/OPENED_BY),%1))
+&FIL_SOURCE [v(JOB_VA)]=t(member(get(%0/OPENED_BY),%1))
 -
 
-&FIL_STATUS Job Database <JD>=eq(get(%0/STATUS),%1)
+&FIL_STATUS [v(JOB_VA)]=eq(get(%0/STATUS),%1)
 -
 
-&FIL_SEARCH Job Database <JD>=t(words(grepi(%0,*,%1)))
+&FIL_SEARCH [v(JOB_VA)]=t(words(grepi(%0,*,%1)))
 -
 
-&FIL_WHO Job Database <JD>=strmatch(get(%0/ASSIGNED_TO),%1)
+&FIL_WHO [v(JOB_VA)]=strmatch(get(%0/ASSIGNED_TO),%1)
 -
 
-&FN_ACCESSCHECK Job Database <JD>=
+&FN_ACCESSCHECK [v(JOB_VA)]=
 	and(
 		or(
 			u(%va/FN_WIZONLY,%1),
@@ -2544,7 +2559,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&FN_ADDSTAT Job Database <JD>=
+&FN_ADDSTAT [v(JOB_VA)]=
 	[setq(x,
 		ifelse(
 			u(%va/FN_HASATTR,%1,LIST_STATS),
@@ -2568,7 +2583,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&FN_ADDSTAT_ART Job Database <JD>=
+&FN_ADDSTAT_ART [v(JOB_VA)]=
 	set(%0,
 		STAT_ART:[add(
 			first(default(%0/STAT_ART,0 0)),
@@ -2583,9 +2598,9 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 #
 # Not used any more!
 #
-# &FN_ANSIFY Job Database <JD>
+# &FN_ANSIFY [v(JOB_VA)]
 
-&FN_ART Job Database <JD>=
+&FN_ART [v(JOB_VA)]=
 	u(%va/FN_TIME,
 		round(
 			fdiv(
@@ -2597,16 +2612,16 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&FN_ASSEMBLEPIE Job Database <JD>=
+&FN_ASSEMBLEPIE [v(JOB_VA)]=
 	[setq(1,%1)]
 	[setq(0,0)]
 	[map(%va/MAP_PIEDATA,%0,switch(%2,,%b,%2),|)]
 -
 
-&FN_BANNER Job Database <JD>=u(%va/FN_SKIN,BANNER,%0,%1,%2,%3)
+&FN_BANNER [v(JOB_VA)]=u(%va/FN_SKIN,BANNER,%0,%1,%2,%3)
 -
 
-&FN_BARGRAPH Job Database <JD>=
+&FN_BARGRAPH [v(JOB_VA)]=
 	[setq(4,ifelse(%5,%5,%B))]
 	[setq(5,ifelse(%2,%2,2))]
 	[setq(6,ifelse(%3,ifelse(gt(%3,16),16,%3),1))]
@@ -2638,16 +2653,16 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[repeat(-,dec(add(mul(words(%0,%q4),%q5),words(%0,%q4))))]
 -
 
-&FN_BREAK Job Database <JD>=u(%va/FN_SKIN,BREAK,%0,%1,%2,%3)
+&FN_BREAK [v(JOB_VA)]=u(%va/FN_SKIN,BREAK,%0,%1,%2,%3)
 -
 
-&FN_BUCKETHEADER Job Database <JD>=u(%va/FN_SKIN,BUCKETHEADER,%0,%1,%2,%3)
+&FN_BUCKETHEADER [v(JOB_VA)]=u(%va/FN_SKIN,BUCKETHEADER,%0,%1,%2,%3)
 -
 
-&FN_BUCKETLIST Job Database <JD>=u(%va/FN_SKIN,BUCKETLIST,%0,%1,%2,%3)
+&FN_BUCKETLIST [v(JOB_VA)]=u(%va/FN_SKIN,BUCKETLIST,%0,%1,%2,%3)
 -
 
-&FN_BUCKETNAME Job Database <JD>=
+&FN_BUCKETNAME [v(JOB_VA)]=
 	ifelse(
 		get(%0/GOING),
 			GOING,
@@ -2659,13 +2674,13 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&FN_CLEANFIND Job Database <JD>=
+&FN_CLEANFIND [v(JOB_VA)]=
 	t(words(
 		filter(%va/FIL_NOTPLAYER,get(%0/%1))
 	))
 -
 
-&FN_CLEANFIX Job Database <JD>=
+&FN_CLEANFIX [v(JOB_VA)]=
 	[setq(0,filter(%va/FIL_ISPLAYER,get(%0/%1)))]
 	[ifelse(
 		words(%q0),
@@ -2674,7 +2689,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&FN_COLORPIE Job Database <JD>=
+&FN_COLORPIE [v(JOB_VA)]=
 	setq(0,u(fn_equalizepie,%1,%2))
 	[setq(p,%0)]
 	[setq(1,
@@ -2691,7 +2706,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	%qP
 -
 
-&FN_COORD2ANG Job Database <JD>=
+&FN_COORD2ANG [v(JOB_VA)]=
 	switch(
 		%0:%1,
 		-*:-*,add(180,atan(fdiv(%1,%0),deg))
@@ -2701,7 +2716,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&FN_COLUMNS Job Database <JD>=
+&FN_COLUMNS [v(JOB_VA)]=
 	switch(
 		first(version()),
 		RhostMUSH,[columns(%0,min(sub(79,ifelse(gt(%3,78),1,%3)),%1),div(sub(79,ifelse(gt(%3,78),1,%3)),%1),l,,,ifelse(gt(words(%3),0),space(%3)),,,1,%2)],
@@ -2710,7 +2725,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&FN_CUTPIE Job Database <JD>=
+&FN_CUTPIE [v(JOB_VA)]=
 	setq(0,inc(%2))
 	[setq(1,fdiv(%1,%2))]
 	[setq(2,power(%3,2))]
@@ -2728,7 +2743,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&FN_DATECONV Job Database <JD>=
+&FN_DATECONV [v(JOB_VA)]=
 	switch(words(%0,/),3,
 		convtime(XXX 
 			[switch(
@@ -2743,7 +2758,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&FOLD_DATECONV Job Database <JD>=
+&FOLD_DATECONV [v(JOB_VA)]=
 	add(%0,switch(%1,
 		*d*,mul(86400,before(%1,d)),
 		*h*,mul(3600,before(%1,h)),
@@ -2755,14 +2770,14 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 
 #
 # These were temporarily in 5.2 and should be removed
-# &FN_EASYPIE_PENN Job Database <JD>
-# &FN_EASYPIE_TINY Job Database <JD>
-# &PENN_PIE Job Database <JD>
-# &PENN10_PIE Job Database <JD>
-# &PENN12_PIE Job Database <JD>
+# &FN_EASYPIE_PENN [v(JOB_VA)]
+# &FN_EASYPIE_TINY [v(JOB_VA)]
+# &PENN_PIE [v(JOB_VA)]
+# &PENN10_PIE [v(JOB_VA)]
+# &PENN12_PIE [v(JOB_VA)]
 #
 
-&FN_EASYPIE Job Database <JD>=
+&FN_EASYPIE [v(JOB_VA)]=
 	edit(u(%va/FN_PIELEGEND,
 		u(%va/FN_COLORPIE,
 			u(%va/FN_CUTPIE,foreach(%va/FOREACH_BRACKET,v(DATA_31-15)),31,15,%0),
@@ -2773,13 +2788,13 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	%2,%3),|,%r)
 -
 
-&FN_EQUALIZEPIE Job Database <JD>=
+&FN_EQUALIZEPIE [v(JOB_VA)]=
 	setq(0,u(FN_LADD,map(%va/MAP_EQUALIZEPIE,%0,%1),%1))
 	[setq(1,strlen(v(DATA_CHARS)))]
 	[map(MAP_EQUALIZEPIE2,%0,%1)]
 -
 
-&FN_FIND-BUCKET Job Database <JD>=
+&FN_FIND-BUCKET [v(JOB_VA)]=
 	localize(ifelse(
 		strmatch(name(setr(0,locate(%vc,%0,i))),%0),
 		%q0,
@@ -2787,7 +2802,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	))
 -
 
-&FN_FIND-JGROUP Job Database <JD>=
+&FN_FIND-JGROUP [v(JOB_VA)]=
 	localize(ifelse(
 		strmatch(name(setr(0,locate(%vb,%0,i))),%0),
 		%q0,
@@ -2795,7 +2810,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	))
 -
 
-&FN_FIND-JOB Job Database <JD>=
+&FN_FIND-JOB [v(JOB_VA)]=
 	localize(ifelse(
 		strmatch(name(setr(0,locate(%va,Job %0,i))),Job %0),
 		%q0,
@@ -2803,20 +2818,20 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	))
 -
 
-&FN_FLAG Job Database <JD>=[ansi(h,%[)][ansi(switch(%1,,hy,%1),%0)][ansi(h,%])]
+&FN_FLAG [v(JOB_VA)]=[ansi(h,%[)][ansi(switch(%1,,hy,%1),%0)][ansi(h,%])]
 -
 
-&FN_FLAGS Job Database <JD>=u(%va/FN_SKIN,FLAGS,%0,%1,%2,%3)
+&FN_FLAGS [v(JOB_VA)]=u(%va/FN_SKIN,FLAGS,%0,%1,%2,%3)
 -
 
-&FN_FLEXWIDTH Job Database <JD>=
+&FN_FLEXWIDTH [v(JOB_VA)]=
 	add(%0,switch(default(%#/JOBSWIDTH,[width(%#)]),#-1*,0,sub(default(%#/JOBSWIDTH,width(%#)),80)))
 -
 
-&FN_FOOTER Job Database <JD>=u(%va/FN_SKIN,FOOTER,%0,%1,%2,%3)
+&FN_FOOTER [v(JOB_VA)]=u(%va/FN_SKIN,FOOTER,%0,%1,%2,%3)
 -
 
-&FN_GENDATA Job Database <JD>=
+&FN_GENDATA [v(JOB_VA)]=
 	setq(0,%0)
 	[setq(z,fdiv(inc(shl(%1,1)),inc(shl(%0,1))))]
 	[setq(9,fdiv(dec(setr(m,strlen(setr(8,v(DATA_CHARS))))),360))]
@@ -2824,15 +2839,15 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[map(map_gendata,lnum(-%1,%1))]
 -
 
-&FN_HASATTR Job Database <JD>=
+&FN_HASATTR [v(JOB_VA)]=
 	switch(first(version()),PennMUSH,hasattrval(%0,%1),hasattr(%0,%1))
 -
 
-&FN_HASATTRP Job Database <JD>=
+&FN_HASATTRP [v(JOB_VA)]=
 	switch(first(version()),PennMUSH,hasattrpval(%0,%1),hasattrp(%0,%1))
 -
 
-&FN_HEADER Job Database <JD>=u(%va/FN_SKIN,HEADER,%0,%1,%2,%3)
+&FN_HEADER [v(JOB_VA)]=u(%va/FN_SKIN,HEADER,%0,%1,%2,%3)
 -
 
 #
@@ -2840,7 +2855,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 # Converts Infix: (A|B)&!(C|D) to RPN: A B | C D | ! &
 #
 
-&FN_INFIX2POSTFIX Job Database <JD>=
+&FN_INFIX2POSTFIX [v(JOB_VA)]=
 	[u(%va/FN_S-INIT)]
 	[setq(v,map(%va/MAP_PARAMS,lattr(%va/SEL_*)))]
 	[u(%va/FN_TRIM,squish(
@@ -2853,10 +2868,10 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	))]
 -
 
-&FN_ISNEW Job Database <JD>=u(FIL_NEW[default(%1/JOBSN,0)],%0)
+&FN_ISNEW [v(JOB_VA)]=u(FIL_NEW[default(%1/JOBSN,0)],%0)
 -
 
-&FN_ITEMIZE Job Database <JD>=
+&FN_ITEMIZE [v(JOB_VA)]=
 	localize(switch(
 		[setr(0,[itemize(%0,%1)])],
 		#-1*,switch(
@@ -2867,7 +2882,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	))
 -
 
-&FN_JGROUPMEMBERS Job Database <JD>=
+&FN_JGROUPMEMBERS [v(JOB_VA)]=
 	switch(
 		first(version()),
 		PennMUSH,lsearch(all,eplayers,\[u(%0/ISMEMBER,##)\]),
@@ -2875,23 +2890,23 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&FN_JOBLIST Job Database <JD>=ifelse(t(%0),u(%va/FN_SKIN,JOBLIST,%0,%1,%2,%3),)
+&FN_JOBLIST [v(JOB_VA)]=ifelse(t(%0),u(%va/FN_SKIN,JOBLIST,%0,%1,%2,%3),)
 -
 
-&FN_JOBSHEADER Job Database <JD>=u(%va/FN_SKIN,JOBSHEADER,%0,%1,%2,%3)
+&FN_JOBSHEADER [v(JOB_VA)]=u(%va/FN_SKIN,JOBSHEADER,%0,%1,%2,%3)
 -
 
-&FN_LADD Job Database <JD>=
+&FN_LADD [v(JOB_VA)]=
   switch([ladd(%0,%1)],
   	#-1*,lmath(add,%0,%1),
   	ladd(%0,%1)
   )
 -
 
-&FN_MAXWIDTH Job Database <JD>=last(sort(map(map_maxwidth,%0,|,%b),n))
+&FN_MAXWIDTH [v(JOB_VA)]=last(sort(map(map_maxwidth,%0,|,%b),n))
 -
 
-&FN_MONITORCHECK Job Database <JD>=
+&FN_MONITORCHECK [v(JOB_VA)]=
 	and(
 		or(
 			u(%va/FN_ACCESSCHECK,%0,%1),
@@ -2908,44 +2923,44 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&FN_MYBANNER Job Database <JD>=u(%va/FN_SKIN,MYBANNER,%0,%1,%2,%3)
+&FN_MYBANNER [v(JOB_VA)]=u(%va/FN_SKIN,MYBANNER,%0,%1,%2,%3)
 -
 
-&FN_MYJOBLIST Job Database <JD>=ifelse(t(%0),u(%va/FN_SKIN,MYJOBLIST,%0,%1,%2,%3),)
+&FN_MYJOBLIST [v(JOB_VA)]=ifelse(t(%0),u(%va/FN_SKIN,MYJOBLIST,%0,%1,%2,%3),)
 -
 
-&FN_MYJOBSHEADER Job Database <JD>=u(%va/FN_SKIN,MYJOBSHEADER,%0,%1,%2,%3)
+&FN_MYJOBSHEADER [v(JOB_VA)]=u(%va/FN_SKIN,MYJOBSHEADER,%0,%1,%2,%3)
 -
 
-&FN_MYSUMMARY Job Database <JD>=u(%va/FN_SKIN,MYSUMMARY,%0,%1,%2,%3)
+&FN_MYSUMMARY [v(JOB_VA)]=u(%va/FN_SKIN,MYSUMMARY,%0,%1,%2,%3)
 -
 
 #
 # No longer used
 #
-# &FN_NEW_JOBS Job Database <JD>
+# &FN_NEW_JOBS [v(JOB_VA)]
 #
-# &FN_PACK Job Database <JD>=
+# &FN_PACK [v(JOB_VA)]=
 #
 -
 
-&FN_PCT Job Database <JD>=%([mul(round(fdiv(%0,ifelse(t(lcon(%va)),words(lcon(%va)),0)),2),100)]%%%)
+&FN_PCT [v(JOB_VA)]=%([mul(round(fdiv(%0,ifelse(t(lcon(%va)),words(lcon(%va)),0)),2),100)]%%%)
 -
 
-&FN_PIEESCAPE Job Database <JD>=case(ord(%0),92,%%%\,91,%%%[,93,%%%],37,%%%%,%0)
+&FN_PIEESCAPE [v(JOB_VA)]=case(ord(%0),92,%%%\,91,%%%[,93,%%%],37,%%%%,%0)
 -
 
-&FN_PIELEGEND Job Database <JD>=
+&FN_PIELEGEND [v(JOB_VA)]=
 	[setq(d,inc(u(fn_maxwidth,%0)))]
 	[setq(n,%0[repeat(|,max(0,sub(setr(a,add(words(%1,%2),%3)),setr(b,words(%0,|)))))])]
 	[setq(m,repeat(|,%3)[edit(%1,ifelse(%2,%2,%b),|)][repeat(|,max(0,sub(%qb,%qa)))])]
 	[map(map_pielegend,lnum(1,words(%qm,|)),%b,|)]
 -
 
-&FN_PLAYERLIST Job Database <JD>=u(%va/FN_ITEMIZE,map(MAP_NAME,get(%0/OPENED_BY),%b,|),|)
+&FN_PLAYERLIST [v(JOB_VA)]=u(%va/FN_ITEMIZE,map(MAP_NAME,get(%0/OPENED_BY),%b,|),|)
 -
 
-&FN_PRETTY Job Database <JD>=
+&FN_PRETTY [v(JOB_VA)]=
 	switch(
 		words(%0,switch(%1,,%b,%1)),
 		0,%0,
@@ -2958,7 +2973,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&FN_READERS Job Database <JD>=
+&FN_READERS [v(JOB_VA)]=
 	[set(%0,LIST_READERS:
 		[setunion(
 			setdiff(get(%0/LIST_READERS),grab(get(%0/LIST_READERS),%1|*)),
@@ -2967,39 +2982,39 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&FN_READJOB Job Database <JD>=u(%va/FN_SKIN,READ,%0,%1,%2,%3)
+&FN_READJOB [v(JOB_VA)]=u(%va/FN_SKIN,READ,%0,%1,%2,%3)
 -
 
-&FN_ROTATESTR Job Database <JD>=mid(%0,%1,3999)[mid(%0,0,%1)]
+&FN_ROTATESTR [v(JOB_VA)]=mid(%0,%1,3999)[mid(%0,0,%1)]
 -
 
-&FN_S-INIT Job Database <JD>=setq(S,)
+&FN_S-INIT [v(JOB_VA)]=setq(S,)
 -
 
-&FN_S-PUSH Job Database <JD>=setq(S,%0`%qS)
+&FN_S-PUSH [v(JOB_VA)]=setq(S,%0`%qS)
 -
 
-&FN_S-POP Job Database <JD>=[first(%qS,`)][setq(S,rest(%qS,`))]
+&FN_S-POP [v(JOB_VA)]=[first(%qS,`)][setq(S,rest(%qS,`))]
 -
 
-&FN_S-PEEK Job Database <JD>=first(%qS,`)
+&FN_S-PEEK [v(JOB_VA)]=first(%qS,`)
 -
 
-&FN_S-POP-BINARY Job Database <JD>=
+&FN_S-POP-BINARY [v(JOB_VA)]=
 	switch(1,
 		t(match(OR AND,u(fn_s-peek))),
 		[u(fn_s-pop)]%B[u(fn_s-pop-binary)]
 	)
 -
 
-&FN_S-POP-UNARY Job Database <JD>=
+&FN_S-POP-UNARY [v(JOB_VA)]=
 	switch(1,
 		t(match(NOT,u(fn_s-peek))),
 		[u(fn_s-pop)]%B[u(fn_s-pop-unary)]
 	)
 -
 
-&FN_SHORT_DATE Job Database <JD>=
+&FN_SHORT_DATE [v(JOB_VA)]=
 	[switch(
 		extract(%0,2,1),
 		Jan,01,
@@ -3020,7 +3035,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[mid(last(%0),2,2)]
 -
 
-&FN_SKIN Job Database <JD>=
+&FN_SKIN [v(JOB_VA)]=
 	[setq(z,default(%#/JOBSKIN,DEFAULT))]
 	[ifelse(
 		and(u(FN_HASATTR,me,%qz_SKIN),u(FN_HASATTR,me,%qz_%0)),
@@ -3029,17 +3044,17 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&FN_STAFFSUM Job Database <JD>=u(FN_SKIN,STAFFSUM,%0,%1,%2,%3)
+&FN_STAFFSUM [v(JOB_VA)]=u(FN_SKIN,STAFFSUM,%0,%1,%2,%3)
 -
 
-&FN_STRTRUNC Job Database <JD>=
+&FN_STRTRUNC [v(JOB_VA)]=
 	localize(switch([setr(0,[strtrunc(%0,%1)])],#-1*,left(%0,%1),%q0))
 -
 
-&FN_SUMMARY Job Database <JD>=u(FN_SKIN,SUMMARY,%0,%1,%2,%3)
+&FN_SUMMARY [v(JOB_VA)]=u(FN_SKIN,SUMMARY,%0,%1,%2,%3)
 -
 
-&FN_TIME Job Database <JD>=
+&FN_TIME [v(JOB_VA)]=
 	localize(
 		[setq(2,mod(%0,86400))]
 		[rjust([div(%0,86400)],2,0)]:
@@ -3049,10 +3064,10 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&FN_TOKENLIST Job Database <JD>=u(fn_trim,squish(foreach(FN_TOKENPARSE,%0)))
+&FN_TOKENLIST [v(JOB_VA)]=u(fn_trim,squish(foreach(FN_TOKENPARSE,%0)))
 -
 
-&FN_TOKENPARSE Job Database <JD>=
+&FN_TOKENPARSE [v(JOB_VA)]=
 	switch(%0,
 		",setq(Q,switch(%qQ,1,0,1)),
 		%B,switch(%qQ,1,~,%B),
@@ -3065,83 +3080,83 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&FN_TRIM Job Database <JD>=
+&FN_TRIM [v(JOB_VA)]=
 	switch(first(version()),PennMUSH,trimtiny(%0,%1,%2),trim(%0,%1,%2))
 -
 
-&FOLD_ADD Job Database <JD>=add(%0,%1)
+&FOLD_ADD [v(JOB_VA)]=add(%0,%1)
 -
 
-&FOREACH_BRACKET Job Database <JD>=\[%0
+&FOREACH_BRACKET [v(JOB_VA)]=\[%0
 -
 
-&FOREACH_COLORPIE Job Database <JD>=setq(p,edit(%qp,%[%0,%]))
+&FOREACH_COLORPIE [v(JOB_VA)]=setq(p,edit(%qp,%[%0,%]))
 -
 
-&HEADER_# Job Database <JD>=u(FN_STRTRUNC,ljust(DB#,default(%#/JOBSWIDTH_#,8)),default(%#/JOBSWIDTH_#,8))
+&HEADER_# [v(JOB_VA)]=u(FN_STRTRUNC,ljust(DB#,default(%#/JOBSWIDTH_#,8)),default(%#/JOBSWIDTH_#,8))
 -
 
-&HEADER_A Job Database <JD>=u(FN_STRTRUNC,ljust(Assigned To,default(%#/JOBSWIDTH_A,16)),default(%#/JOBSWIDTH_A,16))
+&HEADER_A [v(JOB_VA)]=u(FN_STRTRUNC,ljust(Assigned To,default(%#/JOBSWIDTH_A,16)),default(%#/JOBSWIDTH_A,16))
 -
 
-&HEADER_B Job Database <JD>=u(FN_STRTRUNC,ljust(Type,default(%#/JOBSWIDTH_B,5)),default(%#/JOBSWIDTH_B,5))
+&HEADER_B [v(JOB_VA)]=u(FN_STRTRUNC,ljust(Type,default(%#/JOBSWIDTH_B,5)),default(%#/JOBSWIDTH_B,5))
 -
 
-&HEADER_C Job Database <JD>=u(FN_STRTRUNC,ljust(Opened,default(%#/JOBSWIDTH_C,8)),default(%#/JOBSWIDTH_C,8))
+&HEADER_C [v(JOB_VA)]=u(FN_STRTRUNC,ljust(Opened,default(%#/JOBSWIDTH_C,8)),default(%#/JOBSWIDTH_C,8))
 -
 
-&HEADER_D Job Database <JD>=u(FN_STRTRUNC,ljust(Due On,default(%#/JOBSWIDTH_D,8)),default(%#/JOBSWIDTH_D,8))
+&HEADER_D [v(JOB_VA)]=u(FN_STRTRUNC,ljust(Due On,default(%#/JOBSWIDTH_D,8)),default(%#/JOBSWIDTH_D,8))
 -
 
-&HEADER_F Job Database <JD>=u(FN_STRTRUNC,ljust(Flag,default(%#/JOBSWIDTH_F,4)),default(%#/JOBSWIDTH_F,4))
+&HEADER_F [v(JOB_VA)]=u(FN_STRTRUNC,ljust(Flag,default(%#/JOBSWIDTH_F,4)),default(%#/JOBSWIDTH_F,4))
 -
 
-&HEADER_M Job Database <JD>=u(FN_STRTRUNC,ljust(Modified,default(%#/JOBSWIDTH_M,8)),default(%#/JOBSWIDTH_M,8))
+&HEADER_M [v(JOB_VA)]=u(FN_STRTRUNC,ljust(Modified,default(%#/JOBSWIDTH_M,8)),default(%#/JOBSWIDTH_M,8))
 -
 
-&HEADER_O Job Database <JD>=u(FN_STRTRUNC,ljust(Opened By,default(%#/JOBSWIDTH_O,16)),default(%#/JOBSWIDTH_O,16))
+&HEADER_O [v(JOB_VA)]=u(FN_STRTRUNC,ljust(Opened By,default(%#/JOBSWIDTH_O,16)),default(%#/JOBSWIDTH_O,16))
 -
 
-&HEADER_S Job Database <JD>=u(FN_STRTRUNC,ljust(Status,default(%#/JOBSWIDTH_S,8)),default(%#/JOBSWIDTH_S,8))
+&HEADER_S [v(JOB_VA)]=u(FN_STRTRUNC,ljust(Status,default(%#/JOBSWIDTH_S,8)),default(%#/JOBSWIDTH_S,8))
 -
 
-&HEADER_T Job Database <JD>=u(FN_STRTRUNC,ljust(Title,default(%#/JOBSWIDTH_T,30)),default(%#/JOBSWIDTH_T,30))
+&HEADER_T [v(JOB_VA)]=u(FN_STRTRUNC,ljust(Title,default(%#/JOBSWIDTH_T,30)),default(%#/JOBSWIDTH_T,30))
 -
 
-&IS_HIDDEN Job Database <JD>=udefault(%0/HIDDEN,0)
+&IS_HIDDEN [v(JOB_VA)]=udefault(%0/HIDDEN,0)
 -
 
-&IS_LOCKED Job Database <JD>=ifelse(u(%va/FN_HASATTRP,%0,CHECKOUT),switch(first(get(%0/CHECKOUT)),%1,0,1),udefault(%0/LOCKED,0))
+&IS_LOCKED [v(JOB_VA)]=ifelse(u(%va/FN_HASATTRP,%0,CHECKOUT),switch(first(get(%0/CHECKOUT)),%1,0,1),udefault(%0/LOCKED,0))
 -
 #
 # Remove, unused, and should use hastype anyway
 #
-# &IS_PLAYER Job Database <JD>=switch(type(%0),PLAYER,%0,)
+# &IS_PLAYER [v(JOB_VA)]=switch(type(%0),PLAYER,%0,)
 #
 -
 
-&IS_PUBLIC Job Database <JD>=udefault(%0/PUBLIC,0)
+&IS_PUBLIC [v(JOB_VA)]=udefault(%0/PUBLIC,0)
 -
 
-&IS_PUBLISHED Job Database <JD>=udefault(%0/PUBLISH,0)
+&IS_PUBLISHED [v(JOB_VA)]=udefault(%0/PUBLISH,0)
 -
 
-&IS_SUMMARY Job Database <JD>=u(%va/FN_HASATTRP,%0,SUMMARY)
+&IS_SUMMARY [v(JOB_VA)]=u(%va/FN_HASATTRP,%0,SUMMARY)
 -
 
-&IS_TAGGED Job Database <JD>=t(words(get(%0/TAGGED_FOR)))
+&IS_TAGGED [v(JOB_VA)]=t(words(get(%0/TAGGED_FOR)))
 -
 
-&IS_TRANSPARENT Job Database <JD>=u(%va/FN_HASATTRP,%0,TRANSPARENT)
+&IS_TRANSPARENT [v(JOB_VA)]=u(%va/FN_HASATTRP,%0,TRANSPARENT)
 -
 
-&JOBS_DEFAULT Job Database <JD>=BTDAS
+&JOBS_DEFAULT [v(JOB_VA)]=BTDAS
 -
 
-&JOBS_HEADER Job Database <JD>=ulocal(%va/JOBS_HEADER2,%0)
+&JOBS_HEADER [v(JOB_VA)]=ulocal(%va/JOBS_HEADER2,%0)
 -
 
-&JOBS_HEADER2 Job Database <JD>=
+&JOBS_HEADER2 [v(JOB_VA)]=
 	[u(FN_HEADER)]%r
 	[setq(1,
 		[secure(
@@ -3162,10 +3177,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[u(FN_BREAK)]
 -
 
-&JOBS_NUM Job Database <JD>=1
--
-
-&LIST_ACTIONS Job Database <JD>=
+&LIST_ACTIONS [v(JOB_VA)]=
 	ADD Player input|
 	ASN Assignment|
 	CKI Check In|
@@ -3191,24 +3203,24 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	DEL +job/delete
 -
 
-&LIST_BADATTR Job Database <JD>=
+&LIST_BADATTR [v(JOB_VA)]=
 	Created Modified ACCESS Desc [lattr(%0/ACCESS_*)] [lattr(%0/ERROR_*)] [lattr(%0/PROCESS_*)] LIST_STATS STAT_ART TURNAROUND
 -
 
-&LIST_VISCOMMENTS Job Database <JD>=ADD CRE COM MAI APR DEL DNY
+&LIST_VISCOMMENTS [v(JOB_VA)]=ADD CRE COM MAI APR DEL DNY
 -
 
-&MAP_ACTIONS Job Database <JD>=rest(%0,|)
+&MAP_ACTIONS [v(JOB_VA)]=rest(%0,|)
 -
 
-&MAP_ACTIONS2 Job Database <JD>=first(%0,|)
+&MAP_ACTIONS2 [v(JOB_VA)]=first(%0,|)
 -
 #
 # Not used anymore!
 #
-# &MAP_ANSIFY Job Database <JD>=%%x%0
+# &MAP_ANSIFY [v(JOB_VA)]=%%x%0
 
-&MAP_ARTSGRAPH Job Database <JD>=
+&MAP_ARTSGRAPH [v(JOB_VA)]=
 	[setq(0,
 		iter(
 			sortby(%va/SORTBY_NAME,lcon(%vc)),
@@ -3217,7 +3229,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]%q0
 -
 
-&MAP_COLORPIE Job Database <JD>=
+&MAP_COLORPIE [v(JOB_VA)]=
 	foreach(
 		foreach_colorpie,
 		mid(%q1,0,setr(9,last(%0,:)))
@@ -3245,16 +3257,16 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[setq(1,mid(%q1,%q9,256))]
 -
 
-&MAP_EASYPIE Job Database <JD>=extract(%0,1,switch(%0,:*,3,2),:)
+&MAP_EASYPIE [v(JOB_VA)]=extract(%0,1,switch(%0,:*,3,2),:)
 -
 
-&MAP_EASYPIE2 Job Database <JD>=ldelete(%0,switch(%0,:*,3,2),:)
+&MAP_EASYPIE2 [v(JOB_VA)]=ldelete(%0,switch(%0,:*,3,2),:)
 -
 
-&MAP_EQUALIZEPIE Job Database <JD>=last(%0,:)
+&MAP_EQUALIZEPIE [v(JOB_VA)]=last(%0,:)
 -
 
-&MAP_EQUALIZEPIE2 Job Database <JD>=
+&MAP_EQUALIZEPIE2 [v(JOB_VA)]=
 	revwords(
 		setr(8,
 			round(
@@ -3274,15 +3286,15 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	:)
 -
 
-&MAP_GENDATA Job Database <JD>=
+&MAP_GENDATA [v(JOB_VA)]=
 	setq(1,%0)%[
 	[map(%va/map_gendata2,lnum(-%q0,%q0),,%[)]
 -
 
-&MAP_GENDATA2 Job Database <JD>=mid(%q8,mod(round(mul(add(u(%va/fn_coord2ang,%0,%q1),%qs),%q9),0),%qm),1)
+&MAP_GENDATA2 [v(JOB_VA)]=mid(%q8,mod(round(mul(add(u(%va/fn_coord2ang,%0,%q1),%qs),%q9),0),%qm),1)
 -
 
-&MAP_GRAPH Job Database <JD>=
+&MAP_GRAPH [v(JOB_VA)]=
 	[setq(9,
 		ifelse(
 			gt(inc(%q9),%q6),
@@ -3297,7 +3309,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&MAP_INFIX2POSTFIX Job Database <JD>=
+&MAP_INFIX2POSTFIX [v(JOB_VA)]=
 	switch(1,
 		t(match(%qv,first(%0,=))),[%0]%B[u(%va/FN_S-POP-UNARY)],
 		t(match(OR AND,%0)),[u(%va/FN_S-POP-BINARY)][u(%va/FN_S-PUSH,%0)],
@@ -3310,33 +3322,33 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&MAP_ISPLAYER Job Database <JD>=isdbref(pmatch(%0))
+&MAP_ISPLAYER [v(JOB_VA)]=isdbref(pmatch(%0))
 -
 
-&MAP_JGROUP Job Database <JD>=
+&MAP_JGROUP [v(JOB_VA)]=
 	switch(%0,
 		+*,u(%va/FN_JGROUPMEMBERS,u(%va/FN_FIND-JGROUP,%0)),
 		pmatch(%0)
 	)
 -
 
-&MAP_MAXWIDTH Job Database <JD>=strlen(%0)
+&MAP_MAXWIDTH [v(JOB_VA)]=strlen(%0)
 -
 
-&MAP_NAME Job Database <JD>=name(%0)
+&MAP_NAME [v(JOB_VA)]=name(%0)
 -
 #
 # Remove, unused
 #
-# &MAP_NAME2 Job Database <JD>=name(*%0)
+# &MAP_NAME2 [v(JOB_VA)]=name(*%0)
 #
-# &MAP_NEW Job Database <JD>=[u(fn_pack,after(%0,#))]:[u(fn_pack,u(%0/NUM_COMMENT))]
+# &MAP_NEW [v(JOB_VA)]=[u(fn_pack,after(%0,#))]:[u(fn_pack,u(%0/NUM_COMMENT))]
 #
 
-&MAP_PARAMS Job Database <JD>=lcstr(rest(%0,_))
+&MAP_PARAMS [v(JOB_VA)]=lcstr(rest(%0,_))
 -
 
-&MAP_PARSESTACK Job Database <JD>=
+&MAP_PARSESTACK [v(JOB_VA)]=
 	switch([setr(2,first(%0,=))][setq(a,edit(rest(%0,=),~,%B))],
 		OR,u(%va/FN_S-PUSH,setunion(u(%va/FN_S-POP),u(%va/FN_S-POP))),
 		AND,u(%va/FN_S-PUSH,setinter(u(%va/FN_S-POP),u(%va/FN_S-POP))),
@@ -3345,7 +3357,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&MAP_PIEDATA Job Database <JD>=
+&MAP_PIEDATA [v(JOB_VA)]=
 	[mid(get(%va/CHARGRAPH),%q0,1)]
 	[setq(0,inc(%q0))]
 	[get(me/COLORGRAPH_%q0)]
@@ -3353,29 +3365,29 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[extract(%q1,%q0,1)]
 -
 
-&MAP_PIELEGEND Job Database <JD>=
+&MAP_PIELEGEND [v(JOB_VA)]=
 	ljust(extract(%qn,%0,1,|),%qd) [ansi(before(mid(setr(q,extract(%qm,%0,1,|)),1,10),:),mid(%qq,0,1))] [switch(%qq,:*,extract(%qq,3,100,:),after(%qq,:))]
 -
 #
 # REMOVED: Edit patchfile to delete this
 #
-# &MAP_PMATCH Job Database <JD>=[pmatch(%0)]
+# &MAP_PMATCH [v(JOB_VA)]=[pmatch(%0)]
 #
 
-&MAP_REPORTS Job Database <JD>=after(lcstr(%0),_)
+&MAP_REPORTS [v(JOB_VA)]=after(lcstr(%0),_)
 -
 
-&MAP_SETTINGS Job Database <JD>=rest(%0,_)
+&MAP_SETTINGS [v(JOB_VA)]=rest(%0,_)
 -
 
-&MAP_SOURCE Job Database <JD>=
+&MAP_SOURCE [v(JOB_VA)]=
 	switch(%0,
 		+*,u(FN_JGROUPMEMBERS,u(%va/FN_FIND-JGROUP,%0)),
 		pmatch(%0)
 	)
 -
 
-&MAP_STAT_ESC Job Database <JD>=
+&MAP_STAT_ESC [v(JOB_VA)]=
 	ifelse(
 		and(
 			u(%va/FN_HASATTRP,%0,DUE_ON),
@@ -3392,7 +3404,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&MAP_STAT_STATUS Job Database <JD>=
+&MAP_STAT_STATUS [v(JOB_VA)]=
 	ifelse(
 		u(%va/FIL_OVERDUE,%0),
 		setq(7,inc(%q7)),
@@ -3409,7 +3421,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&MYJOBS_HEADER Job Database <JD>=
+&MYJOBS_HEADER [v(JOB_VA)]=
 	[center(| [ansi(hy,Anomaly Jobs [get(%va/VERSION)])] |,79,=)]%r
 	[ansi(hc,*%b%b
 		[ljust(Job#,5)]
@@ -3420,7 +3432,10 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[repeat(-,79)]
 -
 
-&REPORT_ACTBY Job Database <JD>=
+think [ansi(hc,ANOMALY JOBS:)] Installing reports.
+-
+
+&REPORT_ACTBY [v(JOB_VA)]=
 	[switch(
 		%0,
 		,This report requires you to supply an action code.%r%rUse: '+jobs/reports ACTBY=<action code>'.%r,
@@ -3457,7 +3472,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&REPORT_ACTIONS Job Database <JD>=
+&REPORT_ACTIONS [v(JOB_VA)]=
 	[ulocal(FN_BARGRAPH,
 		setr(0,map(MAP_ACTIONS,v(LIST_STATS))),
 		15,
@@ -3476,7 +3491,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[center(%q0 Actions Performed Since [v(INSTALL_DATE)],79)]
 -
 
-&REPORT_ARTS Job Database <JD>=
+&REPORT_ARTS [v(JOB_VA)]=
 	[iter(
 		sortby(
 			%va/SORTBY_NAME,
@@ -3508,7 +3523,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[center(Average Resolution Times by Bucket,79)]
 -
 
-&REPORT_ARTSGRAPH Job Database <JD>=
+&REPORT_ARTSGRAPH [v(JOB_VA)]=
 	[setq(0,
 		iter(
 			setr(1,sortby(%va/SORTBY_NAME,lcon(%vc))),
@@ -3534,7 +3549,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[center(Average Resolution Time by Bucket %(in days%),79)]
 -
 
-&REPORT_BACT Job Database <JD>=
+&REPORT_BACT [v(JOB_VA)]=
 	[switch(
 		%0,
 		,This report requires you to supply a bucket name.%r%rUse: '+jobs/reports BACT=<bucket name>' to specify a bucket.%r,
@@ -3566,7 +3581,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&REPORT_BUCKETS Job Database <JD>=	
+&REPORT_BUCKETS [v(JOB_VA)]=	
 	[u(
 		FN_BARGRAPH,
 		iter(
@@ -3583,7 +3598,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[center(# of Jobs in Buckets,79)]
 -
 
-&REPORT_CLOSURE Job Database <JD>=
+&REPORT_CLOSURE [v(JOB_VA)]=
 	[setq(0,
 		iter(
 			APR DNY COM DEL,
@@ -3604,13 +3619,13 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&REPORT_CODES Job Database <JD>=
+&REPORT_CODES [v(JOB_VA)]=
 	[center(List of Action Codes:,79)]%r%r
 	[setq(0,sort(get(%va/LIST_ACTIONS),b,|,|))]
 	[u(%va/fn_columns,%q0,25,|,2)]%r
 -
 
-&REPORT_ESC Job Database <JD>=
+&REPORT_ESC [v(JOB_VA)]=
 	[setq(z,
 		[iter(
 			lnum(1,3),
@@ -3626,7 +3641,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[center(Job Escalation Colors,79)]%r
 -
 
-&REPORT_JACT Job Database <JD>=
+&REPORT_JACT [v(JOB_VA)]=
 	[switch(
 		%0,
 		,This report requires you to supply a job.%r%rUse: +jobs/reports JACT=<#>%r,
@@ -3660,7 +3675,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&REPORT_STATS Job Database <JD>=
+&REPORT_STATS [v(JOB_VA)]=
 	[rjust(ansi(hc,Install:),20)]%b
 		[get(%va/INSTALL_DATE)]%r
 	[rjust(ansi(hc,Version:),20)]%b
@@ -3707,7 +3722,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		[u(%va/FN_ART,locate(%vc,BUILD,i))]%r
 -
 
-&REPORT_STATUS Job Database <JD>=
+&REPORT_STATUS [v(JOB_VA)]=
 	[setq(x,
 		[iter(
 			lnum(10),
@@ -3728,40 +3743,40 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&RTITLE_ACTBY Job Database <JD>=BAR|Graph of one action across all buckets
+&RTITLE_ACTBY [v(JOB_VA)]=BAR|Graph of one action across all buckets
 -
 
-&RTITLE_ACTIONS Job Database <JD>=BAR|System-wide Actions
+&RTITLE_ACTIONS [v(JOB_VA)]=BAR|System-wide Actions
 -
 
-&RTITLE_ARTS Job Database <JD>=STATS|Average Resolution Times by Bucket
+&RTITLE_ARTS [v(JOB_VA)]=STATS|Average Resolution Times by Bucket
 -
 
-&RTITLE_ARTSGRAPH Job Database <JD>=BAR|Average Resolution Times Graph
+&RTITLE_ARTSGRAPH [v(JOB_VA)]=BAR|Average Resolution Times Graph
 -
 
-&RTITLE_BACT Job Database <JD>=BAR|All actions on a specified bucket
+&RTITLE_BACT [v(JOB_VA)]=BAR|All actions on a specified bucket
 -
 
-&RTITLE_BUCKETS Job Database <JD>=BAR|Job Dispersal Among Buckets
+&RTITLE_BUCKETS [v(JOB_VA)]=BAR|Job Dispersal Among Buckets
 -
 
-&RTITLE_CLOSURE Job Database <JD>=PIE|Job Closure Patterns
+&RTITLE_CLOSURE [v(JOB_VA)]=PIE|Job Closure Patterns
 -
 
-&RTITLE_CODES Job Database <JD>=STATS|A list of system-generated action codes
+&RTITLE_CODES [v(JOB_VA)]=STATS|A list of system-generated action codes
 -
 
-&RTITLE_ESC Job Database <JD>=PIE|Job Escalation Status
+&RTITLE_ESC [v(JOB_VA)]=PIE|Job Escalation Status
 -
 
-&RTITLE_JACT Job Database <JD>=BAR|Actions performed on a job
+&RTITLE_JACT [v(JOB_VA)]=BAR|Actions performed on a job
 -
 
-&RTITLE_STATS Job Database <JD>=STATS|General System Stats
+&RTITLE_STATS [v(JOB_VA)]=STATS|General System Stats
 -
 
-&RTITLE_STATUS Job Database <JD>=PIE|Job Status Settings
+&RTITLE_STATUS [v(JOB_VA)]=PIE|Job Status Settings
 -
 
 #
@@ -3771,125 +3786,125 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 # %qa = argument passed to the select
 #
 
-&SEL_ALL Job Database <JD>=%0
+&SEL_ALL [v(JOB_VA)]=%0
 -
 
-&SEL_NEW Job Database <JD>=
+&SEL_NEW [v(JOB_VA)]=
 	ifelse(u(%va/FIL_NEW[default(%#/JOBSN,0)],%0),%0,)
 -
 
-&SEL_OVERDUE Job Database <JD>=
+&SEL_OVERDUE [v(JOB_VA)]=
 	ifelse(u(%va/FIL_OVERDUE,%0),%0,)
 -
 
-&SEL_MINE Job Database <JD>=
+&SEL_MINE [v(JOB_VA)]=
 	ifelse(u(%va/FIL_MINE,%0),%0,)
 -
 
-&SEL_WHO Job Database <JD>=
+&SEL_WHO [v(JOB_VA)]=
 	ifelse(u(%va/FIL_WHO,%0,
 		switch(%qa,none,,pmatch(%qa))
 	),%0,)
 -
 
-&SEL_SOURCE Job Database <JD>=
+&SEL_SOURCE [v(JOB_VA)]=
 	ifelse(u(%va/FIL_SOURCE,%0,
 		switch(%qa,none,,pmatch(%qa))
 	),%0,)
 -
 
-&SEL_PRI Job Database <JD>=u(%va/SEL_ESC,%0)
+&SEL_PRI [v(JOB_VA)]=u(%va/SEL_ESC,%0)
 -
 
-&SEL_ESC Job Database <JD>=
+&SEL_ESC [v(JOB_VA)]=
 	ifelse(u(%va/FIL_ESC,%0,
 		match(green yellow red,%qa*)
 	),%0,)
 -
 
-&SEL_STATUS Job Database <JD>=
+&SEL_STATUS [v(JOB_VA)]=
 	ifelse(u(%va/FIL_STATUS,%0,
 		dec(match(HOLD NEW UNDERWAY 25 50 75 100,%qa*))
 	),%0,)
 -
 
-&SEL_BUCKET Job Database <JD>=
+&SEL_BUCKET [v(JOB_VA)]=
 	ifelse(u(%va/FIL_BUCKET,%0,
 		u(%va/FN_FIND-BUCKET,%qa)
 	),%0,)
 -
 
-&SEL_SEARCH Job Database <JD>=
+&SEL_SEARCH [v(JOB_VA)]=
 	ifelse(u(%va/FIL_SEARCH,%0,%qa),%0,)
 -
 
-&SEL_VIEWING Job Database <JD>=u(%va/SEL_MONITOR,%0)
+&SEL_VIEWING [v(JOB_VA)]=u(%va/SEL_MONITOR,%0)
 -
 
-&SEL_MONITOR Job Database <JD>=
+&SEL_MONITOR [v(JOB_VA)]=
 	ifelse(u(%va/FN_MONITORCHECK,parent(%0),%#),%0,)
 -
 
-&SEL_HIDDEN Job Database <JD>=
+&SEL_HIDDEN [v(JOB_VA)]=
 	ifelse(u(%va/IS_HIDDEN,parent(%0)),%0,)
 -
 
-&SEL_LOCKED Job Database <JD>=
+&SEL_LOCKED [v(JOB_VA)]=
 	ifelse(u(%va/IS_LOCKED,%0),%0,)
 -
 
-&SEL_TAGGED Job Database <JD>=
+&SEL_TAGGED [v(JOB_VA)]=
 	ifelse(u(%va/IS_TAGGED,%0),%0,)
 -
 
-&SEL_MYJOBS Job Database <JD>=u(%va/SEL_PUBLIC,%0)
+&SEL_MYJOBS [v(JOB_VA)]=u(%va/SEL_PUBLIC,%0)
 -
 
-&SEL_PUBLIC Job Database <JD>=
+&SEL_PUBLIC [v(JOB_VA)]=
 	ifelse(u(%va/IS_PUBLIC,parent(%0)),%0,)
 -
 
-&SEL_PUBLISHED Job Database <JD>=
+&SEL_PUBLISHED [v(JOB_VA)]=
 	ifelse(u(%va/IS_PUBLISHED,%0),%0,)
 -
 
-&SEL_SUMMARY Job Database <JD>=
+&SEL_SUMMARY [v(JOB_VA)]=
 	ifelse(u(%va/IS_SUMMARY,parent(%0)),%0,)
 -
 
-&SEL_DUE> Job Database <JD>=
+&SEL_DUE> [v(JOB_VA)]=
 	ifelse(u(%va/FIL_DUEAFTER,%0,u(FN_DATECONV,%qa)),%0,)
 -
 
-&SEL_DUE< Job Database <JD>=
+&SEL_DUE< [v(JOB_VA)]=
 	ifelse(not(u(%va/FIL_DUEAFTER,%0,u(FN_DATECONV,%qa))),%0,)
 -
 
-&SORTBY_COMMENTS Job Database <JD>=sub(after(%0,_),after(%1,_))
+&SORTBY_COMMENTS [v(JOB_VA)]=sub(after(%0,_),after(%1,_))
 -
 
-&SORTBY_DATE Job Database <JD>=comp(get(%0/MODIFIED_ON),get(%1/MODIFIED_ON))
+&SORTBY_DATE [v(JOB_VA)]=comp(get(%0/MODIFIED_ON),get(%1/MODIFIED_ON))
 -
 
-&SORTBY_JOB Job Database <JD>=sort(%0,n)
+&SORTBY_JOB [v(JOB_VA)]=sort(%0,n)
 -
 
-&SORTBY_JOBNUM Job Database <JD>=sub(last(name(%0)),last(name(%1)))
+&SORTBY_JOBNUM [v(JOB_VA)]=sub(last(name(%0)),last(name(%1)))
 -
 
-&SORTBY_NAME Job Database <JD>=comp(name(%0),name(%1))
+&SORTBY_NAME [v(JOB_VA)]=comp(name(%0),name(%1))
 -
 
-&SORTBY_OLDEST Job Database <JD>=comp(rjust(get(%0/MODIFIED_ON),20,0),rjust(get(%1/MODIFIED_ON),20,0))
+&SORTBY_OLDEST [v(JOB_VA)]=comp(rjust(get(%0/MODIFIED_ON),20,0),rjust(get(%1/MODIFIED_ON),20,0))
 -
 
-&SORTBY_PRI Job Database <JD>=comp(get(%0/PRIORITY),get(%1/PRIORITY))
+&SORTBY_PRI [v(JOB_VA)]=comp(get(%0/PRIORITY),get(%1/PRIORITY))
 -
 
-&SORTBY_SORT Job Database <JD>=comp(name(parent(%0)),name(parent(%1)))
+&SORTBY_SORT [v(JOB_VA)]=comp(name(parent(%0)),name(parent(%1)))
 -
 
-&TRIG_ADD Job Database <JD>=
+&TRIG_ADD [v(JOB_VA)]=
 	think 
 		[setq(0,default(%0/NUM_COMMENT,1))]
 		[setq(1,last(grab(get(%0/LIST_READERS),%2|*),|))]
@@ -3921,7 +3936,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	@trigger %va/TRIG_MAIL=%0,%3,%2,%1
 -
 
-&TRIG_APPLY Job Database <JD>=
+&TRIG_APPLY [v(JOB_VA)]=
 	@trigger %va/TRIG_CREATE=
 		%0,
 		[locate(%vc,APPS,i)],
@@ -3941,7 +3956,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 # %4 - (Optional) Wild - handled however needed in BLETTER_*
 #
 
-&TRIG_BROADCAST Job Database <JD>=
+&TRIG_BROADCAST [v(JOB_VA)]=
 	@switch [isdbref(%0)]=
 		0,{
 			@pemit/list 
@@ -3959,7 +3974,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		}
 -
 
-&TRIG_CLEAN Job Database <JD>=
+&TRIG_CLEAN [v(JOB_VA)]=
 	@dolist 
 		lcon(me)
 		={
@@ -3978,7 +3993,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		}
 -
 
-&TRIG_CREATE Job Database <JD>=
+&TRIG_CREATE [v(JOB_VA)]=
 	@switch 
 		gt(words(lcon(%va)),u(%va/MAX_JOBS))
 		=
@@ -4011,7 +4026,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		}
 -
 
-&TRIG_DESTROY Job Database <JD>=
+&TRIG_DESTROY [v(JOB_VA)]=
 	&going %0=1;
 	@wait 60=
 	{
@@ -4026,7 +4041,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	}
 -
 
-&TRIG_LOG Job Database <JD>=
+&TRIG_LOG [v(JOB_VA)]=
 	@switch 
 		[setq(0,%0)]
 		[setq(1,parent(%q0))]
@@ -4102,7 +4117,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		}
 -
 
-&TRIG_LOG_WRITE Job Database <JD>=
+&TRIG_LOG_WRITE [v(JOB_VA)]=
 	@switch 
 		[first(version())]
 		=
@@ -4111,7 +4126,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		{@log %0=%1}
 -
 
-&TRIG_MAIL Job Database <JD>=
+&TRIG_MAIL [v(JOB_VA)]=
 	@switch 
 		[u(%va/FN_HASATTRP,%0,MLETTER_%1)]
 		=
@@ -4143,7 +4158,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		}
 -
 
-&TRIG_POST Job Database <JD>=
+&TRIG_POST [v(JOB_VA)]=
 	@switch 
 		[u(%va/FN_HASATTRP,%0,PLETTER_%1)]
 		=
@@ -4175,23 +4190,21 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	
 -
 
-@cpattr %#/JOB_VA=Job Database <JD>/VA
+@dolist VA VB VC=
+	{
+		@cpattr %#/JOB_##=[v(JOB_VA)]/##
+	}
 -
-
-@cpattr %#/JOB_VB=Job Database <JD>/VB
--
-
-@cpattr %#/JOB_VC=Job Database <JD>/VC
--
-
-
 
 # SKINS Setup
 
-&DEFAULT_SKIN Job Database <JD>=1
+think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 -
 
-&DEFAULT_BANNER Job Database <JD>=
+&DEFAULT_SKIN [v(JOB_VA)]=1
+-
+
+&DEFAULT_BANNER [v(JOB_VA)]=
 	[setq(0,%0)]
 	[setq(x,
 		u(%va/FN_ITEMIZE,
@@ -4259,7 +4272,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[ifelse(words(%qy),%r[rjust(ansi(hc,Tagged:),10)]%b%qy,)]
 -
 
-&DEFAULT_BREAK Job Database <JD>=
+&DEFAULT_BREAK [v(JOB_VA)]=
 	switch(
 		%0,
 		,repeat(-,u(FN_FLEXWIDTH,79)),
@@ -4267,7 +4280,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-&DEFAULT_BUCKETHEADER Job Database <JD>=
+&DEFAULT_BUCKETHEADER [v(JOB_VA)]=
 	[u(FN_HEADER,Bucket List)]%r
 	[ifelse(
 		u(%va/FN_WIZONLY,%#),
@@ -4290,7 +4303,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[u(FN_BREAK)]
 -
 
-&DEFAULT_BUCKETLIST Job Database <JD>=
+&DEFAULT_BUCKETLIST [v(JOB_VA)]=
 	[ifelse(
 		u(%va/FN_WIZONLY,%#),
 		[ljust(name(%0),6)]%b%b
@@ -4350,7 +4363,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&DEFAULT_FLAGS Job Database <JD>=
+&DEFAULT_FLAGS [v(JOB_VA)]=
 	[ifelse(
 		u(me/IS_LOCKED,%0),
 		u(me/FN_FLAG,ifelse(u(%va/FN_HASATTRP,%0,CHECKOUT),CHECKED OUT,LOCKED),hr),
@@ -4365,7 +4378,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&DEFAULT_FOOTER Job Database <JD>=
+&DEFAULT_FOOTER [v(JOB_VA)]=
 	[switch(
 		%0,
 		,repeat(=,u(FN_FLEXWIDTH,79)),
@@ -4373,7 +4386,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&DEFAULT_HEADER Job Database <JD>=
+&DEFAULT_HEADER [v(JOB_VA)]=
 	[switch(
 		%0,
 		,[repeat(=,u(FN_FLEXWIDTH,79))],
@@ -4381,7 +4394,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&DEFAULT_JOBLIST Job Database <JD>=
+&DEFAULT_JOBLIST [v(JOB_VA)]=
 	[setq(0,
 		secure(
 			ifelse(
@@ -4429,7 +4442,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&DEFAULT_JOBSHEADER Job Database <JD>=
+&DEFAULT_JOBSHEADER [v(JOB_VA)]=
 	[u(FN_HEADER,Anomaly Jobs [u(VERSION)])]%r
 	[setq(1,
 		[secure(
@@ -4450,7 +4463,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[u(FN_BREAK)]
 -
 
-&DEFAULT_MYJOBLIST Job Database <JD>=
+&DEFAULT_MYJOBLIST [v(JOB_VA)]=
 	[ifelse(u(FN_ISNEW,%0,%1),[ansi(hr,*)]%b,%b%b)]
 		%b
 		[setq(1,TDAS)]
@@ -4460,7 +4473,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&DEFAULT_MYJOBSHEADER Job Database <JD>=
+&DEFAULT_MYJOBSHEADER [v(JOB_VA)]=
 	[u(FN_HEADER,
 		Anomaly Jobs [u(VERSION)]
 	)]
@@ -4479,7 +4492,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[u(FN_BREAK)]
 -
 
-&DEFAULT_MYBANNER Job Database <JD>=
+&DEFAULT_MYBANNER [v(JOB_VA)]=
 	[setq(0,%0)]
 	[setq(x,u(%va/FN_ITEMIZE,map(MAP_NAME,get(%q0/OPENED_BY),%b,|),|))]
 	[ljust(
@@ -4513,10 +4526,10 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		%qx
 -
 
-&DEFAULT_MYSUMMARY Job Database <JD>=%r[u(FN_BREAK,MySummary)]%r[u(parent(%0)/MYSUMMARY,%0)]
+&DEFAULT_MYSUMMARY [v(JOB_VA)]=%r[u(FN_BREAK,MySummary)]%r[u(parent(%0)/MYSUMMARY,%0)]
 -
 
-&DEFAULT_READ Job Database <JD>=
+&DEFAULT_READ [v(JOB_VA)]=
 	[repeat(-,u(FN_FLEXWIDTH,79))]%r
 	[ifelse(
 		u(%va/EDIT_ACCESS,%#),
@@ -4548,7 +4561,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[edit(last(get(%1/%0),|),@@PIPE@@,|)]
 -
 
-&DEFAULT_STAFFSUM Job Database <JD>=
+&DEFAULT_STAFFSUM [v(JOB_VA)]=
 	%r
 	[repeat(-,u(FN_FLEXWIDTH,79))]%r
 	[rjust(ansi(hc,DB#:),10)] %0[space(10)]
@@ -4588,16 +4601,16 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]%r
 -
 
-&DEFAULT_SUMMARY Job Database <JD>=%r[repeat(-,u(FN_FLEXWIDTH,79))]%r[u(parent(%0)/SUMMARY,%0)]
+&DEFAULT_SUMMARY [v(JOB_VA)]=%r[repeat(-,u(FN_FLEXWIDTH,79))]%r[u(parent(%0)/SUMMARY,%0)]
 -
 
 
 # Chrome Skin Setup
 
-&CHROME_SKIN Job Database <JD>=1
+&CHROME_SKIN [v(JOB_VA)]=1
 -
 
-&CHROME_BANNER Job Database <JD>=
+&CHROME_BANNER [v(JOB_VA)]=
 	%r
 	[setq(0,%0)]
 	[setq(x,
@@ -4663,10 +4676,10 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[ifelse(words(%qy),%r[rjust(ansi(hc,Tagged:),10)]%b%qy,)]
 -
 
-&CHROME_BREAK Job Database <JD>=rjust(ifelse(%0,%[%0%]),u(FN_FLEXWIDTH,79),_)
+&CHROME_BREAK [v(JOB_VA)]=rjust(ifelse(%0,%[%0%]),u(FN_FLEXWIDTH,79),_)
 -
 
-&CHROME_FLAGS Job Database <JD>=
+&CHROME_FLAGS [v(JOB_VA)]=
 	[edit(
 		u(%va/fn_trim,
 			squish(
@@ -4687,7 +4700,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&CHROME_FOOTER Job Database <JD>=
+&CHROME_FOOTER [v(JOB_VA)]=
 	%r
 	[switch(
 		%0,
@@ -4696,7 +4709,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&CHROME_HEADER Job Database <JD>=
+&CHROME_HEADER [v(JOB_VA)]=
 	[switch(
 		%0,
 		,[repeat(_,u(FN_FLEXWIDTH,79))],
@@ -4704,7 +4717,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&CHROME_JOBLIST Job Database <JD>=
+&CHROME_JOBLIST [v(JOB_VA)]=
 	[setq(0,
 		secure(
 			ifelse(
@@ -4749,7 +4762,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&CHROME_JOBSHEADER Job Database <JD>=
+&CHROME_JOBSHEADER [v(JOB_VA)]=
 	[u(FN_HEADER,Anomaly Jobs [u(VERSION)])]%r
 	[setq(1,
 		[secure(
@@ -4772,7 +4785,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]%r
 -
 
-&CHROME_MYJOBSHEADER Job Database <JD>=
+&CHROME_MYJOBSHEADER [v(JOB_VA)]=
 	[u(FN_HEADER,Anomaly Jobs [u(VERSION)])]
 	%r
 	[setq(1,TDAS)]
@@ -4786,7 +4799,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	%r
 -
 
-&CHROME_MYJOBLIST Job Database <JD>=
+&CHROME_MYJOBLIST [v(JOB_VA)]=
 	[ifelse(
 		u(FN_ISNEW,%0,%1),
 		[ansi(r,*)]%b,
@@ -4799,7 +4812,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&CHROME_READ Job Database <JD>=
+&CHROME_READ [v(JOB_VA)]=
 	%r[setq(0,
 			[ifelse(
 				u(%va/EDIT_ACCESS,%#),
@@ -4836,15 +4849,15 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 -
 
 
-&CHROME_SUMMARY Job Database <JD>=%r[repeat(_,u(FN_FLEXWIDTH,79))]%r[u(parent(%0)/SUMMARY,%0)]
+&CHROME_SUMMARY [v(JOB_VA)]=%r[repeat(_,u(FN_FLEXWIDTH,79))]%r[u(parent(%0)/SUMMARY,%0)]
 -
 
 # WhiteBG Skin Setup
 
-&WHITEBG_SKIN Job Database <JD>=
+&WHITEBG_SKIN [v(JOB_VA)]=
 	1
 -
-&WHITEBG_JOBLIST Job Database <JD>=
+&WHITEBG_JOBLIST [v(JOB_VA)]=
 	[setq(0,secure(ifelse(
 		u(%va/FN_HASATTRP,%1,JOBS),
 		lcstr(mid(get(%1/JOBS),0,20)),
@@ -4884,7 +4897,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&WHITEBG_FLAGS Job Database <JD>=
+&WHITEBG_FLAGS [v(JOB_VA)]=
 	[ifelse(
 		u(me/IS_LOCKED,%0),
 		%[[ansi(r,ifelse(u(%va/FN_HASATTRP,%0,CHECKOUT),CHECKED OUT,LOCKED))]%],
@@ -4899,11 +4912,11 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)]
 -
 
-&WHITEBG_FOOTER Job Database <JD>=
+&WHITEBG_FOOTER [v(JOB_VA)]=
 	[ansi(x,switch(%0,,repeat(=,u(FN_FLEXWIDTH,79)),center(| [stripansi(%0)] |,u(FN_FLEXWIDTH,79),=)))]
 -
 
-&WHITEBG_JOBSHEADER Job Database <JD>=
+&WHITEBG_JOBSHEADER [v(JOB_VA)]=
 	[u(FN_HEADER,Anomaly Jobs [u(VERSION)])]%r
 	[setq(1,[secure(switch(
 		u(%va/FN_HASATTRP,%0,JOBS),
@@ -4919,7 +4932,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[u(FN_BREAK)]
 -
 
-&WHITEBG_MYJOBSHEADER Job Database <JD>=
+&WHITEBG_MYJOBSHEADER [v(JOB_VA)]=
 	[u(FN_HEADER,Anomaly Jobs [u(VERSION)])]
 	%r
 	[setq(1,TDAS)]
@@ -4934,7 +4947,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[u(FN_BREAK)]
 -
 
-&WHITEBG_MYBANNER Job Database <JD>=
+&WHITEBG_MYBANNER [v(JOB_VA)]=
 	[setq(0,%0)]
 	[setq(x,
 		u(%va/FN_ITEMIZE,map(MAP_NAME,get(%q0/OPENED_BY),%b,|),|)
@@ -4970,11 +4983,11 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		%qx
 -
 
-&WHITEBG_HEADER Job Database <JD>=
+&WHITEBG_HEADER [v(JOB_VA)]=
 	[ansi(x,switch(%0,,[repeat(=,u(FN_FLEXWIDTH,79))],[center(| [stripansi(%0)] |,u(FN_FLEXWIDTH,79),=)]))]
 -
 
-&WHITEBG_READ Job Database <JD>=
+&WHITEBG_READ [v(JOB_VA)]=
 	[repeat(-,u(FN_FLEXWIDTH,79))]%r
 	[ifelse(
 		u(%va/EDIT_ACCESS,%#),
@@ -5003,7 +5016,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[edit(last(get(%1/%0),|),@@PIPE@@,|)]
 -
 
-&WHITEBG_BUCKETHEADER Job Database <JD>=
+&WHITEBG_BUCKETHEADER [v(JOB_VA)]=
 	[u(FN_HEADER,Bucket List)]%r
 	[ifelse(
 		u(%va/FN_WIZONLY,%#),
@@ -5025,7 +5038,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[u(FN_BREAK)]
 -
 
-&WHITEBG_STAFFSUM Job Database <JD>=
+&WHITEBG_STAFFSUM [v(JOB_VA)]=
 	%r[repeat(-,u(FN_FLEXWIDTH,79))]%r
 	[rjust(ansi(c,DB#:),10)] %0
 	[space(10)]
@@ -5056,7 +5069,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	),20,|,11)]%r
 -
 
-&WHITEBG_BANNER Job Database <JD>=
+&WHITEBG_BANNER [v(JOB_VA)]=
 	[setq(0,%0)]
 	[setq(x,
 		u(%va/FN_ITEMIZE,
@@ -5108,25 +5121,25 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 
 # Version/Etc
 
-&CREDITS Job Database <JD>=Starfleet@Anomaly (eye1movies@aol.com)
+&CREDITS [v(JOB_VA)]=Starfleet@Anomaly (eye1movies@aol.com)
 -
 
-&MAINTAINER Job Database <JD>=Halmar@Gamma One (grey419@gmail.com)
+&MAINTAINER [v(JOB_VA)]=Halmar@Gamma One (grey419@gmail.com)
 -
 
-&CONTRIBUTORS Job Database <JD>=Firestorm@Ephemera, Grey@Anomaly, Ian@MUX, Minion@Crossroads
+&CONTRIBUTORS [v(JOB_VA)]=Firestorm@Ephemera, Grey@Anomaly, Ian@MUX, Minion@Crossroads
 -
 
-&LICENSE Job Database <JD>=You may port this code to any game provided that these credits remain intact. Please report any and all bugs, feedback or whatnot to the email address provided above. The most recent version of this code can be found at project's home: http://code.google.com/p/anomalyjobs/
+&LICENSE [v(JOB_VA)]=You may port this code to any game provided that these credits remain intact. Please report any and all bugs, feedback or whatnot to the email address provided above. The most recent version of this code can be found at project's home: http://code.google.com/p/anomalyjobs/
 -
 
-&RELEASE Job Database <JD>=Dec ??, 2009
+&RELEASE [v(JOB_VA)]=Dec ??, 2009
 -
 
-&VERSION Job Database <JD>=v6.0
+&VERSION [v(JOB_VA)]=v6.0
 -
 
-&VERSION Job Parent Object <JPO>=v6.0
+&VERSION [v(JOB_VC)]=v6.0
 -
 
 # Job Tracker Setup
@@ -5134,12 +5147,12 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 @switch 
 	first(version())
 	=
-	RhostMUSH,{&TRIG_MAIL Job Tracker=lit(mail [remove(%0,owner(me))]=%1//%2)},
-	PennMUSH,{&TRIG_MAIL Job Tracker=lit(@mail [remove(%0,owner(me))]=%1/%2)},
-	{&TRIG_MAIL Job Tracker=lit(@mail/quick [remove(%0,owner(me))]/%1=%2)}
+	RhostMUSH,{&TRIG_MAIL [v(JOB_VB)]=lit(mail [remove(%0,owner(me))]=%1//%2)},
+	PennMUSH,{&TRIG_MAIL [v(JOB_VB)]=lit(@mail [remove(%0,owner(me))]=%1/%2)},
+	{&TRIG_MAIL [v(JOB_VB)]=lit(@mail/quick [remove(%0,owner(me))]/%1=%2)}
 -
 
-&TRIG_POST Job Tracker=+bbpost %0/%1=%2
+&TRIG_POST [v(JOB_VB)]=+bbpost %0/%1=%2
 -
 
 # Job Parent Object <JPO> Setup
@@ -5148,7 +5161,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 -
 # This will accomplish the same thing as @daily
 # Penn/Rhost users will need to add to a CRON
-&daily Job Parent Object <JPO>=
+&daily [v(JOB_VC)]=
 	@dolist 
 		lcon(me)
 		={
@@ -5162,45 +5175,32 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 	=
 	PennMUSH,{
 		think [ansi(hc,ANOMALY JOBS:)] PennMUSH does not have @daily.%B
-		Add a daily trigger to [num(Job Parent Object <JPO>)]/DAILY to your CRON object.
+		Add a daily trigger to [v(JOB_VC)]/DAILY to your CRON object.
 	},
 	RhostMUSH,{
 		think [ansi(hc,ANOMALY JOBS:)] RhostMUSH does not have @daily.%B
-		Install an @daily emulator or add a daily trigger to [num(Job Parent Object <JPO>)]/DAILY to your CRON object.
+		Install an @daily emulator or add a daily trigger to [v(JOB_VC)]/DAILY to your CRON object.
 	}
 -
 
-&ACCESS Job Parent Object <JPO>=[u(%va/FN_STAFFALL,%#)]
--
+#
+# If patch file, user has already configured access or it remains at 5.0 default
+#
 
-&ACCESS_DESC Job Parent Object <JPO>=[u(%va/FN_STAFFALL,%0)]
--
-
-&ACCESS_HELP Job Parent Object <JPO>=[u(%va/FN_STAFFALL,%0)]
--
-
-&ACCESS_HIDDEN Job Parent Object <JPO>=[u(%va/FN_WIZONLY,%0)]
--
-
-&ACCESS_LOCKED Job Parent Object <JPO>=[u(%va/FN_WIZONLY,%0)]
--
-
-&ACCESS_LOGFILE Job Parent Object <JPO>=[u(%va/FN_WIZONLY,%0)]
--
-
-&ACCESS_MYJOBS Job Parent Object <JPO>=[u(%va/FN_WIZONLY,%0)]
--
-
-&ACCESS_POST_APPROVE Job Parent Object <JPO>=[u(%va/FN_WIZONLY,%0)]
--
-
-&ACCESS_POST_COMPLETE Job Parent Object <JPO>=[u(%va/FN_WIZONLY,%0)]
--
-
-&ACCESS_POST_DENY Job Parent Object <JPO>=[u(%va/FN_WIZONLY,%0)]
--
-
-&ACCESS_TURNAROUND Job Parent Object <JPO>=[u(%va/FN_WIZONLY,%0)]
+@switch [v(JOB_PATCH)]=
+	0,{
+		&ACCESS [v(JOB_VC)]=lit([u(%va/FN_STAFFALL,%#)]);
+		&ACCESS_DESC [v(JOB_VC)]=lit([u(%va/FN_STAFFALL,%0)]);
+		&ACCESS_HELP [v(JOB_VC)]=lit([u(%va/FN_STAFFALL,%0)]);
+		&ACCESS_HIDDEN [v(JOB_VC)]=lit([u(%va/FN_WIZONLY,%0)]);
+		&ACCESS_LOCKED [v(JOB_VC)]=lit([u(%va/FN_WIZONLY,%0)]);
+		&ACCESS_LOGFILE [v(JOB_VC)]=lit([u(%va/FN_WIZONLY,%0)]);
+		&ACCESS_MYJOBS [v(JOB_VC)]=lit([u(%va/FN_WIZONLY,%0)]);
+		&ACCESS_POST_APPROVE [v(JOB_VC)]=lit([u(%va/FN_WIZONLY,%0)]);
+		&ACCESS_POST_COMPLETE [v(JOB_VC)]=lit([u(%va/FN_WIZONLY,%0)]);
+		&ACCESS_POST_DENY [v(JOB_VC)]=lit([u(%va/FN_WIZONLY,%0)]);
+		&ACCESS_TURNAROUND [v(JOB_VC)]=lit([u(%va/FN_WIZONLY,%0)]);
+	}
 -
 
 #
@@ -5213,130 +5213,130 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 # %3 - Wild - same as above
 #
 
-&BLETTER_ADD Job Parent Object <JPO>=Comments added to [name(%0)] by [name(%1)].
+&BLETTER_ADD [v(JOB_VC)]=Comments added to [name(%0)] by [name(%1)].
 -
 
-&BLETTER_APR Job Parent Object <JPO>=[name(%0)] has been approved by [name(%1)].
+&BLETTER_APR [v(JOB_VC)]=[name(%0)] has been approved by [name(%1)].
 -
 
-&BLETTER_ASN Job Parent Object <JPO>=[name(%0)] has been assigned to [switch(%2,,nobody,name(%2))] by [name(%1)].
+&BLETTER_ASN [v(JOB_VC)]=[name(%0)] has been assigned to [switch(%2,,nobody,name(%2))] by [name(%1)].
 -
 
-&BLETTER_CKI Job Parent Object <JPO>=[name(%0)] has been checked in by [name(%1)].
+&BLETTER_CKI [v(JOB_VC)]=[name(%0)] has been checked in by [name(%1)].
 -
 
-&BLETTER_CKO Job Parent Object <JPO>=[name(%0)] has been checked out by [name(%1)].
+&BLETTER_CKO [v(JOB_VC)]=[name(%0)] has been checked out by [name(%1)].
 -
 
-&BLETTER_CLN Job Parent Object <JPO>=[name(%0)] has been cloned by [name(%1)]. [name(%2)] is the new job.
+&BLETTER_CLN [v(JOB_VC)]=[name(%0)] has been cloned by [name(%1)]. [name(%2)] is the new job.
 -
 
-&BLETTER_COM Job Parent Object <JPO>=[name(%0)] has been completed by [name(%1)].
+&BLETTER_COM [v(JOB_VC)]=[name(%0)] has been completed by [name(%1)].
 -
 
-&BLETTER_CRE Job Parent Object <JPO>=[name(%0)] has been created by [name(%1)] in [name(parent(%0))]: %2
+&BLETTER_CRE [v(JOB_VC)]=[name(%0)] has been created by [name(%1)] in [name(parent(%0))]: %2
 -
 
-&BLETTER_DNY Job Parent Object <JPO>=[name(%0)] has been denied by [name(%1)].
+&BLETTER_DNY [v(JOB_VC)]=[name(%0)] has been denied by [name(%1)].
 -
 
-&BLETTER_DUE Job Parent Object <JPO>=[name(%0)]'s due date changed by [name(%1)].
+&BLETTER_DUE [v(JOB_VC)]=[name(%0)]'s due date changed by [name(%1)].
 -
 
-&BLETTER_DEL Job Parent Object <JPO>=[name(%0)] has been deleted by [name(%1)].
+&BLETTER_DEL [v(JOB_VC)]=[name(%0)] has been deleted by [name(%1)].
 -
 
-&BLETTER_EDT Job Parent Object <JPO>=[name(%0)] has been edited by [name(%1)].
+&BLETTER_EDT [v(JOB_VC)]=[name(%0)] has been edited by [name(%1)].
 -
 
-&BLETTER_ESC Job Parent Object <JPO>=[name(%0)] has been escalated to %2 by [name(%1)].
+&BLETTER_ESC [v(JOB_VC)]=[name(%0)] has been escalated to %2 by [name(%1)].
 -
 
-&BLETTER_LOK Job Parent Object <JPO>=[name(%0)] has been locked by [name(%1)].
+&BLETTER_LOK [v(JOB_VC)]=[name(%0)] has been locked by [name(%1)].
 -
 
-&BLETTER_MAI Job Parent Object <JPO>=[name(%1)] has sent mail regarding [name(%0)].
+&BLETTER_MAI [v(JOB_VC)]=[name(%1)] has sent mail regarding [name(%0)].
 -
 
-&BLETTER_MRG Job Parent Object <JPO>=[name(%2)] has been merged into [name(%0)] by [name(%1)].
+&BLETTER_MRG [v(JOB_VC)]=[name(%2)] has been merged into [name(%0)] by [name(%1)].
 -
 
-&BLETTER_MYS Job Parent Object <JPO>=[name(%0)]/%2 mysummary setting has been modified by [name(%1)].
+&BLETTER_MYS [v(JOB_VC)]=[name(%0)]/%2 mysummary setting has been modified by [name(%1)].
 -
 
-&BLETTER_NAM Job Parent Object <JPO>=[name(%0)] has been renamed to '%2' by [name(%1)].
+&BLETTER_NAM [v(JOB_VC)]=[name(%0)] has been renamed to '%2' by [name(%1)].
 -
 
-&BLETTER_OTH Job Parent Object <JPO>=[name(%0)] has been created by [name(%1)] in [name(parent(%0))]: %2
+&BLETTER_OTH [v(JOB_VC)]=[name(%0)] has been created by [name(%1)] in [name(parent(%0))]: %2
 -
 
-&BLETTER_PUB Job Parent Object <JPO>=[name(%0)]'s publication status has been modified by [name(%1)].
+&BLETTER_PUB [v(JOB_VC)]=[name(%0)]'s publication status has been modified by [name(%1)].
 -
 
-&BLETTER_SRC Job Parent Object <JPO>=[name(%0)]'s source has been changed by [name(%1)].
+&BLETTER_SRC [v(JOB_VC)]=[name(%0)]'s source has been changed by [name(%1)].
 -
 
-&BLETTER_STA Job Parent Object <JPO>=[name(%0)]'s status has been changed by [name(%1)].
+&BLETTER_STA [v(JOB_VC)]=[name(%0)]'s status has been changed by [name(%1)].
 -
 
-&BLETTER_SUM Job Parent Object <JPO>=[name(%0)]/%2 summary setting has been modified by [name(%1)].
+&BLETTER_SUM [v(JOB_VC)]=[name(%0)]/%2 summary setting has been modified by [name(%1)].
 -
 
-&BLETTER_TAG Job Parent Object <JPO>=[name(%0)]'s tags have been altered by [name(%1)].
+&BLETTER_TAG [v(JOB_VC)]=[name(%0)]'s tags have been altered by [name(%1)].
 -
 
-&BLETTER_TRN Job Parent Object <JPO>=[name(%0)] has been transferred to the [name(%2)] bucket by [name(%1)].
+&BLETTER_TRN [v(JOB_VC)]=[name(%0)] has been transferred to the [name(%2)] bucket by [name(%1)].
 -
 
-&BLETTER_UNL Job Parent Object <JPO>=[name(%0)] has been unlocked by [name(%1)].
+&BLETTER_UNL [v(JOB_VC)]=[name(%0)] has been unlocked by [name(%1)].
 -
 
-&BLETTER_UNP Job Parent Object <JPO>=[name(%0)] has been unpublished by [name(%1)].
+&BLETTER_UNP [v(JOB_VC)]=[name(%0)] has been unpublished by [name(%1)].
 -
 
-&ERROR_HIDDEN Job Parent Object <JPO>=Valid options for the HIDDEN parameter are 'yes' and 'no'.
+&ERROR_HIDDEN [v(JOB_VC)]=Valid options for the HIDDEN parameter are 'yes' and 'no'.
 -
 
-&ERROR_LOCKED Job Parent Object <JPO>=Valid settings for the LOCKED parameter are 'yes' and 'no'.
+&ERROR_LOCKED [v(JOB_VC)]=Valid settings for the LOCKED parameter are 'yes' and 'no'.
 -
 
-&ERROR_MYJOBS Job Parent Object <JPO>=Valid settings for the MYJOBS parameter are 'yes' and 'no'.
+&ERROR_MYJOBS [v(JOB_VC)]=Valid settings for the MYJOBS parameter are 'yes' and 'no'.
 -
 
-&ERROR_POST_APPROVE Job Parent Object <JPO>=The setting for the POST_APPROVE parameter must be a positive integer.
+&ERROR_POST_APPROVE [v(JOB_VC)]=The setting for the POST_APPROVE parameter must be a positive integer.
 -
 
-&ERROR_POST_COMPLETE Job Parent Object <JPO>=The setting for the POST_COMPLETE parameter must be a positive integer.
+&ERROR_POST_COMPLETE [v(JOB_VC)]=The setting for the POST_COMPLETE parameter must be a positive integer.
 -
 
-&ERROR_POST_DENY Job Parent Object <JPO>=The setting for the POST_DENY parameter must be a positive integer.
+&ERROR_POST_DENY [v(JOB_VC)]=The setting for the POST_DENY parameter must be a positive integer.
 -
 
-&ERROR_TURNAROUND Job Parent Object <JPO>=You must provide a turnaround time in hours.
+&ERROR_TURNAROUND [v(JOB_VC)]=You must provide a turnaround time in hours.
 -
 
-&HELP Job Parent Object <JPO>=%rThere is no help available for that bucket. To set help information for the [name(me)] bucket, use:%r%r[space(5)]+bucket/set [lcstr(name(me))]/help=<information>%r
+&HELP [v(JOB_VC)]=%rThere is no help available for that bucket. To set help information for the [name(me)] bucket, use:%r%r[space(5)]+bucket/set [lcstr(name(me))]/help=<information>%r
 -
 
-&HOOK_CKO Job Parent Object <JPO>=@cpattr %0/ASSIGNED_TO=%0/TEMP_ASN;&ASSIGNED_TO %0=%1
+&HOOK_CKO [v(JOB_VC)]=@cpattr %0/ASSIGNED_TO=%0/TEMP_ASN;&ASSIGNED_TO %0=%1
 -
 
-&HOOK_CKI Job Parent Object <JPO>=&ASSIGNED_TO %0=[get(%0/TEMP_ASN)];&TEMP_ASN %0=
+&HOOK_CKI [v(JOB_VC)]=&ASSIGNED_TO %0=[get(%0/TEMP_ASN)];&TEMP_ASN %0=
 -
 
-&HOOK_MAI Job Parent Object <JPO>=@set %0/[last(sortby(%va/SORTBY_COMMENTS,lattr(%0/COMMENT_*)))]=no_inherit
+&HOOK_MAI [v(JOB_VC)]=@set %0/[last(sortby(%va/SORTBY_COMMENTS,lattr(%0/COMMENT_*)))]=no_inherit
 -
 
-&MLETTER_APR Job Parent Object <JPO>=[name(%0)] has been approved:%r%r[last(get(%0/COMMENT_1),|)]%r[repeat(-,75)]%r[ansi(h,Comments added by [name(%2)]:)] %3
+&MLETTER_APR [v(JOB_VC)]=[name(%0)] has been approved:%r%r[last(get(%0/COMMENT_1),|)]%r[repeat(-,75)]%r[ansi(h,Comments added by [name(%2)]:)] %3
 -
 
-&MLETTER_DNY Job Parent Object <JPO>=[name(%0)] has been denied:%r%r[last(get(%0/COMMENT_1),|)]%r[repeat(-,75)]%r[ansi(h,Comments added by [name(%2)]:)] %3
+&MLETTER_DNY [v(JOB_VC)]=[name(%0)] has been denied:%r%r[last(get(%0/COMMENT_1),|)]%r[repeat(-,75)]%r[ansi(h,Comments added by [name(%2)]:)] %3
 -
 
-&MLETTER_MAI Job Parent Object <JPO>=[name(%2)] is mailing you regarding [name(%0)]:%r%r%3%r[repeat(-,75)]%rUnless this letter indicates otherwise%, you should respond with the following command:%r%r[space(5)][ansi(h,+myjob/add [last(name(%0))]=<your comments>)]
+&MLETTER_MAI [v(JOB_VC)]=[name(%2)] is mailing you regarding [name(%0)]:%r%r%3%r[repeat(-,75)]%rUnless this letter indicates otherwise%, you should respond with the following command:%r%r[space(5)][ansi(h,+myjob/add [last(name(%0))]=<your comments>)]
 -
 
-&PLETTER_APR Job Parent Object <JPO>=
+&PLETTER_APR [v(JOB_VC)]=
 	[space(10)][ansi(h,Job:)] #[last(name(%0))]%r
 	[space(8)][ansi(h,Title:)] [get(%0/TITLE)]%r
 	[space(4)][ansi(h,Opened By:)] [u(%va/FN_PLAYERLIST,%0)]%r
@@ -5348,11 +5348,11 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 	This job was approved.
 -
 
-&PLETTER_COM Job Parent Object <JPO>=
+&PLETTER_COM [v(JOB_VC)]=
 	Job [last(name(%0))] has been completed by [name(%2)]:%r%r[last(get(%0/COMMENT_1),|)]%r[repeat(-,78)]%r[ansi(h,Comments from [name(%2)]:)] %3
 -
 
-&PLETTER_DNY Job Parent Object <JPO>=
+&PLETTER_DNY [v(JOB_VC)]=
 	[space(10)][ansi(h,Job:)] #[last(name(%0))]%r
 	[space(8)][ansi(h,Title:)] [get(%0/TITLE)]%r
 	[space(4)][ansi(h,Opened By:)] [u(%va/FN_PLAYERLIST,%0)]%r
@@ -5364,966 +5364,687 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 	This job was denied.
 -
 
-&PROCESS_DESC Job Parent Object <JPO>=[setq(3,DESC)][setq(1,%0)]1
+&PROCESS_DESC [v(JOB_VC)]=[setq(3,DESC)][setq(1,%0)]1
 -
 
-&PROCESS_HELP Job Parent Object <JPO>=[setq(3,HELP)][setq(1,%0)]1
+&PROCESS_HELP [v(JOB_VC)]=[setq(3,HELP)][setq(1,%0)]1
 -
 
-&PROCESS_HIDDEN Job Parent Object <JPO>=[setq(3,HIDDEN)][setq(1,switch(lcstr(%0),yes,1,no,,0))][switch(%q1,,1,%q1)]
+&PROCESS_HIDDEN [v(JOB_VC)]=[setq(3,HIDDEN)][setq(1,switch(lcstr(%0),yes,1,no,,0))][switch(%q1,,1,%q1)]
 -
 
-&PROCESS_LOCKED Job Parent Object <JPO>=[setq(3,LOCKED)][setq(1,switch(lcstr(%0),yes,1,no,,0))][switch(%q1,,1,%q1)]
+&PROCESS_LOCKED [v(JOB_VC)]=[setq(3,LOCKED)][setq(1,switch(lcstr(%0),yes,1,no,,0))][switch(%q1,,1,%q1)]
 -
 
-&PROCESS_LOGFILE Job Parent Object <JPO>=[setq(3,LOGFILE)][setq(1,%0)]1
+&PROCESS_LOGFILE [v(JOB_VC)]=[setq(3,LOGFILE)][setq(1,%0)]1
 -
 
-&PROCESS_MYJOBS Job Parent Object <JPO>=[setq(3,PUBLIC)][setq(1,switch(lcstr(%0),yes,1,no,,0))][switch(%q1,,1,%q1)]
+&PROCESS_MYJOBS [v(JOB_VC)]=[setq(3,PUBLIC)][setq(1,switch(lcstr(%0),yes,1,no,,0))][switch(%q1,,1,%q1)]
 -
 
-&PROCESS_POST_APPROVE Job Parent Object <JPO>=[setq(3,POST_APPROVE)][setq(1,%0)][gt(%0,0)]
+&PROCESS_POST_APPROVE [v(JOB_VC)]=[setq(3,POST_APPROVE)][setq(1,%0)][gt(%0,0)]
 -
 
-&PROCESS_POST_COMPLETE Job Parent Object <JPO>=[setq(3,POST_COMPLETE)][setq(1,%0)][gt(%0,0)]
+&PROCESS_POST_COMPLETE [v(JOB_VC)]=[setq(3,POST_COMPLETE)][setq(1,%0)][gt(%0,0)]
 -
 
-&PROCESS_POST_DENY Job Parent Object <JPO>=[setq(3,POST_DENY)][setq(1,%0)][gt(%0,0)]
+&PROCESS_POST_DENY [v(JOB_VC)]=[setq(3,POST_DENY)][setq(1,%0)][gt(%0,0)]
 -
 
-&PROCESS_TURNAROUND Job Parent Object <JPO>=[setq(3,TURNAROUND)][setq(1,%0)][isnum(%0)]
+&PROCESS_TURNAROUND [v(JOB_VC)]=[setq(3,TURNAROUND)][setq(1,%0)][isnum(%0)]
 -
 
-&STAT_ART Job Parent Object <JPO>=0 0
+@switch [hasattr([v(JOB_VC)]/STAT_ART)]=
+	0,{
+		&STAT_ART [v(JOB_VC)]=0 0
+	}
 -
 
-@set Job Parent Object <JPO>/STAT_ART=NO_INHERIT
+@set [v(JOB_VC)]/STAT_ART=NO_INHERIT
 -
 
-@cpattr %#/JOB_VA=Job Parent Object <JPO>/VA
+@dolist VA VB VC=
+	{
+		@cpattr %#/JOB_##=[v(JOB_VC)]/##
+	}
 -
-
-@cpattr %#/JOB_VB=Job Parent Object <JPO>/VB
--
-
-@cpattr %#/JOB_VC=Job Parent Object <JPO>/VC
--
-
 
 # Bucket Setup
 
-think [ansi(hc,ANOMALY JOBS:)] Setting up buckets.
+@switch [v(JOB_PATCH)]=
+	0,{
+		think [ansi(hc,ANOMALY JOBS:)] Setting up buckets.
+	},{
+		think [ansi(hc,ANOMALY JOBS:)] Keeping your current bucket setup.
+	}
 -
 
 # ADMIN Bucket
 
-@create ADMIN=10
--
-
-@Desc ADMIN=For game administrative issues.
--
-
-@lock/Speech ADMIN=ACCESS/1
--
-
-&ACCESS ADMIN=[u(%va/FN_STAFFALL,%#)]
--
-
-@parent ADMIN=Job Parent Object <JPO>
--
-
-@tel ADMIN=Job Parent Object <JPO>
+@switch [v(JOB_PATCH)]=
+	0,{
+		think [setq(0,create(ADMIN,10))][setq(1,create(Job 1,10))];
+		@Desc %q0=For game administrative issues.;
+		@lock/Speech %q0=ACCESS/1;
+		&ACCESS %q0=lit([u(%va/FN_STAFFALL,%#)]);
+		@parent %q0=[v(JOB_VC)];
+		@tel %q0=[v(JOB_VC)];
+		think [ansi(hc,ANOMALY JOBS:)] Creating initial job.;
+		&OPENED_BY %q1=%#;
+		&OPENED_ON %q1=[secs()];
+		&MODIFIED_ON %q1=[secs()];
+		&STATUS %q1=1;
+		&TITLE %q1=Welcome;
+		@parent %q1=%q0;
+		@tel %q1=[v(JOB_VA)];
+		&NUM_COMMENT %q1=3;
+		&LIST_STATS %q1=ADD|1;
+		&PRIORITY %q1=1;
+		&COMMENT_1 %q1=CRE|[secs()]|#0|Anomaly Jobs|Thank you for choosing Anomaly Jobs. This is fully-featured task tracking code that helps to keep games organized. Please see '+jobs/credits' for information on version, license and other credits.;
+		&COMMENT_2 %q1=ADD|[secs()]|#0|Anomaly Jobs|Remember that /complete posts to the public BBS (unless changed for a bucket - see the help file on buckets). /approve and /deny sends mail to the job-creator, and posts to private BBS.;
+		@set %q1=UNFINDABLE;
+		&JOBS_NUM [v(JOB_VA)]=1;
+		&MAX_JOBS [v(JOB_VA)]=200;
+		@switch [first(version())]=TinyMUSH,{@set %q1=!COMMANDS},{@set %q1=NO_COMMAND}
+	}
 -
 
 # APPS Bucket
 
-@create APPS=10
+@switch [v(JOB_PATCH)]=
+	0,{
+		think [setq(0,create(APPS,10))];
+		@Desc %q0=Character applications submitted for review.;
+		@lock/Speech %q0=ACCESS/1;
+		&ALETTER_OTH %q0=lit(Application for approval submitted by [name(%1)].);
+		&MLETTER_OTH %q0=lit(You have submitted an application for approval. Please give staff some time to process the application. You will hear back soon.);
+		&MLETTER_APR %q0=lit(You have been approved by [name(%2)].);
+		&PLETTER_APR %q0=lit([name(%2)] has approved [name(get(%0/OPENED_BY))] for roleplay.);
+		&ACCESS %q0=lit([u(%va/FN_STAFFALL,%#)]);
+		@parent %q0=[v(JOB_VC)];
+		@tel %q0=[v(JOB_VC)]
+	}
 -
 
-@Desc APPS=Character applications submitted for review.
--
+# BUILD Bucket
 
-@lock/Speech APPS=ACCESS/1
--
-
-&ALETTER_OTH APPS=Application for approval submitted by [name(%1)].
--
-
-&MLETTER_OTH APPS=You have submitted an application for approval. Please give staff some time to process the application. You will hear back soon.
--
-
-&MLETTER_APR APPS=You have been approved by [name(%2)].
--
-
-&PLETTER_APR APPS=[name(%2)] has approved [name(get(%0/OPENED_BY))] for roleplay.
--
-
-&ACCESS APPS=[u(%va/FN_STAFFALL,%#)]
--
-
-@parent APPS=Job Parent Object <JPO>
--
-
-@tel APPS=Job Parent Object <JPO>
--
-
-
-# BUILD Buckets
-
-@create BUILD=10
--
-
-@Desc BUILD=For building issues and typo reports.
--
-
-@lock/Speech BUILD=ACCESS/1
--
-
-&PUBLIC BUILD=1
--
-
-&ACCESS BUILD=[or(haspower(%#,builder),u(%va/FN_STAFFALL,%#))]
--
-
-@set BUILD=SAFE
--
-
-@parent BUILD=Job Parent Object <JPO>
--
-
-@tel BUILD=Job Parent Object <JPO>
+@switch [v(JOB_PATCH)]=
+	0,{
+		think [setq(0,create(BUILD,10))];
+		@Desc %q0=For building issues and typo reports.;
+		@lock/Speech %q0=ACCESS/1;
+		&PUBLIC %q0=1;
+		&ACCESS %q0=lit([or(haspower(%#,builder),u(%va/FN_STAFFALL,%#))]);
+		@set %q0=SAFE;
+		@parent %q0=[v(JOB_VC)];
+		@tel %q0=[v(JOB_VC)]
+	}
 -
 
 # CGEN Bucket
 
-@create CGEN=10
+@switch [v(JOB_PATCH)]=
+	0,{
+		think [setq(0,create(CGEN,10))];
+		@Desc %q0=For character generation problems and updates.;
+		@lock/Speech %q0=ACCESS/1;
+		&ACCESS %q0=lit([u(%va/FN_STAFFALL,%#)]);
+		@parent %q0=[v(JOB_VC)];
+		@tel %q0=[v(JOB_VC)]
+	}
 -
-
-@Desc CGEN=For character generation problems and updates.
--
-
-@lock/Speech CGEN=ACCESS/1
--
-
-&ACCESS CGEN=[u(%va/FN_STAFFALL,%#)]
--
-
-@parent CGEN=Job Parent Object <JPO>
--
-
-@tel CGEN=Job Parent Object <JPO>
--
-
 
 # CODE Bucket
 
-@create CODE=10
+@switch [v(JOB_PATCH)]=
+	0,{
+		think [setq(0,create(CODE,10))];
+		@Desc %q0=For bugs and code enhancements.;
+		@lock/Speech %q0=ACCESS/1;
+		&PUBLIC %q0=1;
+		&ACCESS %q0=lit([u(%va/FN_STAFFALL,%#)]);
+		@set %q0=SAFE;
+		@parent %q0=[v(JOB_VC)];
+		@tel %q0=[v(JOB_VC)]
+	}
 -
-
-@Desc CODE=For bugs and code enhancements.
--
-
-@lock/Speech CODE=ACCESS/1
--
-
-&PUBLIC CODE=1
--
-
-&ACCESS CODE=[u(%va/FN_STAFFALL,%#)]
--
-
-@set CODE=SAFE
--
-
-@parent CODE=Job Parent Object <JPO>
--
-
-@tel CODE=Job Parent Object <JPO>
--
-
 
 # FEEP Bucket
 
-@create FEEP=10
+@switch [v(JOB_PATCH)]=
+	0,{
+		think [setq(0,create(FEEP,10))];
+		@Desc %q0=Storage for unimplemented game ideas.;
+		@lock/Speech %q0=ACCESS/1;
+		&HIDDEN %q0=1;
+		&ACCESS %q0=lit([u(%va/FN_STAFFALL,%#)]);
+		@parent %q0=[v(JOB_VC)];
+		@tel %q0=[v(JOB_VC)]
+	}
 -
-
-@Desc FEEP=Storage for unimplemented game ideas.
--
-
-@lock/Speech FEEP=ACCESS/1
--
-
-&HIDDEN FEEP=1
--
-
-&ACCESS FEEP=[u(%va/FN_STAFFALL,%#)]
--
-
-@parent FEEP=Job Parent Object <JPO>
--
-
-@tel FEEP=Job Parent Object <JPO>
--
-
 
 # FORUM Bucket
 
-@create FORUM=10
+@switch [v(JOB_PATCH)]=
+	0,{
+		think [setq(0,create(FORUM,10))];
+		@Desc %q0=Tabled discussion jobs. Feedback needed.;
+		@lock/Speech %q0=ACCESS/1;
+		&ACCESS %q0=lit([u(%va/FN_STAFFALL,%#)]);
+		@parent %q0=[v(JOB_VC)];
+		@tel %q0=[v(JOB_VC)]
+	}
 -
-
-@Desc FORUM=Tabled discussion jobs. Feedback needed.
--
-
-@lock/Speech FORUM=ACCESS/1
--
-
-&ACCESS FORUM=[u(%va/FN_STAFFALL,%#)]
--
-
-@parent FORUM=Job Parent Object <JPO>
--
-
-@tel FORUM=Job Parent Object <JPO>
--
-
 
 # PITCH Bucket
 
-@create PITCH=10
+@switch [v(JOB_PATCH)]=
+	0,{
+		think [setq(0,create(PITCH,10))];
+		@Desc %q0=Pitched plots and stories.;
+		@lock/Speech %q0=ACCESS/1;
+		&ACCESS %q0=lit([u(%va/FN_STAFFALL,%#)]);
+		&HIDDEN %q0=1;
+		@set %q0=SAFE;
+		@parent %q0=[v(JOB_VC)];
+		@tel %q0=[v(JOB_VC)]
+	}
 -
-
-@Desc PITCH=Pitched plots and stories.
--
-
-@lock/Speech PITCH=ACCESS/1
--
-
-&ACCESS PITCH=[u(%va/FN_STAFFALL,%#)]
--
-
-&HIDDEN PITCH=1
--
-
-@set PITCH=SAFE
--
-
-@parent PITCH=Job Parent Object <JPO>
--
-
-@tel PITCH=Job Parent Object <JPO>
--
-
 
 # PUB Bucket
 
-@create PUB=10
+@switch [v(JOB_PATCH)]=
+	0,{
+		think [setq(0,create(PUB,10))];
+		@Desc %q0=Public jobs. Everyone has +myjobs access.;
+		@lock/Speech %q0=ACCESS/1;
+		&ACCESS %q0=lit([u(%va/FN_STAFFALL,%#)]);
+		&TRANSPARENT %q0=1;
+		&PUBLIC %q0=1;
+		&HOOK_CRE %q0=lit(@set %0/COMMENT_1=no_inherit);
+		@parent %q0=[v(JOB_VC)];
+		@set %q0=SAFE;
+		@tel %q0=[v(JOB_VC)]
+	}
 -
-
-@Desc PUB=Public jobs. Everyone has +myjobs access.
--
-
-@lock/Speech PUB=ACCESS/1
--
-
-&ACCESS PUB=[u(%va/FN_STAFFALL,%#)]
--
-
-&TRANSPARENT PUB=1
--
-
-&PUBLIC PUB=1
--
-
-&HOOK_CRE PUB=@set %0/COMMENT_1=no_inherit
--
-
-@parent PUB=Job Parent Object <JPO>
--
-
-@set PUB=SAFE
--
-
-@tel PUB=Job Parent Object <JPO>
--
-
 
 # QUERY Bucket
 
-
-@create QUERY=10
+@switch [v(JOB_PATCH)]=
+	0,{
+		think [setq(0,create(QUERY,10))];
+		@Desc %q0=Query bucket.;
+		@lock/Speech %q0=ACCESS/1;
+		&PRIORITY %q0=2;
+		&PUBLIC %q0=1;
+		&ACCESS %q0=lit([u(%va/FN_STAFFALL,%#)]);
+		&TURNAROUND %q0=168;
+		&HOOK_OTH %q0=lit(@set %0/COMMENT_1=no_inherit;&ASSIGNED_TO %0=%1);
+		&MLETTER_OTH %q0=lit(You have been issued an official query by the jobs system by [name(%2)]. You have [div(v(TURNAROUND),24)] days at the time of this mail to respond to the query%, otherwise staff may need to act on the issue without your input. To see your query%, please type '+myjob [last(name(%0))]'.);
+		@set %q0=SAFE;
+		@parent %q0=[v(JOB_VC)];
+		@tel %q0=[v(JOB_VC)]
+	}
 -
 
-@Desc QUERY=Query bucket.
--
+# REQ Bucket
 
-@lock/Speech QUERY=ACCESS/1
--
-
-&PRIORITY QUERY=2
--
-
-&PUBLIC QUERY=1
--
-
-&ACCESS QUERY=[u(%va/FN_STAFFALL,%#)]
--
-
-&TURNAROUND QUERY=168
--
-
-&HOOK_OTH QUERY=@set %0/COMMENT_1=no_inherit;&ASSIGNED_TO %0=%1
--
-
-&MLETTER_OTH QUERY=You have been issued an official query by the jobs system by [name(%2)]. You have [div(v(TURNAROUND),24)] days at the time of this mail to respond to the query%, otherwise staff may need to act on the issue without your input. To see your query%, please type '+myjob [last(name(%0))]'.
--
-
-@set QUERY=SAFE
--
-
-@parent QUERY=Job Parent Object <JPO>
--
-
-@tel QUERY=Job Parent Object <JPO>
--
-
-
-# REQ
-
-@create REQ=10
--
-
-@Desc REQ=Player requests.
--
-
-@lock/Speech REQ=ACCESS/1
--
-
-&PUBLIC REQ=1
--
-
-&PRIORITY REQ=2
--
-
-&ACCESS REQ=[u(%va/FN_STAFFALL,%#)]
--
-
-&TURNAROUND REQ=72
--
-
-&LOGFILE REQ=reqlog
--
-
-&MLETTER_OTH REQ=You have requested '[name(%0)]: [get(%0/TITLE)]' from staff: %r%r%3%r%r[repeat(-,75)]%rSee '[ansi(h,+help myjobs)]' for help on how to display and add to your jobs.%r%rPlease give staff at least [u(me/TURNAROUND)] hours from the date of this mail to process your request.
--
-
-@set REQ=SAFE
--
-
-@parent REQ=Job Parent Object <JPO>
--
-
-@tel REQ=Job Parent Object <JPO>
+@switch [v(JOB_PATCH)]=
+	0,{
+		think [setq(0,create(REQ,10))];
+		@Desc %q0=Player requests.;
+		@lock/Speech %q0=ACCESS/1;
+		&PUBLIC %q0=1;
+		&PRIORITY %q0=2;
+		&ACCESS %q0=lit([u(%va/FN_STAFFALL,%#)]);
+		&TURNAROUND %q0=72;
+		&LOGFILE %q0=reqlog;
+		&MLETTER_OTH %q0=lit(You have requested '[name(%0)]: [get(%0/TITLE)]' from staff: %r%r%3%r%r[repeat(-,75)]%rSee '[ansi(h,+help myjobs)]' for help on how to display and add to your jobs.%r%rPlease give staff at least [u(me/TURNAROUND)] hours from the date of this mail to process your request.);
+		@set %q0=SAFE;
+		@parent %q0=[v(JOB_VC)];
+		@tel %q0=[v(JOB_VC)]
+	}
 -
 
 # RP Bucket
 
-@create RP=10
+@switch [v(JOB_PATCH)]=
+	0,{
+		think [setq(0,create(RP,10))];
+		@Desc %q0=For storing potential plots.;
+		@lock/Speech %q0=ACCESS/1;
+		&ACCESS %q0=lit([u(%va/FN_STAFFALL,%#)]);
+		&ACCESS_APPROVED %q0=lit([u(%va/FN_WIZONLY,%0)]);
+		&ACCESS_ARC %q0=lit([u(%va/FN_STAFFALL,%0)]);
+		&ACCESS_PLAYERS %q0=lit([u(%va/FN_STAFFALL,%0)]);
+		&ACCESS_SCHEDULE %q0=lit([u(%va/FN_STAFFALL,%0)]);
+		&ACCESS_STAFF %q0=lit([u(%va/FN_STAFFALL,%0)]);
+		&ACCESS_SYNOPSIS %q0=lit([u(%va/FN_STAFFALL,%0)]);
+		&ERROR_PLAYERS %q0=lit(I don't recognize [ansi(h,%qp)] as a player.);
+		&ERROR_STAFF %q0=lit(I don't recognize [ansi(h,%qp)] as a player.);
+		&HIDDEN %q0=1;
+		&MAP_NAME %q0=lit([name(*%0)]);
+		&PROCESS_APPROVED %q0=lit([setq(3,APPROVED)][setq(1,%0)]1);
+		&PROCESS_ARC %q0=lit([setq(3,PLOT_ARC)][setq(1,u(%va/fn_strtrunc,%0,50))]);
+		&PROCESS_PLAYERS %q0=lit(
+			[setq(3,PLAYERS)]
+			[ifelse(
+				not(gt(strlen(u(%va/fn_trim,squish(
+					iter(
+						%0,
+						ifelse(
+							not(isdbref(pmatch(itext(0)))),
+							setr(p,itext(0)),
+						)
+					)
+				))),0)),
+				[setq(9,
+					iter(
+						%0,
+						pmatch(itext(0))
+					)
+				)]
+				[setq(8,get(%1/PLAYERS))]
+				[iter(
+					%q9,
+					ifelse(
+						gt(member(%q8,##),0),
+						setq(8,setdiff(%q8,##)),
+						setq(8,setunion(%q8,##))
+					)
+				)]
+				[setq(1,%q8)]
+				1,
+				0
+			)]
+		);
+		&PROCESS_SCHEDULE %q0=lit([setq(3,SCHEDULE)][setq(1,u(%va/fn_strtrunc,%0,50))]1);
+		&PROCESS_STAFF %q0=lit(
+			[setq(3,WRITER)]
+			[ifelse(
+				not(gt(strlen(u(%va/fn_trim,squish(
+					iter(
+						%0,
+						ifelse(
+							not(isdbref(pmatch(itext(0)))),
+							setr(p,itext(0)),
+						)
+					)
+				))),0)),
+				[setq(9,
+					iter(
+						%0,
+						pmatch(itext(0))
+					)
+				)]
+				[setq(8,get(%1/WRITER))]
+				[iter(
+					%q9,
+					ifelse(
+						gt(member(%q8,##),0),
+						setq(8,setdiff(%q8,##)),
+						setq(8,setunion(%q8,##))
+					)
+				)]
+				[setq(1,%q8)]
+				1,
+				0
+			)]
+		);
+  	&PROCESS_SYNOPSIS %q0=lit([setq(3,BRIEF)][setq(1,%0)]1);
+		&SUMMARY %q0=lit(
+			[rjust(ansi(hc,Approved:),10)]%b
+				[ifelse(
+					u(%va/FN_HASATTRP,%0,APPROVED),
+					get(%0/APPROVED),
+					Unapproved
+				)]%r
+			[rjust(ansi(hc,Players:),10)]%b
+				[ifelse(
+					u(%va/FN_HASATTRP,%0,PLAYERS),
+					u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/PLAYERS),%b,|),|),
+					Nobody
+				)]%r
+			[rjust(ansi(hc,Schedule:),10)]%b
+				[ifelse(
+					u(%va/FN_HASATTRP,%0,SCHEDULE),
+					get(%0/SCHEDULE),
+					Unset
+				)]%r
+			[rjust(ansi(hc,Arc:),10)]%b
+				[ifelse(
+					u(%va/FN_HASATTRP,%0,PLOT_ARC),
+					get(%0/PLOT_ARC),
+					Unset
+				)]%r
+			[rjust(ansi(hc,Staff:),10)]%b
+				[ifelse(
+					u(%va/FN_HASATTRP,%0,WRITER),
+					u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/WRITER),%b,|),|),
+					Nobody
+				)]%r
+			[rjust(ansi(hc,Synopsis:),10)]%b
+				[ifelse(
+					u(%va/FN_HASATTRP,%0,BRIEF),
+					get(%0/BRIEF),
+					Unset
+				)]
+		);
+		&HELP %q0=lit(%r[space(5)]This bucket is for plots that have potential but aren't yet ready to run. Jobs in this bucket should remain here until the plot is approved to be run.%r%r[u(%va/FN_BREAK,ansi(hc,Settings for +job/sumset))]%r[ljust(ansi(h,PLAYERS),10)] Accepts <player> as a valid parameter.%r[ljust(ansi(h,SCHEDULE),10)] Describe when the plot is in effect.%r[ljust(ansi(h,ARC),10)] Describes the story arc associated to this plot.%r[ljust(ansi(h,STAFF),10)] Accepts <player> as a valid parameter.%r[ljust(ansi(h,SYNOPSIS),10)] A brief synopsis of the plot.%r[ljust(ansi(h,APPROVED),10)] Wiz-only, for approving plots. Accepts 'yes' or 'no'.);
+		@parent %q0=[v(JOB_VC)];
+		@tel %q0=[v(JOB_VC)]
+	}
 -
-
-@Desc RP=For storing potential plots.
--
-
-@lock/Speech RP=ACCESS/1
--
-
-&ACCESS RP=[u(%va/FN_STAFFALL,%#)]
--
-
-&ACCESS_APPROVED RP=[u(%va/FN_WIZONLY,%0)]
--
-
-&ACCESS_ARC RP=[u(%va/FN_STAFFALL,%0)]
--
-
-&ACCESS_PLAYERS RP=[u(%va/FN_STAFFALL,%0)]
--
-
-&ACCESS_SCHEDULE RP=[u(%va/FN_STAFFALL,%0)]
--
-
-&ACCESS_STAFF RP=[u(%va/FN_STAFFALL,%0)]
--
-
-&ACCESS_SYNOPSIS RP=[u(%va/FN_STAFFALL,%0)]
--
-
-&ERROR_PLAYERS RP=I don't recognize [ansi(h,%qp)] as a player.
--
-
-&ERROR_STAFF RP=I don't recognize [ansi(h,%qp)] as a player.
-
--
-&HIDDEN RP=1
-
--
-&MAP_NAME RP=[name(*%0)]
--
-
-&PROCESS_APPROVED RP=[setq(3,APPROVED)][setq(1,%0)]1
--
-
-&PROCESS_ARC RP=[setq(3,PLOT_ARC)][setq(1,u(%va/fn_strtrunc,%0,50))]
--
-
-&PROCESS_PLAYERS RP=
-	[setq(3,PLAYERS)]
-	[ifelse(
-		not(gt(strlen(u(%va/fn_trim,squish(
-			iter(
-				%0,
-				ifelse(
-					not(isdbref(pmatch(itext(0)))),
-					setr(p,itext(0)),
-				)
-			)
-		))),0)),
-		[setq(9,
-			iter(
-				%0,
-				pmatch(itext(0))
-			)
-		)]
-		[setq(8,get(%1/PLAYERS))]
-		[iter(
-			%q9,
-			ifelse(
-				gt(member(%q8,##),0),
-				setq(8,setdiff(%q8,##)),
-				setq(8,setunion(%q8,##))
-			)
-		)]
-		[setq(1,%q8)]
-		1,
-		0
-	)]
--
-
-&PROCESS_SCHEDULE RP=[setq(3,SCHEDULE)][setq(1,u(%va/fn_strtrunc,%0,50))]1
--
-
-&PROCESS_STAFF RP=
-	[setq(3,WRITER)]
-	[ifelse(
-		not(gt(strlen(u(%va/fn_trim,squish(
-			iter(
-				%0,
-				ifelse(
-					not(isdbref(pmatch(itext(0)))),
-					setr(p,itext(0)),
-				)
-			)
-		))),0)),
-		[setq(9,
-			iter(
-				%0,
-				pmatch(itext(0))
-			)
-		)]
-		[setq(8,get(%1/WRITER))]
-		[iter(
-			%q9,
-			ifelse(
-				gt(member(%q8,##),0),
-				setq(8,setdiff(%q8,##)),
-				setq(8,setunion(%q8,##))
-			)
-		)]
-		[setq(1,%q8)]
-		1,
-		0
-	)]
--
-
-&PROCESS_SYNOPSIS RP=[setq(3,BRIEF)][setq(1,%0)]1
--
-
-&SUMMARY RP=
-	[rjust(ansi(hc,Approved:),10)]%b
-		[ifelse(
-			u(%va/FN_HASATTRP,%0,APPROVED),
-			get(%0/APPROVED),
-			Unapproved
-		)]%r
-	[rjust(ansi(hc,Players:),10)]%b
-		[ifelse(
-			u(%va/FN_HASATTRP,%0,PLAYERS),
-			u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/PLAYERS),%b,|),|),
-			Nobody
-		)]%r
-	[rjust(ansi(hc,Schedule:),10)]%b
-		[ifelse(
-			u(%va/FN_HASATTRP,%0,SCHEDULE),
-			get(%0/SCHEDULE),
-			Unset
-		)]%r
-	[rjust(ansi(hc,Arc:),10)]%b
-		[ifelse(
-			u(%va/FN_HASATTRP,%0,PLOT_ARC),
-			get(%0/PLOT_ARC),
-			Unset
-		)]%r
-	[rjust(ansi(hc,Staff:),10)]%b
-		[ifelse(
-			u(%va/FN_HASATTRP,%0,WRITER),
-			u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/WRITER),%b,|),|),
-			Nobody
-		)]%r
-	[rjust(ansi(hc,Synopsis:),10)]%b
-		[ifelse(
-			u(%va/FN_HASATTRP,%0,BRIEF),
-			get(%0/BRIEF),
-			Unset
-		)]
--
-
-&HELP RP=%r[space(5)]This bucket is for plots that have potential but aren't yet ready to run. Jobs in this bucket should remain here until the plot is approved to be run.%r%r[u(%va/FN_BREAK,ansi(hc,Settings for +job/sumset))]%r[ljust(ansi(h,PLAYERS),10)] Accepts <player> as a valid parameter.%r[ljust(ansi(h,SCHEDULE),10)] Describe when the plot is in effect.%r[ljust(ansi(h,ARC),10)] Describes the story arc associated to this plot.%r[ljust(ansi(h,STAFF),10)] Accepts <player> as a valid parameter.%r[ljust(ansi(h,SYNOPSIS),10)] A brief synopsis of the plot.%r[ljust(ansi(h,APPROVED),10)] Wiz-only, for approving plots. Accepts 'yes' or 'no'.
--
-
-@parent RP=Job Parent Object <JPO>
--
-
-@tel RP=Job Parent Object <JPO>
--
-
 
 # TECH Bucket
 
-
-@create TECH=10
+@switch [v(JOB_PATCH)]=
+	0,{
+		think [setq(0,create(TECH,10))];
+		@Desc %q0=Technology issues - weapon objects, etc.;
+		@lock/Speech %q0=ACCESS/1;
+		&ACCESS %q0=lit([u(%va/FN_STAFFALL,%#)]);
+		@parent %q0=[v(JOB_VC)];
+		@tel %q0=[v(JOB_VC)]
+	}
 -
-
-@Desc TECH=Technology issues - weapon objects, etc.
--
-
-@lock/Speech TECH=ACCESS/1
--
-
-&ACCESS TECH=[u(%va/FN_STAFFALL,%#)]
--
-
-@parent TECH=Job Parent Object <JPO>
--
-
-@tel TECH=Job Parent Object <JPO>
--
-
 
 # THEME Bucket 
 
-@create THEME=10
--
-
-@Desc THEME=Thematic issues and discussion.
--
-
-@lock/Speech THEME=ACCESS/1
--
-
-&ACCESS THEME=[u(%va/FN_STAFFALL,%#)]
--
-
-@parent THEME=Job Parent Object <JPO>
--
-
-@tel THEME=Job Parent Object <JPO>
+@switch [v(JOB_PATCH)]=
+	0,{
+		think [setq(0,create(THEME,10))];
+		@Desc %q0=Thematic issues and discussion.;
+		@lock/Speech %q0=ACCESS/1;
+		&ACCESS %q0=lit([u(%va/FN_STAFFALL,%#)]);
+		@parent %q0=[v(JOB_VC)];
+		@tel %q0=[v(JOB_VC)]
+	}
 -
 
 # TPS bucket.
 
-@create TPS=10
--
-
-@Desc TPS=Actively running tiny plots.
--
-
-@lock/Speech TPS=ACCESS/1
--
-
-&SUMMARY TPS=
-	[rjust(ansi(hc,Approved:),10)]%b
-		[ifelse(
-			u(%va/FN_HASATTRP,%0,APPROVED),
-			get(%0/APPROVED),
-			Unapproved
-		)]%r
-	[rjust(ansi(hc,Players:),10)]%b
-		[ifelse(
-			u(%va/FN_HASATTRP,%0,PLAYERS),
-			u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/PLAYERS),%b,|),|),
-			Nobody
-		)]%r
-	[rjust(ansi(hc,Schedule:),10)]%b
-		[ifelse(
-			u(%va/FN_HASATTRP,%0,SCHEDULE),
-			get(%0/SCHEDULE),
-			Unset
-		)]%r
-	[rjust(ansi(hc,Arc:),10)]%b
-		[ifelse(
-			u(%va/FN_HASATTRP,%0,PLOT_ARC),
-			get(%0/PLOT_ARC),
-			Unset
-		)]%r
-	[rjust(ansi(hc,Staff:),10)]%b
-		[ifelse(
-			u(%va/FN_HASATTRP,%0,WRITER),
-			u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/WRITER),%b,|),|),
-			Nobody
-		)]%r
-	[rjust(ansi(hc,Synopsis:),10)]%b
-		[ifelse(
-			u(%va/FN_HASATTRP,%0,BRIEF),
-			get(%0/BRIEF),
-			Unset
-		)]
--
-
-&MAP_NAME TPS=[name(*%0)]
--
-
-&ACCESS TPS=[u(%va/FN_STAFFALL,%#)]
--
-
-&ACCESS_PLAYERS TPS=[u(%va/FN_STAFFALL,%0)]
--
-
-&PROCESS_PLAYERS TPS=
-	[setq(3,PLAYERS)]
-	[ifelse(
-		not(gt(strlen(u(%va/fn_trim,squish(
-			iter(
-				%0,
-				ifelse(
-					not(isdbref(pmatch(itext(0)))),
-					setr(p,itext(0)),
-				)
-			)
-		))),0)),
-		[setq(9,
-			iter(
-				%0,
-				pmatch(itext(0))
-			)
-		)]
-		[setq(8,get(%1/PLAYERS))]
-		[iter(
-			%q9,
-			ifelse(
-				gt(member(%q8,##),0),
-				setq(8,setdiff(%q8,##)),
-				setq(8,setunion(%q8,##))
-			)
-		)]
-		[setq(1,%q8)]
-		1,
-		0
-	)]
--
-
-&ERROR_PLAYERS TPS=I don't recognize [ansi(h,%qp)] as a player.
--
-
-&ACCESS_SCHEDULE TPS=[u(%va/FN_STAFFALL,%0)]
--
-
-&PROCESS_SCHEDULE TPS=[setq(3,SCHEDULE)][setq(1,u(%va/fn_strtrunc,%0,50))]1
--
-
-&ERROR_SCHEDULE TPS=You must enter a valid date string.
--
-
-&ACCESS_ARC TPS=[u(%va/FN_STAFFALL,%0)]
--
-
-&PROCESS_ARC TPS=[setq(3,PLOT_ARC)][setq(1,u(%va/fn_strtrunc,%0,50))]
--
-
-&ACCESS_STAFF TPS=[u(%va/FN_STAFFALL,%0)]
--
-
-&PROCESS_STAFF TPS=
-	[setq(3,WRITER)]
-	[ifelse(
-		not(gt(strlen(u(%va/fn_trim,squish(
-			iter(
-				%0,
-				ifelse(
-					not(isdbref(pmatch(itext(0)))),
-					setr(p,itext(0)),
-				)
-			)
-		))),0)),
-		[setq(9,
-			iter(
-				%0,
-				pmatch(itext(0))
-			)
-		)]
-		[setq(8,get(%1/WRITER))]
-		[iter(
-			%q9,
-			ifelse(
-				gt(member(%q8,##),0),
-				setq(8,setdiff(%q8,##)),
-				setq(8,setunion(%q8,##))
-			)
-		)]
-		[setq(1,%q8)]
-		1,
-		0
-	)]
--
-
-&ERROR_STAFF TPS=I don't recognize [ansi(h,%qp)] as a player.
--
-
-&ACCESS_SYNOPSIS TPS=[u(%va/FN_STAFFALL,%0)]
--
-
-&PROCESS_SYNOPSIS TPS=[setq(3,BRIEF)][setq(1,%0)]1
--
-
-&ACCESS_APPROVED TPS=[u(%va/FN_WIZONLY,%0)]
--
-
-&PROCESS_APPROVED TPS=[setq(3,APPROVED)][setq(1,%0)]1
--
-
-&HELP TPS=%r[space(5)]This bucket is for currently active plots that are running on the grid. Care should be taken to keep the headers of these jobs up-to-date, especially in terms of Progress settings and due dates. When the plot is completed, the job should be set complete and left open until follow-up requests are completed.%r%r[u(%va/FN_BREAK,ansi(hc,Settings for +job/sumset))]%r[ljust(ansi(h,PLAYERS),10)] Accepts <player> as a valid parameter.%r[ljust(ansi(h,SCHEDULE),10)] Describe when the plot is in effect.%r[ljust(ansi(h,ARC),10)] Describes the story arc associated to this plot.%r[ljust(ansi(h,STAFF),10)] Accepts <player> as a valid parameter.%r[ljust(ansi(h,SYNOPSIS),10)] A brief synopsis of the plot.%r[ljust(ansi(h,APPROVED),10)] Wiz-only, for approving plots. Accepts 'yes' or 'no'.
--
-
-@parent TPS=Job Parent Object <JPO>
--
-
-@tel TPS=Job Parent Object <JPO>
--
-
-
+@switch [v(JOB_PATCH)]=
+	0,{
+		think [setq(0,create(TPS,10))];
+		@Desc TPS=Actively running tiny plots.;
+		@lock/Speech TPS=ACCESS/1;
+		&SUMMARY TPS=lit(
+			[rjust(ansi(hc,Approved:),10)]%b
+				[ifelse(
+					u(%va/FN_HASATTRP,%0,APPROVED),
+					get(%0/APPROVED),
+					Unapproved
+				)]%r
+			[rjust(ansi(hc,Players:),10)]%b
+				[ifelse(
+					u(%va/FN_HASATTRP,%0,PLAYERS),
+					u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/PLAYERS),%b,|),|),
+					Nobody
+				)]%r
+			[rjust(ansi(hc,Schedule:),10)]%b
+				[ifelse(
+					u(%va/FN_HASATTRP,%0,SCHEDULE),
+					get(%0/SCHEDULE),
+					Unset
+				)]%r
+			[rjust(ansi(hc,Arc:),10)]%b
+				[ifelse(
+					u(%va/FN_HASATTRP,%0,PLOT_ARC),
+					get(%0/PLOT_ARC),
+					Unset
+				)]%r
+			[rjust(ansi(hc,Staff:),10)]%b
+				[ifelse(
+					u(%va/FN_HASATTRP,%0,WRITER),
+					u(%va/FN_ITEMIZE,map(me/MAP_NAME,get(%0/WRITER),%b,|),|),
+					Nobody
+				)]%r
+			[rjust(ansi(hc,Synopsis:),10)]%b
+				[ifelse(
+					u(%va/FN_HASATTRP,%0,BRIEF),
+					get(%0/BRIEF),
+					Unset
+				)]
+		);
+		&MAP_NAME TPS=lit([name(*%0)]);
+		&ACCESS TPS=lit([u(%va/FN_STAFFALL,%#)]);
+		&ACCESS_PLAYERS TPS=lit([u(%va/FN_STAFFALL,%0)]);
+		&PROCESS_PLAYERS TPS=lit(
+			[setq(3,PLAYERS)]
+			[ifelse(
+				not(gt(strlen(u(%va/fn_trim,squish(
+					iter(
+						%0,
+						ifelse(
+							not(isdbref(pmatch(itext(0)))),
+							setr(p,itext(0)),
+						)
+					)
+				))),0)),
+				[setq(9,
+					iter(
+						%0,
+						pmatch(itext(0))
+					)
+				)]
+				[setq(8,get(%1/PLAYERS))]
+				[iter(
+					%q9,
+					ifelse(
+						gt(member(%q8,##),0),
+						setq(8,setdiff(%q8,##)),
+						setq(8,setunion(%q8,##))
+					)
+				)]
+				[setq(1,%q8)]
+				1,
+				0
+			)]
+		);	
+		&ERROR_PLAYERS TPS=lit(I don't recognize [ansi(h,%qp)] as a player.);
+		&ACCESS_SCHEDULE TPS=lit([u(%va/FN_STAFFALL,%0)]);
+		&PROCESS_SCHEDULE TPS=lit([setq(3,SCHEDULE)][setq(1,u(%va/fn_strtrunc,%0,50))]1);
+		&ERROR_SCHEDULE TPS=lit(You must enter a valid date string.);
+		&ACCESS_ARC TPS=lit([u(%va/FN_STAFFALL,%0)]);
+		&PROCESS_ARC TPS=lit([setq(3,PLOT_ARC)][setq(1,u(%va/fn_strtrunc,%0,50))]);
+		&ACCESS_STAFF TPS=lit([u(%va/FN_STAFFALL,%0)]);
+		&PROCESS_STAFF TPS=lit(
+			[setq(3,WRITER)]
+			[ifelse(
+				not(gt(strlen(u(%va/fn_trim,squish(
+					iter(
+						%0,
+						ifelse(
+							not(isdbref(pmatch(itext(0)))),
+							setr(p,itext(0)),
+						)
+					)
+				))),0)),
+				[setq(9,
+					iter(
+						%0,
+						pmatch(itext(0))
+					)
+				)]
+				[setq(8,get(%1/WRITER))]
+				[iter(
+					%q9,
+					ifelse(
+						gt(member(%q8,##),0),
+						setq(8,setdiff(%q8,##)),
+						setq(8,setunion(%q8,##))
+					)
+				)]
+				[setq(1,%q8)]
+				1,
+				0
+			)]
+		);		
+		&ERROR_STAFF TPS=lit(I don't recognize [ansi(h,%qp)] as a player.);
+		&ACCESS_SYNOPSIS TPS=lit([u(%va/FN_STAFFALL,%0)]);
+		&PROCESS_SYNOPSIS TPS=lit([setq(3,BRIEF)][setq(1,%0)]1);
+		&ACCESS_APPROVED TPS=lit([u(%va/FN_WIZONLY,%0)]);
+		&PROCESS_APPROVED TPS=lit([setq(3,APPROVED)][setq(1,%0)]1);
+		&HELP TPS=lit(%r[space(5)]This bucket is for currently active plots that are running on the grid. Care should be taken to keep the headers of these jobs up-to-date, especially in terms of Progress settings and due dates. When the plot is completed, the job should be set complete and left open until follow-up requests are completed.%r%r[u(%va/FN_BREAK,ansi(hc,Settings for +job/sumset))]%r[ljust(ansi(h,PLAYERS),10)] Accepts <player> as a valid parameter.%r[ljust(ansi(h,SCHEDULE),10)] Describe when the plot is in effect.%r[ljust(ansi(h,ARC),10)] Describes the story arc associated to this plot.%r[ljust(ansi(h,STAFF),10)] Accepts <player> as a valid parameter.%r[ljust(ansi(h,SYNOPSIS),10)] A brief synopsis of the plot.%r[ljust(ansi(h,APPROVED),10)] Wiz-only, for approving plots. Accepts 'yes' or 'no'.);
+		@parent TPS=[v(JOB_VC)];
+		@tel TPS=[v(JOB_VC)]
+	}
+- 	
+  	
 # General setup and access Jobs stuff.
 
-&HAS_ACCESS Job Database <JD>=[or(haspower(%0,builder),u(%va/FN_STAFFALL,%0))]
--
+#
+# If patch file, user has already configured access or it remains at 5.0 default
+#
 
-&ADD_ACCESS Job Database <JD>=[u(%va/FN_STAFFALL,%0)]
--
-
-&APPROVE_ACCESS Job Database <JD>=[u(%va/FN_STAFFALL,%0)]
--
-
-&COMPLETE_ACCESS Job Database <JD>=[u(%va/FN_STAFFALL,%0)]
--
-
-&CREATE_ACCESS Job Database <JD>=[u(%va/FN_STAFFALL,%0)]
--
-
-&DENY_ACCESS Job Database <JD>=[u(%va/FN_STAFFALL,%0)]
--
-
-&EDIT_ACCESS Job Database <JD>=[u(%va/FN_STAFFALL,%0)]
--
-
-&GIVE_ACCESS Job Database <JD>=[u(%va/FN_WIZONLY,%0)]
--
-
-&LOG_ACCESS Job Database <JD>=[u(%va/FN_WIZONLY,%0)]
--
-
-&MAIL_ACCESS Job Database <JD>=[u(%va/FN_STAFFALL,%0)]
--
-
-&STATS_ACCESS Job Database <JD>=[u(%va/FN_STAFFALL,%0)]
--
-
-&CONFIG_ACCESS Job Database <JD>=[u(%va/FN_STAFFALL,%0)]
+@switch [v(JOB_PATCH)]=
+	0,{
+		&HAS_ACCESS [v(JOB_VA)]=lit([or(haspower(%0,builder),u(%va/FN_STAFFALL,%0))]);
+		&ADD_ACCESS [v(JOB_VA)]=lit([u(%va/FN_STAFFALL,%0)]);
+		&APPROVE_ACCESS [v(JOB_VA)]=lit([u(%va/FN_STAFFALL,%0)]);
+		&COMPLETE_ACCESS [v(JOB_VA)]=lit([u(%va/FN_STAFFALL,%0)]);
+		&CREATE_ACCESS [v(JOB_VA)]=lit([u(%va/FN_STAFFALL,%0)]);
+		&DENY_ACCESS [v(JOB_VA)]=lit([u(%va/FN_STAFFALL,%0)]);
+		&EDIT_ACCESS [v(JOB_VA)]=lit([u(%va/FN_STAFFALL,%0)]);
+		&GIVE_ACCESS [v(JOB_VA)]=lit([u(%va/FN_WIZONLY,%0)]);
+		&LOG_ACCESS [v(JOB_VA)]=lit([u(%va/FN_WIZONLY,%0)]);
+		&MAIL_ACCESS [v(JOB_VA)]=lit([u(%va/FN_STAFFALL,%0)]);
+		&STATS_ACCESS [v(JOB_VA)]=lit([u(%va/FN_STAFFALL,%0)]);
+		&CONFIG_ACCESS [v(JOB_VA)]=lit([u(%va/FN_STAFFALL,%0)]);
+	}
 -
 
 @switch 
 	first(version())
 	=
-	RhostMUSH,{&FN_WIZONLY Job Database <JD>=%[gte%(bittype%(%%0%),5%)%]},
-	{&FN_WIZONLY Job Database <JD>=%[hasflag%(%%0,WIZARD%)%]}
+	RhostMUSH,{&FN_WIZONLY [v(JOB_VA)]=lit([gte(bittype(%0),5)])},
+	{&FN_WIZONLY [v(JOB_VA)]=lit([hasflag(%0,WIZARD)])}
 -
 
 @switch 
 	first(version())
 	=
-	RhostMUSH,{&FN_STAFFALL Job Database <JD>=%[gte%(bittype%(%%0%),2%)%]},
-	PennMUSH,{&FN_STAFFALL Job Database <JD>=%[orflags%(%%0,Wr%)%]},
-	{&FN_STAFFALL Job Database <JD>=%[orflags%(%%0,WZ%)%]}
+	RhostMUSH,{&FN_STAFFALL [v(JOB_VA)]=lit([gte(bittype(%0),2)])},
+	PennMUSH,{&FN_STAFFALL [v(JOB_VA)]=lit([orflags(%0,Wr)])},
+	{&FN_STAFFALL [v(JOB_VA)]=lit([orflags(%0,WZ)])}
 -
 
-&MAX_JOBS Job Database <JD>=200
--
-
-&JOB_LOGGING Job Database <JD>=1
--
-
-&LOGFILE Job Parent Object <JPO>=joblog
+@switch [v(JOB_PATCH)]=
+	0,{
+		&JOB_LOGGING [v(JOB_VA)]=1;
+		&LOGFILE [v(JOB_VC)]=joblog
+	}
 -
 
 @switch 
 	[first(version())]
 	=
-	TinyMUSH,{&BUFFER Job Database <JD>=4000},
-	RhostMUSH,{&BUFFER Job Database <JD>=3999},
-	{&BUFFER Job Database <JD>=8000}
+	TinyMUSH,{&BUFFER [v(JOB_VA)]=4000},
+	RhostMUSH,{&BUFFER [v(JOB_VA)]=3999},
+	{&BUFFER [v(JOB_VA)]=8000}
 -
 
 think [ansi(hc,ANOMALY JOBS:)] Setting flags.
 -
 
-@switch [first(version())]=PennMUSH,{@set Job Global Object <JGO>=WIZARD},{@set Job Global Object <JGO>=INHERIT}
+@switch [first(version())]=PennMUSH,{@set [v(JOB_GO)]=WIZARD},{@set [v(JOB_GO)]=INHERIT}
 -
 
-@switch [first(version())]=TinyMUSH,{@set Job Global Object <JGO>=COMMANDS},{@set Job Global Object <JGO>=!NO_COMMAND}
+@switch [first(version())]=TinyMUSH,{@set [v(JOB_GO)]=COMMANDS},{@set [v(JOB_GO)]=!NO_COMMAND}
 -
 
-@switch [first(version())]=PennMUSH,{@set Job Global Object <JGO>=!HALT},{@set Job Global Object <JGO>=!HALTED}
+@switch [first(version())]=PennMUSH,{@set [v(JOB_GO)]=!HALT},{@set [v(JOB_GO)]=!HALTED}
 -
 
-@set Job Global Object <JGO>=UNFINDABLE
+@set [v(JOB_GO)]=UNFINDABLE
 -
 
-@set Job Global Object <JGO>=SAFE
+@set [v(JOB_GO)]=SAFE
 -
 
-@switch [first(version())]=RhostMUSH,{@set Job Global Object <JGO>=SIDEFX}
+@switch [first(version())]=RhostMUSH,{@set [v(JOB_GO)]=SIDEFX}
 -
 
-@switch [first(version())]=PennMUSH,{@set Job Database <JD>=WIZARD},{@set Job Database <JD>=INHERIT}
+@switch [first(version())]=PennMUSH,{@set [v(JOB_VA)]=WIZARD},{@set [v(JOB_VA)]=INHERIT}
 -
 
-@set Job Database <JD>=UNFINDABLE
+@set [v(JOB_VA)]=UNFINDABLE
 -
 
-@switch [first(version())]=TinyMUSH,{@set Job Database <JD>=COMMANDS},{@set Job Database <JD>=!NO_COMMAND}
+@switch [first(version())]=TinyMUSH,{@set [v(JOB_VA)]=!COMMANDS},{@set [v(JOB_VA)]=NO_COMMAND}
 -
 
-@switch [first(version())]=PennMUSH,{@set Job Database <JD>=!HALT},{@set Job Database <JD>=!HALTED}
+@switch [first(version())]=PennMUSH,{@set [v(JOB_VA)]=!HALT},{@set [v(JOB_VA)]=!HALTED}
 -
 
-@set Job Database <JD>=SAFE
+@set [v(JOB_VA)]=SAFE
 -
 
-@switch [first(version())]=RhostMUSH,{@set Job Database <JD>=SIDEFX}
+@switch [first(version())]=RhostMUSH,{@set [v(JOB_VA)]=SIDEFX}
 -
 
-@set Job Tracker=UNFINDABLE
+@set [v(JOB_VB)]=UNFINDABLE
 -
 
-@switch [first(version())]=TinyMUSH,{@set Job Tracker=!COMMANDS},{@set Job Tracker=NO_COMMAND}
+@switch [first(version())]=TinyMUSH,{@set [v(JOB_VB)]=!COMMANDS},{@set [v(JOB_VB)]=NO_COMMAND}
 -
 
-@switch [first(version())]=PennMUSH,{@set Job Tracker=!HALT},{@set Job Tracker=!HALTED}
+@switch [first(version())]=PennMUSH,{@set [v(JOB_VB)]=!HALT},{@set [v(JOB_VB)]=!HALTED}
 -
 
-@set Job Tracker=SAFE
+@set [v(JOB_VB)]=SAFE
 -
 
-@switch [first(version())]=PennMUSH,{@set Job Parent Object <JPO>=WIZARD},{@set Job Parent Object <JPO>=INHERIT}
+@switch [first(version())]=PennMUSH,{@set [v(JOB_VC)]=WIZARD},{@set [v(JOB_VC)]=INHERIT}
 -
 
-@set Job Parent Object <JPO>=SAFE
+@set [v(JOB_VC)]=SAFE
 -
 
-@set Job Parent Object <JPO>=UNFINDABLE
+@set [v(JOB_VC)]=UNFINDABLE
 -
 
-@switch [first(version())]=TinyMUSH,{@set Job Parent Object <JPO>=COMMANDS},{@set Job Parent Object <JPO>=!NO_COMMAND}
+@switch [first(version())]=TinyMUSH,{@set [v(JOB_VC)]=COMMANDS},{@set [v(JOB_VC)]=!NO_COMMAND}
 -
 
-@switch [first(version())]=PennMUSH,{@set Job Parent Object <JPO>=!HALT},{@set Job Parent Object <JPO>=!HALTED}
+@switch [first(version())]=PennMUSH,{@set [v(JOB_VC)]=!HALT},{@set [v(JOB_VC)]=!HALTED}
 -
 
-@switch [first(version())]=RhostMUSH,{@set Job Parent Object <JPO>=SIDEFX}
+@switch [first(version())]=RhostMUSH,{@set [v(JOB_VC)]=SIDEFX}
 -
 
 @dolist 
-	lcon(Job Parent Object <JPO>)
+	lcon([v(JOB_VC)])
 	={
 		@switch [first(version())]=PennMUSH,{@set ##=!HALT},{@set ##=!HALTED};
-		@switch [first(version())]=TinyMUSH,{@set ##=COMMANDS},{@set ##=!NO_COMMAND};
+		@switch [first(version())]=TinyMUSH,{@set ##=!COMMANDS},{@set ##=NO_COMMAND};
 		@set ##=UNFINDABLE;
 		@switch [first(version())]=PennMUSH,{@set ##=WIZARD},{@set ##=INHERIT};
 	}
 -
 
-
-@fo me={&INSTALL_DATE Job Database <JD>=[time()]}
+@switch [v(JOB_PATCH)]=
+	0,{
+		&INSTALL_DATE [v(JOB_VA)]=[time()]
+	}
 -
 
 think [ansi(hc,ANOMALY JOBS:)] Setting locks.
 -
 
-@lock jgo=me
+@lock [v(JOB_GO)]=me
 -
 
-@lock jd=me
+@lock [v(JOB_VA)]=me
 -
 
-@lock Job Tracker=me
+@lock [v(JOB_VB)]=me
 -
 
-think [ansi(hc,ANOMALY JOBS:)] Creating initial job.
+@lock [v(JOB_VC)]=me
 -
 
-@create Job 1=10
--
-
-@fo me=&OPENED_BY Job 1=%#
--
-
-@fo me=&OPENED_ON Job 1=[secs()]
--
-
-@fo me=&MODIFIED_ON Job 1=[secs()]
--
-
-&STATUS Job 1=1
--
-
-&TITLE Job 1=Welcome
--
-
-@fo me={@parent Job 1=[locate(Job Parent Object <JPO>,ADMIN,i)]}
--
-
-&NUM_COMMENT Job 1=3
--
-
-&LIST_STATS Job 1=ADD|1
--
-
-&PRIORITY Job 1=1
--
-
-@fo me=
-{
-	&COMMENT_1 Job 1=CRE|[secs()]|#0|Anomaly Jobs|Thank you for choosing Anomaly Jobs. This is fully-featured task tracking code that helps to keep games organized. Please see '+jobs/credits' for information on version, license and other credits.
-}
--
-
-@fo me=
-{
-	&COMMENT_2 Job 1=ADD|[secs()]|#0|Anomaly Jobs|Remember that /complete posts to the public BBS (unless changed for a bucket - see the help file on buckets). /approve and /deny sends mail to the job-creator, and posts to private BBS.
-}
--
-
-@set Job 1=UNFINDABLE
--
-
-@switch [first(version())]=TinyMUSH,{@set Job 1=!COMMANDS},{@set Job 1=NO_COMMAND}
--
 @switch 
 	[setq(0,switch(
 		first(version()),
@@ -6331,9 +6052,10 @@ think [ansi(hc,ANOMALY JOBS:)] Creating initial job.
 		search(object=bbpocket)
 	))]
 	[isdbref(%q0)]
+	[v(JOB_PATCH)]
 	=
-	0,{think [ansi(hc,ANOMALY JOBS:)] Couldn't find Myrddin's BBS. Installation is not complete.},
-	{
+	0*,{think [ansi(hc,ANOMALY JOBS:)] Couldn't find Myrddin's BBS. Installation is not complete.},
+	10,{
 		think [ansi(hc,ANOMALY JOBS:)] Setting up the BBS..;
 		+bbnewgroup Job Tracker;
 		@wait 2={+bbnewgroup Staff Job Tracker};
@@ -6342,17 +6064,17 @@ think [ansi(hc,ANOMALY JOBS:)] Creating initial job.
 			&POST_COMPLETE 
 				[setq(1,extract(u(%q0/GROUPS),dec(words(u(%q0/GROUPS))),1))]
 				[setq(2,last(u(%q0/GROUPS)))]
-				[setq(3,num(Job Tracker))]
+				[setq(3,v(JOB_VB))]
 				[setq(4,switch(
 					first(version()),
-					RhostMUSH,gte%(bittype%(%%0%)%,2%),
-					PennMUSH,orflags%(%%0%,Wr%),
-					orflags%(%%0%,WZ%)
+					RhostMUSH,lit(gte(bittype(%0),2)),
+					PennMUSH,lit(orflags(%0,Wr)),
+					lit(orflags(%0,WZ))
 				))]
-				Job Parent Object <JPO>=member(u(%q0/GROUPS),%q1);
-			&POST_APPROVE Job Parent Object <JPO>=member(u(%q0/GROUPS),%q2);
-			&POST_DENY Job Parent Object <JPO>=member(u(%q0/GROUPS),%q2);
-			&POST_DELETE Job Parent Object <JPO>=member(u(%q0/GROUPS),%q2);
+				[v(JOB_VC)]=member(u(%q0/GROUPS),%q1);
+			&POST_APPROVE [v(JOB_VC)]=member(u(%q0/GROUPS),%q2);
+			&POST_DENY [v(JOB_VC)]=member(u(%q0/GROUPS),%q2);
+			&POST_DELETE [v(JOB_VC)]=member(u(%q0/GROUPS),%q2);
 			&CANREAD %q1=1;
 			&CANWRITE %q1=%[or%(strmatch%(%%0,%q3%),%q4%)%];
 			&CANREAD %q2=%q4;
@@ -6361,35 +6083,28 @@ think [ansi(hc,ANOMALY JOBS:)] Creating initial job.
 	}
 -
 
-
-# The following waits are used to let the rest of the code catch up before final
-# cleanup.
-
-@wait 7=@tel Job 1=Job Database <JD>
--
-
-@wait 8=@tel jd=Job Global Object <JGO>
--
-
-@wait 9=@tel Job Tracker=Job Global Object <JGO>
--
-
-@wait 9=@tel Job Parent Object <JPO>=Job Global Object <JGO>
--
-
 &JOBSH me=
 -
 
 &JOBSB me=
 -
 
-&LAST_CONN me=
+# The following waits are used to let the rest of the code catch up before final
+# cleanup.
+
+@wait 5=&JOB_GO me
 -
 
-&JOBSKIN me=
+@wait 6=&JOB_VA me
 -
 
-&JOBS me=
+@wait 7=&JOB_VB me
+-
+
+@wait 8=&JOB_VC me
+-
+
+@wait 9=&JOB_PATCH me
 -
 
 @wait 10=
