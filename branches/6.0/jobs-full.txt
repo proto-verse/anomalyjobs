@@ -21,6 +21,7 @@ think [ansi(hc,ANOMALY JOBS:)] Checking current installation.
 			switch(
 				first(version()),
 				PennMUSH,lsearch(all,eobjects,\[strmatch(name(##),Job Global Object <JGO>)\]),
+				RhostMUSH,searchng(object=Job Global Object <JGO>),
 				search(object=Job Global Object <JGO>)
 			)
 		)),
@@ -29,6 +30,7 @@ think [ansi(hc,ANOMALY JOBS:)] Checking current installation.
 			switch(
 				first(version()),
 				PennMUSH,lsearch(all,eobjects,\[strmatch(name(##),Job Database <JD>)\]),
+				RhostMUSH,searchng(object=Job Database <JD>),
 				search(object=Job Database <JD>)
 			)
 		)]
@@ -209,6 +211,7 @@ $+bucket/delete *:
 				[switch(
 					first(version()),
 					PennMUSH,lsearch(all,type,player),
+					RhostMUSH,searchng(type=player),
 					search(type=player)
 				)]
 				={
@@ -2886,6 +2889,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	switch(
 		first(version()),
 		PennMUSH,lsearch(all,eplayers,\[u(%0/ISMEMBER,##)\]),
+		RhostMUSH,searchng(eplayer=u(%0/ISMEMBER,##))
 		search(eplayer=u(%0/ISMEMBER,##))
 	)
 -
@@ -6042,6 +6046,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting locks.
 	[setq(0,switch(
 		first(version()),
 		PennMUSH,lsearch(all,eobjects,\[strmatch(name(##),bbpocket)\]),
+		RhostMUSH,searchng(object=bbpocket),
 		search(object=bbpocket)
 	))]
 	[isdbref(%q0)]
