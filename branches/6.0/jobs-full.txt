@@ -340,7 +340,7 @@ $+bug *=*:
 $+jgroups:
 	@switch 
 		[u(%va/HAS_ACCESS,%#)]
-		[t(lcon(%vb))]
+		[words(remove(lcon(%vb),#-1))]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,{@pemit %#=No jgroups have been defined.}
@@ -448,7 +448,7 @@ $+jgroup/member *=*:
 		},
 		{
 			@pemit %#=You have removed [name(%q0)] from membership in the [name(%q1)] jgroup.;
-			&memberlist %q1=setdiff(get(%q1/memberlist),%q0);
+			&memberlist %q1=remove(get(%q1/memberlist),%q0);
 		}
 -
 
@@ -501,7 +501,7 @@ $+job/add *=*:
 		11110*,{@pemit %#=That action is not available for that job.},
 		{
 			@pemit %#=Comments to job number %0 added.;
-			&TAGGED_FOR %q0=[setdiff(get(%q0/TAGGED_FOR),%#)];
+			&TAGGED_FOR %q0=[remove(get(%q0/TAGGED_FOR),%#)];
 			@trigger %va/TRIG_ADD=%q0,%1,%#,ADD;
 			@trigger %va/TRIG_BROADCAST=%q0,%#,ADD
 		}
@@ -1420,21 +1420,7 @@ $+job/tag *:
 			[setq(8,secure(%0))][setq(9,%#)]
 		)]
 		[setq(7,map(%va/MAP_JGROUP,%q9))]
-		[setq(6,
-			u(%va/fn_trim,
-				squish(
-					iter(%q9,
-						ifelse(
-							or(
-								isdbref(pmatch(itext(0))),
-								isdbref(u(%va/FN_FIND-JGROUP,itext(0)))
-							),,
-							I don't recognize '[itext(0)]' as a player or jgroup.
-						)
-					)
-				)
-			)
-		)]
+		[setq(6,u(%va/fn_trim,squish(map(%va/MAP_JGROUPERROR,%q9))))]
 		[setq(0,u(%va/FN_FIND-JOB,%q8))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
@@ -1455,13 +1441,13 @@ $+job/tag *:
 				@switch 
 				[strlen(setdiff(%q7,get(%q0/tagged_for)))]=0,
 				{
-					@pemit %#={[name(%q0)] is already tagged for the named player(s): [iter(%q7,name(##))]}
+					@pemit %#={[name(%q0)] is already tagged for the named player(s): [u(%va/FN_ITEMIZE,map(%va/MAP_NAME,%q7,%b,|),|)]}
 				},{
 					&tagged_for %q0=[setunion(get(%q0/tagged_for),%q7)];
-					@trigger %va/TRIG_ADD=%q0,Added tags for [setr(5,u(%va/FN_ITEMIZE,iter(%q7,name(##),%b,|),|))],%#,TAG,%q7;
+					@trigger %va/TRIG_ADD=%q0,Added tags for [setr(5,u(%va/FN_ITEMIZE,map(%va/MAP_NAME,%q7,%b,|),|))],%#,TAG,%q7;
 					@trigger %va/TRIG_BROADCAST=%q0,%#,TAG,%q5;
 					@pemit %#={Job %q8 updated - tags added. Now tagged for: [u(%va/FN_ITEMIZE,
-						iter(get(%q0/tagged_for),name(##),%b,|),|
+						map(%va/MAP_NAME,get(%q0/tagged_for),%b,|),|
 					)]}
 				}
 			}
@@ -1534,21 +1520,7 @@ $+job/untag *:
 			[setq(9,%#)]
 		)]
 		[setq(7,map(%va/MAP_JGROUP,%q9))]
-		[setq(6,
-			u(%va/fn_trim,
-				squish(
-					iter(%q9,
-						ifelse(
-							or(
-								isdbref(pmatch(itext(0))),
-								isdbref(u(%va/FN_FIND-JGROUP,itext(0)))
-							),,
-							I don't recognize '[itext(0)]' as a player or jgroup.
-						)
-					)
-				)
-			)
-		)]
+		[setq(6,u(%va/fn_trim,squish(map(%va/MAP_JGROUPERROR,%q9))))]
 		[setq(0,u(%va/FN_FIND-JOB,%q8))]
 		[isdbref(%q0)]
 		[u(%va/FN_ACCESSCHECK,parent(%q0),%#)]
@@ -1569,13 +1541,13 @@ $+job/untag *:
 				@switch 
 				[strlen(setinter(%q7,get(%q0/tagged_for)))]=0,
 				{
-					@pemit %#={[name(%q0)] is not tagged for any of the named player(s): [iter(%q7,name(##))]}
+					@pemit %#={[name(%q0)] is not tagged for any of the named player(s): [u(%va/FN_ITEMIZE,map(%va/MAP_NAME,%q7,%b,|),|)]}
 				},{
 					&tagged_for %q0=[setdiff(get(%q0/tagged_for),%q7)];
-					@trigger %va/TRIG_ADD=%q0,Removed tags for [setr(5,u(%va/FN_ITEMIZE,iter(%q7,name(##),%b,|),|))],%#,TAG;
+					@trigger %va/TRIG_ADD=%q0,Removed tags for [setr(5,u(%va/FN_ITEMIZE,map(%va/MAP_NAME,%q7,%b,|),|))],%#,TAG;
 					@trigger %va/TRIG_BROADCAST=%q0,%#,TAG,%q5;
 					@pemit %#={Job %q8 updated - tags removed. Now tagged for: [u(%va/FN_ITEMIZE,
-						iter(get(%q0/tagged_for),name(##),%b,|),|
+						map(%va/MAP_NAME,get(%q0/tagged_for),%b,|),|
 					)]}
 				}
 			}
@@ -1650,7 +1622,7 @@ $+jobs/clean:
 $+jobs/compress:
 	@switch 
 		[u(%va/FN_WIZONLY,%#)]
-		[t(lcon(%va))]
+		[words(remove(lcon(%va),#-1))]
 		=
 		0*,{@pemit %#=Permission denied.},
 		10*,
@@ -2417,7 +2389,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 -
 
 &DISPLAY_BUCKET2 [v(JOB_VA)]=
-	[rjust(ansi(h,Players:),20)] %(Connected players with access to this bucket)%r
+	[rjust(ansi(h,Players:),20)] %(Connected players with access to this bucket%)%r
 	[u(%va/fn_columns,
 		[u(%va/fn_trim,
 			squish(
@@ -2948,7 +2920,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 #
 -
 
-&FN_PCT [v(JOB_VA)]=%([mul(round(fdiv(%0,ifelse(t(lcon(%va)),words(lcon(%va)),0)),2),100)]%%%)
+&FN_PCT [v(JOB_VA)]=%([mul(round(fdiv(%0,words(remove(lcon(%va),#-1))),2),100)]%%%)
 -
 
 &FN_PIEESCAPE [v(JOB_VA)]=case(ord(%0),92,%%%\,91,%%%[,93,%%%],37,%%%%,%0)
@@ -3336,6 +3308,16 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
+&MAP_JGROUPERROR [v(JOB_VA)]=
+	ifelse(
+		or(
+			isdbref(pmatch(%0)),
+			isdbref(u(%va/FN_FIND-JGROUP,%0))
+		),,
+		I don't recognize '%0' as a player or jgroup.
+	)
+-
+
 &MAP_MAXWIDTH [v(JOB_VA)]=strlen(%0)
 -
 
@@ -3372,11 +3354,11 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 &MAP_PIELEGEND [v(JOB_VA)]=
 	ljust(extract(%qn,%0,1,|),%qd) [ansi(before(mid(setr(q,extract(%qm,%0,1,|)),1,10),:),mid(%qq,0,1))] [switch(%qq,:*,extract(%qq,3,100,:),after(%qq,:))]
 -
-#
-# REMOVED: Edit patchfile to delete this
-#
-# &MAP_PMATCH [v(JOB_VA)]=[pmatch(%0)]
-#
+
+&MAP_PMATCH [v(JOB_VA)]=pmatch(%0)
+-
+
+&MAP_READERS [v(JOB_VA)]=first(%0,|)
 
 &MAP_REPORTS [v(JOB_VA)]=after(lcstr(%0),_)
 -
@@ -3698,7 +3680,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 		)]%b
 		%([round(fdiv(%qa,1024),1)]k in [words(%qb)] objects%)%r
 	[rjust(ansi(hc,Open Jobs:),20)]%b
-		[setr(0,ifelse(t(lcon(%va)),words(lcon(%va)),0))]%r
+		[setr(0,words(remove(lcon(%va),#-1)))]%r
 	[rjust(ansi(hc,Capacity:),20)]%b
 		[setr(1,u(%va/MAX_JOBS))]%b
 		%([mul(round(fdiv(%q0,%q1),2),100)]%% Full%)%r
@@ -3915,7 +3897,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 		[ifelse(eq(dec(%q0),%q1),
 			set(%0,LIST_READERS:
 				[setunion(
-					setdiff(get(%0/LIST_READERS),%2|%q1),
+					remove(get(%0/LIST_READERS),%2|%q1),
 					%2|%q0
 				)]
 			),
@@ -3973,7 +3955,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 
 &TRIG_CLEAN [v(JOB_VA)]=
 	@dolist 
-		lcon(me)
+		[lcon(%va)] [lcon(%vb)]
 		={
 			@switch 
 				[u(FN_CLEANFIND,##,OPENED_BY)]
@@ -3981,13 +3963,15 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 				[u(FN_CLEANFIND,##,TAGGED_FOR)]
 				[u(FN_CLEANFIND,##,PLAYERS)]
 				[u(FN_CLEANFIND,##,WRITER)]
+				[u(FN_CLEANFIND,##,MEMBERLIST)]
 				=
-				1????,{&OPENED_BY ##=U(FN_CLEANFIX,##,OPENED_BY)},
-				?1???,{&ASSIGNED_TO ##=U(FN_CLEANFIX,##,ASSIGNED_TO)},
-				??1??,{&TAGGED_FOR ##=U(FN_CLEANFIX,##,TAGGED_FOR)},
-				???1?,{&PLAYERS ##=U(FN_CLEANFIX,##,PLAYERS)},
-				????1,{&WRITER ##=U(FN_CLEANFIX,##,WRITER)}
-		}
+				1?????,{&OPENED_BY ##=U(FN_CLEANFIX,##,OPENED_BY)},
+				?1????,{&ASSIGNED_TO ##=U(FN_CLEANFIX,##,ASSIGNED_TO)},
+				??1???,{&TAGGED_FOR ##=U(FN_CLEANFIX,##,TAGGED_FOR)},
+				???1??,{&PLAYERS ##=U(FN_CLEANFIX,##,PLAYERS)},
+				????1?,{&WRITER ##=U(FN_CLEANFIX,##,WRITER)}
+				?????1,{&MEMBERLIST ##=U(FN_CLEANFIX,##,MEMBERLIST)}
+		};
 -
 
 &TRIG_CREATE [v(JOB_VA)]=
@@ -5646,7 +5630,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 					%q9,
 					ifelse(
 						gt(member(%q8,##),0),
-						setq(8,setdiff(%q8,##)),
+						setq(8,remove(%q8,##)),
 						setq(8,setunion(%q8,##))
 					)
 				)]
@@ -5679,7 +5663,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 					%q9,
 					ifelse(
 						gt(member(%q8,##),0),
-						setq(8,setdiff(%q8,##)),
+						setq(8,remove(%q8,##)),
 						setq(8,setunion(%q8,##))
 					)
 				)]
@@ -5830,7 +5814,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 					%q9,
 					ifelse(
 						gt(member(%q8,##),0),
-						setq(8,setdiff(%q8,##)),
+						setq(8,remove(%q8,##)),
 						setq(8,setunion(%q8,##))
 					)
 				)]
@@ -5869,7 +5853,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 					%q9,
 					ifelse(
 						gt(member(%q8,##),0),
-						setq(8,setdiff(%q8,##)),
+						setq(8,remove(%q8,##)),
 						setq(8,setunion(%q8,##))
 					)
 				)]
