@@ -2173,9 +2173,8 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[u(%va/FN_STRTRUNC,ljust(
 		ifelse(
 			isdbref(get(%0/ASSIGNED_TO)),
-				name(get(%0/ASSIGNED_TO)),
+			name(get(%0/ASSIGNED_TO)),
 			-
-
 		),
 		default(%#/JOBSWIDTH_A,16)
 	),default(%#/JOBSWIDTH_A,16))]
@@ -2192,7 +2191,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		switch(
 			get(%0/STATUS),
 			0,
-				--HOLD--,
+			--HOLD--,
 			ifelse(
 				get(%0/DUE_ON),
 					ifelse(
@@ -2201,7 +2200,6 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 						[u(%va/FN_SHORT_DATE,convsecs(get(%0/DUE_ON)))]
 					),
 				--------
-
 			)
 		),
 		default(%#/JOBSWIDTH_D,8)
@@ -2262,13 +2260,12 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	[rjust(ansi(hc,Due On:),12)] 
 	[ifelse(
 		get(%q0/DUE_ON),
-			ifelse(
-				gt(secs(),get(%q0/DUE_ON)),
-					OVERDUE!,
-				convsecs(get(%q0/DUE_ON))
-			),
+		ifelse(
+			gt(secs(),get(%q0/DUE_ON)),
+				OVERDUE!,
+			convsecs(get(%q0/DUE_ON))
+		),
 		-
-
 	)]%r
 	[ljust(
 		[rjust(ansi(hc,Title:),10)] 
@@ -2437,7 +2434,6 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 #
 # &FIL_DELETE [v(JOB_VA)]=[switch(parent(%0,%q0,1,0)]
 #
--
 
 &FIL_DUEAFTER [v(JOB_VA)]=or(eq(default(%0/DUE_ON,0),0),gt(get(%0/DUE_ON),%1))
 -
@@ -2925,7 +2921,6 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 #
 # &FN_PACK [v(JOB_VA)]=
 #
--
 
 &FN_PCT [v(JOB_VA)]=%([mul(round(fdiv(%0,words(remove(lcon(%va),#-1))),2),100)]%%%)
 -
@@ -3117,7 +3112,6 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 #
 # &IS_PLAYER [v(JOB_VA)]=switch(type(%0),PLAYER,%0,)
 #
--
 
 &IS_PUBLIC [v(JOB_VA)]=udefault(%0/PUBLIC,0)
 -
@@ -3936,7 +3930,6 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 -
 
 # -------------------------------------------------------
-
 # TRIG_BROADCAST - Broadcasts a comment.
 #
 # Accepts the following arguments:
@@ -4221,7 +4214,6 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 			convsecs(get(%q0/DUE_ON))
 		),
 		-
-
 	)]%r
 	[ljust(
 		[rjust(ansi(hc,Title:),10)]%b
@@ -4335,7 +4327,6 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 						0
 					)]d,
 					-
-
 				)],
 				7
 			)],
@@ -4346,7 +4337,6 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 					u(%va/FN_MONITORCHECK,%0,%#),
 					Yes,
 					-
-
 				),
 				20
 			)]
@@ -4494,7 +4484,6 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 				OVERDUE!,
 				convsecs(get(%q0/DUE_ON))),
 			-
-
 		)]
 		%r
 		[ljust(
@@ -4628,7 +4617,6 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 			convsecs(get(%q0/DUE_ON))
 		),
 		-
-
 	)]%r
 	[ljust(
 		[rjust(ansi(hc,Title:),10)]%b
@@ -4953,7 +4941,6 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 			convsecs(get(%q0/DUE_ON))
 		),
 	-
-
 	)]
 	%r
 	[ljust(
@@ -5082,7 +5069,6 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 			convsecs(get(%q0/DUE_ON))
 		),
 		-
-
 	)]%r
 	[ljust([rjust(ansi(c,Title:),10)] [get(%q0/TITLE)],div(u(FN_FLEXWIDTH,80),2))]
 	[rjust(ansi(c,Status:),12)] [switch(
@@ -5154,6 +5140,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 
 # This will accomplish the same thing as @daily
 # Penn/Rhost users will need to add to a CRON
+
 &daily [v(JOB_VC)]=
 	@dolist 
 		lcon(me)
@@ -5412,7 +5399,6 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 		think [ansi(hc,ANOMALY JOBS:)] Keeping your current bucket setup.
 	}
 -
-
 # ADMIN Bucket
 
 @switch [v(JOB_PATCH)]=
@@ -5442,7 +5428,6 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 		@switch [first(version())]=TinyMUSH,{@set %q1=!COMMANDS},{@set %q1=NO_COMMAND}
 	}
 -
-
 # APPS Bucket
 
 @switch [v(JOB_PATCH)]=
