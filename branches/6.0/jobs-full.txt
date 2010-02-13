@@ -11,6 +11,7 @@ think [repeat(=,79)]%r%r[center(ansi(hc,Setting up Anomaly Jobs v6.0),79)]%r%r[r
 
 think [ansi(hc,ANOMALY JOBS:)] Checking current installation.
 -
+
 #
 # Try to find JGO. If it has been renamed, hopefully loc(JD) works.
 #
@@ -106,7 +107,7 @@ $+bucket/access *=*:
 		[isdbref(%q0)]
 		[isdbref(%q1)]
 		[u(%va/HAS_ACCESS,%q0)]
-		[u(%va/FN_WIZONLY,%q0)]			
+		[u(%va/FN_WIZONLY,%q0)]
 		[u(%va/FN_ACCESSCHECK,%q1,%q0)]
 		=
 		0*,{@pemit %#=Permission denied.},
@@ -1117,7 +1118,6 @@ $+job/merge *=*:
 		1111110*,{@pemit %#=Sort of like a Klein bottle, eh?},
 		11111110*,{@pemit %#=That action is not available for [name(%q0)].},
 		111111110*,{@pemit %#=That action is not available for [name(%q1)].},
-		
 		{
 			@trigger %va/TRIG_ADD=%q0,Job [secure(%0)] merged into this one.,%#,MRG;
 			@trigger %va/TRIG_BROADCAST=%q0,%#,MRG,%q1;
@@ -1667,7 +1667,7 @@ $+jobs/date:
 		};
 		@wait 0=@pemit %#=[u(%va/FN_FOOTER,* Denotes New Activity)];
 	}
--	
+-
 
 &CMD_JOBS/LIST [v(JOB_GO)]=
 $+jobs/list *:
@@ -1883,7 +1883,7 @@ $+jobs/who *:
 						switch(
 							u(%va/FIL_WHO,##,%q1),
 							1,
-								##
+							##
 						)
 					)
 				)
@@ -1964,7 +1964,7 @@ $+myjob/sumset */*=*:
 			},
 		1110*,{@pemit %#=You either can not use the +myjob/sumset command, or set that parameter.},
 		11110*,
-			{	
+			{
 				@pemit %#=That job is presently [ifelse(u(%va/FN_HASATTRP,%q0,CHECKOUT),checked out to%b
 					[name(first(get(%q0/CHECKOUT)))],locked)]
 			},
@@ -2160,6 +2160,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 
 &DATA_CHARS [v(JOB_VA)]=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ`1234567890-=~!@#$^&*()_+{}/;':"<>?,.
 -
+
 #
 # This isn't used any more. Delete.
 #
@@ -2174,6 +2175,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 			isdbref(get(%0/ASSIGNED_TO)),
 				name(get(%0/ASSIGNED_TO)),
 			-
+
 		),
 		default(%#/JOBSWIDTH_A,16)
 	),default(%#/JOBSWIDTH_A,16))]
@@ -2199,6 +2201,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 						[u(%va/FN_SHORT_DATE,convsecs(get(%0/DUE_ON)))]
 					),
 				--------
+
 			)
 		),
 		default(%#/JOBSWIDTH_D,8)
@@ -2265,6 +2268,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 				convsecs(get(%q0/DUE_ON))
 			),
 		-
+
 	)]%r
 	[ljust(
 		[rjust(ansi(hc,Title:),10)] 
@@ -2291,6 +2295,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		10
 	)] %qx
 -
+
 #
 # SUPERCEDED BY <skin>_MYJOBLIST
 # THIS IS NOT CALLED ANYMORE AND SHOULD BE REMOVED
@@ -2426,6 +2431,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 
 &FIL_COMMENTS [v(JOB_VA)]=t(member(get(%va/LIST_VISCOMMENTS),first(get(%q0/%0),|)))
 -
+
 #
 # Remove, unused and was buggy anyway
 #
@@ -2570,6 +2576,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		[inc(last(default(%0/STAT_ART,0 0)))]
 	)
 -
+
 #
 # Not used any more!
 #
@@ -3104,6 +3111,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 
 &IS_LOCKED [v(JOB_VA)]=ifelse(u(%va/FN_HASATTRP,%0,CHECKOUT),switch(first(get(%0/CHECKOUT)),%1,0,1),udefault(%0/LOCKED,0))
 -
+
 #
 # Remove, unused, and should use hastype anyway
 #
@@ -3191,6 +3199,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 
 &MAP_ACTIONS2 [v(JOB_VA)]=first(%0,|)
 -
+
 #
 # Not used anymore!
 #
@@ -3317,6 +3326,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 
 &MAP_NAME [v(JOB_VA)]=name(%0)
 -
+
 #
 # Remove, unused
 #
@@ -3536,7 +3546,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 		,This report requires you to supply a bucket name.%r%rUse: '+jobs/reports BACT=<bucket name>' to specify a bucket.%r,
 		[setq(0,u(%va/FN_FIND-BUCKET,%0))]
 		[ifelse(
-			isdbref(%q0),		
+			isdbref(%q0),
 			[ulocal(FN_BARGRAPH,map(MAP_ACTIONS,get(%q0/LIST_STATS)),15,1,	16,#)]%r
 			[space(4)]
 			[setq(1,
@@ -3562,7 +3572,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 	)]
 -
 
-&REPORT_BUCKETS [v(JOB_VA)]=	
+&REPORT_BUCKETS [v(JOB_VA)]=
 	[u(
 		FN_BARGRAPH,
 		iter(
@@ -3652,7 +3662,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 			)]%r%r
 			[center(Actions Performed on [name(%q0)],79)],
 			That is not a valid job.%r
-		)]	
+		)]
 	)]
 -
 
@@ -3926,6 +3936,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 -
 
 # -------------------------------------------------------
+
 # TRIG_BROADCAST - Broadcasts a comment.
 #
 # Accepts the following arguments:
@@ -4043,6 +4054,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 							gt(secs(),get(%q0/DUE_ON)),
 							OVERDUE!,
 							convsecs(get(%q0/DUE_ON))),-
+
 					)];
 			@trigger %va/TRIG_LOG_WRITE=
 				[u(%q1/LOGFILE)],
@@ -4163,7 +4175,6 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 					[u(parent(%0)/PLETTER_%1,%0,%1,%2,%3)]
 				};
 		}
-	
 -
 
 @dolist VA VB VC=
@@ -4210,6 +4221,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 			convsecs(get(%q0/DUE_ON))
 		),
 		-
+
 	)]%r
 	[ljust(
 		[rjust(ansi(hc,Title:),10)]%b
@@ -4323,6 +4335,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 						0
 					)]d,
 					-
+
 				)],
 				7
 			)],
@@ -4333,6 +4346,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 					u(%va/FN_MONITORCHECK,%0,%#),
 					Yes,
 					-
+
 				),
 				20
 			)]
@@ -4480,6 +4494,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 				OVERDUE!,
 				convsecs(get(%q0/DUE_ON))),
 			-
+
 		)]
 		%r
 		[ljust(
@@ -4580,7 +4595,6 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 &DEFAULT_SUMMARY [v(JOB_VA)]=%r[repeat(-,u(FN_FLEXWIDTH,79))]%r[u(parent(%0)/SUMMARY,%0)]
 -
 
-
 # Chrome Skin Setup
 
 &CHROME_SKIN [v(JOB_VA)]=1
@@ -4614,6 +4628,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 			convsecs(get(%q0/DUE_ON))
 		),
 		-
+
 	)]%r
 	[ljust(
 		[rjust(ansi(hc,Title:),10)]%b
@@ -4819,11 +4834,10 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 		[ansi(Xhu,
 			[convsecs(extract(get(%1/%0),2,1,|))]%b
 		)]
-		%r		
+		%r
 		[space(4)]
 		[edit(last(get(%1/%0),|),@@PIPE@@,|)]
 -
-
 
 &CHROME_SUMMARY [v(JOB_VA)]=%r[repeat(_,u(FN_FLEXWIDTH,79))]%r[u(parent(%0)/SUMMARY,%0)]
 -
@@ -4833,6 +4847,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 &WHITEBG_SKIN [v(JOB_VA)]=
 	1
 -
+
 &WHITEBG_JOBLIST [v(JOB_VA)]=
 	[setq(0,secure(ifelse(
 		u(%va/FN_HASATTRP,%1,JOBS),
@@ -4929,7 +4944,6 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 		u(%va/FN_ITEMIZE,map(MAP_NAME,get(%q0/OPENED_BY),%b,|),|)
 	)]
 	[ljust([rjust(ansi(c,Bucket:),10)]%b[u(%va/FN_BUCKETNAME,%q0)],div(u(FN_FLEXWIDTH,80),2))]
-		
 	[rjust(ansi(c,Due On:),12)]%b
 	[ifelse(
 		get(%q0/DUE_ON),
@@ -4939,6 +4953,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 			convsecs(get(%q0/DUE_ON))
 		),
 	-
+
 	)]
 	%r
 	[ljust(
@@ -5067,6 +5082,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 			convsecs(get(%q0/DUE_ON))
 		),
 		-
+
 	)]%r
 	[ljust([rjust(ansi(c,Title:),10)] [get(%q0/TITLE)],div(u(FN_FLEXWIDTH,80),2))]
 	[rjust(ansi(c,Status:),12)] [switch(
@@ -5135,6 +5151,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 
 think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 -
+
 # This will accomplish the same thing as @daily
 # Penn/Rhost users will need to add to a CRON
 &daily [v(JOB_VC)]=
@@ -5146,6 +5163,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 				=1,{@trigger ##/HOOK_AUT=[u(%va/fn_trim,## [remove(children(##),#-1)],b)],[owner(%va)]}
 		}
 -
+
 @switch 
 	first(version())
 	=
@@ -5866,8 +5884,8 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 		@parent TPS=[v(JOB_VC)];
 		@tel TPS=[v(JOB_VC)]
 	}
-- 	
-  	
+-
+
 # General setup and access Jobs stuff.
 
 #
@@ -6102,3 +6120,4 @@ think [ansi(hc,ANOMALY JOBS:)] Setting locks.
 	@set me=!quiet
 }
 -
+
