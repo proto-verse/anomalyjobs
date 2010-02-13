@@ -3194,16 +3194,10 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 #
 # Not used anymore!
 #
-# &MAP_ANSIFY [v(JOB_VA)]=%%x%0
-
-&MAP_ARTSGRAPH [v(JOB_VA)]=
-	[setq(0,
-		iter(
-			sortby(%va/SORTBY_NAME,lcon(%vc)),
-			fdiv(first(get(##/STAT_ART)),rest(get(##/STAT_ART)))
-		)
-	)]%q0
--
+# &MAP_ANSIFY [v(JOB_VA)]
+#
+# &MAP_ARTSGRAPH [v(JOB_VA)]
+#
 
 &MAP_COLORPIE [v(JOB_VA)]=
 	foreach(
@@ -3359,6 +3353,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 -
 
 &MAP_READERS [v(JOB_VA)]=first(%0,|)
+-
 
 &MAP_REPORTS [v(JOB_VA)]=after(lcstr(%0),_)
 -
@@ -5822,7 +5817,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 				1,
 				0
 			)]
-		);	
+		);
 		&ERROR_PLAYERS TPS=lit(I don't recognize [ansi(h,%qp)] as a player.);
 		&ACCESS_SCHEDULE TPS=lit([u(%va/FN_STAFFALL,%0)]);
 		&PROCESS_SCHEDULE TPS=lit([setq(3,SCHEDULE)][setq(1,u(%va/fn_strtrunc,%0,50))]1);
@@ -5861,7 +5856,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting up master parent.
 				1,
 				0
 			)]
-		);		
+		);
 		&ERROR_STAFF TPS=lit(I don't recognize [ansi(h,%qp)] as a player.);
 		&ACCESS_SYNOPSIS TPS=lit([u(%va/FN_STAFFALL,%0)]);
 		&PROCESS_SYNOPSIS TPS=lit([setq(3,BRIEF)][setq(1,%0)]1);
