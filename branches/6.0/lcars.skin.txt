@@ -155,7 +155,7 @@
 			-
 		)]
 		%b%b
-		[u(%va/FN_STRTRUNC,ljust(get(%0/DESC),u(%va/FN_FLEXWIDTH,30)),u(%va/FN_FLEXWIDTH,30))]
+		[u(%va/FN_STREXACT,get(%0/DESC),u(%va/FN_FLEXWIDTH,30))]
 		[rjust(words(children(%0)),5)]
 		[rjust(mul(round(fdiv(words(children(%0)),words(lcon(%va))),2),100)%%,5)]%b%b
 		[rjust(get(%0/POST_COMPLETE),2)]%b
@@ -171,7 +171,7 @@
 			7
 		)],
 		[ljust(name(%0),6)]%b%b
-		[u(%va/FN_STRTRUNC,ljust(get(%0/DESC),u(%va/FN_FLEXWIDTH,50)),u(%va/FN_FLEXWIDTH,50))]%b
+		[u(%va/FN_STREXACT,get(%0/DESC),u(%va/FN_FLEXWIDTH,50))]%b
 		[rjust(
 			ifelse(
 				u(%va/FN_MONITORCHECK,%0,%#),
