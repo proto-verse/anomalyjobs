@@ -3383,17 +3383,6 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	)
 -
 
-=
-	[center(| [ansi(hy,Anomaly Jobs [get(%va/VERSION)])] |,79,=)]%r
-	[ansi(hc,*%b%b
-		[ljust(Job#,5)]
-		[ljust(Description,41)]
-		[ljust(Assigned To,17)]
-		Status
-	)]%r
-	[repeat(-,79)]
--
-
 think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 -
 
