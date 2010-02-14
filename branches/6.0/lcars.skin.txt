@@ -10,7 +10,50 @@
 # it by changing: LCARS_COLOR<1-5>
 #
 # ----------------------------------------------------------------
-&LCARS_BREAK Job Database <JD>=
+
+@switch 
+	[ifelse(
+		isdbref(setr(0,
+			switch(
+				first(version()),
+				PennMUSH,lsearch(all,eobjects,\[strmatch(name(##),Job Global Object <JGO>)\]),
+				RhostMUSH,searchng(object=Job Global Object <JGO>),
+				search(object=Job Global Object <JGO>)
+			)
+		)),
+		setq(1,get(%q0/VA)),
+		[setq(1,
+			switch(
+				first(version()),
+				PennMUSH,lsearch(all,eobjects,\[strmatch(name(##),Job Database <JD>)\]),
+				RhostMUSH,searchng(object=Job Database <JD>),
+				search(object=Job Database <JD>)
+			)
+		)]
+		[setq(0,loc(%q1))]
+	)]
+	[isdbref(%q0)]
+	[and(
+		isdbref(%q1),
+		gte(edit(first(default(%q1/version,0),.),v,),6)
+	)]
+	=
+	0*,{
+		think [ansi(hc,ANOMALY JOBS:)] [ansi(hr,No jobs installation found.)];
+		think [ansi(hc,ANOMALY JOBS:)] [ansi(hr,Aborting. Cancel this script in your client.)];
+		&JOB_VA %#=#-1;
+	},
+	10*,{
+		think [ansi(hc,ANOMALY JOBS:)] [ansi(hr,Not a valid Jobs 6 or later installation.)];
+		think [ansi(hc,ANOMALY JOBS:)] [ansi(hr,Aborting. Cancel this script in your client.)];
+		&JOB_VA %#=#-1;
+	},{
+		think [ansi(hc,ANOMALY JOBS:)] Jobs 6 installation found.  Installing skin.;
+		&JOB_VA %#=%q1;
+	}
+-
+
+&LCARS_BREAK [v(JOB_VA)]=
 	[switch(%0,,
 		[ansi(get(%va/LCARS_COLOR1),%b[repeat(_,u(%va/FN_FLEXWIDTH,77))])]
 		%r
@@ -22,7 +65,8 @@
 		[ansi(get(%va/LCARS_COLOR1),|)]
 	)]
 -
-&LCARS_BANNER Job Database <JD>=
+
+&LCARS_BANNER [v(JOB_VA)]=
 	[setq(0,%0)]
 	[setq(x,
 		u(%va/FN_ITEMIZE,
@@ -90,7 +134,8 @@
 	[rjust(ansi(get(%va/LCARS_COLOR5),Opened By:),10)]%b%qx
 	[ifelse(words(%qy),%r[rjust(ansi(get(%va/LCARS_COLOR5),Tagged:),10)]%b%qy,)]
 -
-&LCARS_BUCKETHEADER Job Database <JD>=
+
+&LCARS_BUCKETHEADER [v(JOB_VA)]=
 	[u(%va/FN_HEADER,Bucket List)]
 	%r
 	[ifelse(
@@ -115,7 +160,8 @@
 	%r
 	[u(%va/FN_BREAK)]
 -
-&LCARS_BUCKETLIST Job Database <JD>=
+
+&LCARS_BUCKETLIST [v(JOB_VA)]=
 	[ifelse(
 		u(%va/FN_WIZONLY,%#),
 		[ljust(name(%0),6)]%b%b
@@ -182,17 +228,23 @@
 		)]
 	)]
 -
-&LCARS_COLOR1 Job Database <JD>=y
+
+&LCARS_COLOR1 [v(JOB_VA)]=y
 -
-&LCARS_COLOR2 Job Database <JD>=hy
+
+&LCARS_COLOR2 [v(JOB_VA)]=hy
 -
-&LCARS_COLOR3 Job Database <JD>=Yx
+
+&LCARS_COLOR3 [v(JOB_VA)]=Yx
 -
-&LCARS_COLOR4 Job Database <JD>=hw
+
+&LCARS_COLOR4 [v(JOB_VA)]=hw
 -
-&LCARS_COLOR5 Job Database <JD>=hc
+
+&LCARS_COLOR5 [v(JOB_VA)]=hc
 -
-&LCARS_FLAGS Job Database <JD>=
+
+&LCARS_FLAGS [v(JOB_VA)]=
 	[ifelse(
 		u(%va/IS_LOCKED,%0),
 		u(%va/FN_FLAG,LOCKED,hr),
@@ -206,7 +258,8 @@
 		u(%va/FN_FLAG,Published),
 	)]
 -
-&LCARS_FOOTER Job Database <JD>=
+
+&LCARS_FOOTER [v(JOB_VA)]=
 	[switch(%0,,
 		[ansi(get(%va/LCARS_COLOR1),%b[repeat(_,u(%va/FN_FLEXWIDTH,77))])]
 		%r
@@ -218,7 +271,8 @@
 		[ansi(get(%va/LCARS_COLOR1),|)]
 	)]
 -
-&LCARS_HEADER Job Database <JD>=
+
+&LCARS_HEADER [v(JOB_VA)]=
 	[ansi(get(%va/LCARS_COLOR1),.-----.)]
 	%r
 	[ansi(get(%va/LCARS_COLOR1),|[space(5)]|)][ansi(get(%va/LCARS_COLOR4),rjust(%0,u(%va/FN_FLEXWIDTH,70)))]
@@ -227,8 +281,9 @@
 	%r
 	[ansi(get(%va/LCARS_COLOR1),`-[repeat(_,u(%va/FN_FLEXWIDTH,76))]|)]
 -
-&LCARS_JOBLIST Job Database <JD>=
-	[setq(0,
+
+&LCARS_JOBLIST [v(JOB_VA)]=
+	[setq(j,
 		secure(
 			ifelse(u(%va/FN_HASATTRP,%1,JOBS),
 				lcstr(mid(get(%1/JOBS),0,20)),
@@ -260,15 +315,16 @@
 	)]
 	[ansi(h%q1,
 		[rjust([last(name(%0))],5)]%b
-		[iter(lnum(strlen(%q0)),
-			[u(%va/DISPLAY_[mid(%q0,itext(0),1)],%0,%1)]
+		[iter(lnum(strlen(%qj)),
+			[u(%va/DISPLAY_[mid(%qj,itext(0),1)],%0,%1)]
 		)]
 	)]
 -
-&LCARS_JOBSHEADER Job Database <JD>=
+
+&LCARS_JOBSHEADER [v(JOB_VA)]=
 	[u(%va/FN_HEADER,Anomaly Jobs [u(VERSION)])]
 	%r
-	[setq(1,
+	[setq(j,
 		[secure(
 			switch(u(%va/FN_HASATTRP,%0,JOBS),
 				1,lcstr(mid(get(%0/JOBS),0,20)),
@@ -279,15 +335,16 @@
 	[setq(2,
 		*%b%b
 		[ljust(Job#,5)]
-		[iter(lnum(strlen(%q1)),
-			u(HEADER_[mid(%q1,itext(0),1)])
+		[iter(lnum(strlen(%qj)),
+			u(HEADER_[mid(%qj,itext(0),1)])
 		)]
 	)]
 	[ansi(get(%va/LCARS_COLOR3),
 		ljust(%q2,u(%va/FN_FLEXWIDTH,79))
 	)]
 -
-&LCARS_READ Job Database <JD>=
+
+&LCARS_READ [v(JOB_VA)]=
 	[setq(0,
 		ifelse(
 			u(%va/EDIT_ACCESS,%#),
@@ -346,9 +403,11 @@
 	%r
 	[ansi(get(%va/LCARS_COLOR1),|_____|)]
 -
-&LCARS_SKIN Job Database <JD>=1
+
+&LCARS_SKIN [v(JOB_VA)]=1
 -
-&LCARS_STAFFSUM Job Database <JD>=
+
+&LCARS_STAFFSUM [v(JOB_VA)]=
 	%r
 	[repeat(-,u(%va/FN_FLEXWIDTH,79))]
 	[rjust(ansi(get(%va/LCARS_COLOR5),DB#:),10)]%b
@@ -391,13 +450,15 @@
 		),20,|,11
 	)]%r
 -
-&LCARS_SUMMARY Job Database <JD>=
+
+&LCARS_SUMMARY [v(JOB_VA)]=
 	%r
 	[u(%va/LCARS_FOOTER,SUMMARY)]
 	%r
 	[u(parent(%0)/SUMMARY,%0)]
 -
-&FN_SECS2SD Job Database <JD>=
+
+&FN_SECS2SD [v(JOB_VA)]=
 	[fdiv(
 		div(
 			add(%0,862760000),
@@ -406,7 +467,8 @@
 		10
 	)]
 -
-&FN_WRAP-L Job Database <JD>=
+
+&FN_WRAP-L [v(JOB_VA)]=
 	switch(first(version()),PennMUSH,
 		%2[wrap(%0,%1,%1,%R%2)],
 		wrap(%0,%1,l,%2)
