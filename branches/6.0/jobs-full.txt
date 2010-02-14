@@ -2888,7 +2888,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 -
 
 &FN_LEFTOVER [v(JOB_VA)]=
-	[max(5,sub(
+	max(5,sub(
 		u(%va/FN_FLEXWIDTH,79),
 		fold(%va/FOLD_ADD,
 			7[foreach(%va/FOREACH_LEFTOVER,
@@ -2901,7 +2901,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 				)
 			)]
 		)
-	))]
+	))
 -
 
 &FN_MAXWIDTH [v(JOB_VA)]=last(sort(map(map_maxwidth,%0,|,%b),n))
@@ -3048,7 +3048,7 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 -
 
 &FN_STREXACT [v(JOB_VA)]=
-	u(FN_STRTRUNC,ljust(%0,%1),%1)
+	ljust(u(FN_STRTRUNC,%0,%1),%1)
 -
 
 &FN_STRTRUNC [v(JOB_VA)]=
@@ -4011,7 +4011,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 		1,
 		{
 			@pemit %0=[ansi(hr,JOBS ERROR:)] Creation failed. The +jobs system is full. Contact staff immediately.;
-			@trigger #1430/TRIG_BROADCAST=%1,JOBS SYSTEM IS FULL! Please complete jobs or boost your MAX_JOBS configuration.
+			@trigger %va/TRIG_BROADCAST=%1,JOBS SYSTEM IS FULL! Please complete jobs or boost your MAX_JOBS configuration.
 		},
 		{
 			think [setq(0,inc(u(%va/JOBS_NUM)))][setq(1,create(Job %q0,10))][setq(y,case(%7,1,CRE,OTH))];
@@ -4804,7 +4804,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing skins.
 			%b*%b%b
 			[ljust(Job#,5)]
 			[iter(lnum(strlen(%q1)),u(HEADER_[mid(%q1,##,1)]))]
-		,79)
+		,u(FN_FLEXWIDTH,79))
 	)]
 	%r
 -
