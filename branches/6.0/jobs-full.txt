@@ -1761,7 +1761,7 @@ $+jobs/reports:
 	},{
 		@pemit %#=
 			[u(%va/FN_HEADER,Available Reports)]%r
-			[ansi(hc,[ljust(Name,10)][ljust(Description,59)][rjust(Type,10)])]%r
+			[ansi(hc,[ljust(Name,10)][ljust(Description,u(%va/FN_FLEXWIDTH,59))][rjust(Type,10)])]%r
 			[u(%va/FN_BREAK)];
 		@pemit %#=
 			[iter(
@@ -1770,7 +1770,9 @@ $+jobs/reports:
 						map(%va/MAP_REPORTS,lattr(%va/REPORT_*))
 					)
 				),
-				[ljust(##,10)][ljust(rest(get(%va/RTITLE_##),|),59)][rjust(first(get(%va/RTITLE_##),|),10)],
+				[ljust(##,10)]
+				[ljust(u(%va/FN_STRTRUNC,rest(get(%va/RTITLE_##),|),u(%va/FN_FLEXWIDTH,59)),u(%va/FN_FLEXWIDTH,59))]
+				[rjust(first(get(%va/RTITLE_##),|),10)],
 				%B,%R
 			)];
 		@pemit %#=[u(%va/FN_FOOTER,[ansi(h,+jobs/reports <report>)])]
@@ -2241,7 +2243,14 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 	),default(%#/JOBSWIDTH_S,8))]
 -
 
-&DISPLAY_T [v(JOB_VA)]=[u(%va/FN_STRTRUNC,ljust(mid(get(%0/TITLE),0,30),default(%#/JOBSWIDTH_T,30)),default(%#/JOBSWIDTH_T,30))]
+&DISPLAY_T [v(JOB_VA)]=
+	[u(%va/FN_STRTRUNC,
+		ljust(
+			mid(get(%0/TITLE),0,u(%va/FN_LEFTOVER)),
+			default(%#/JOBSWIDTH_T,u(%va/FN_LEFTOVER))
+		),
+		default(%#/JOBSWIDTH_T,u(%va/FN_LEFTOVER))
+	)]
 -
 
 &DISPLAY_MYHEADERS [v(JOB_VA)]=
@@ -2882,6 +2891,23 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
   )
 -
 
+&FN_LEFTOVER [v(JOB_VA)]=
+	[sub(
+		u(%va/FN_FLEXWIDTH,79),
+		fold(%va/FOLD_ADD,
+			7[foreach(%va/FOREACH_LEFTOVER,
+				secure(
+					switch(
+						u(%va/FN_HASATTRP,%#,JOBS),
+						1,lcstr(mid(get(%#/JOBS),0,20)),
+						u(JOBS_DEFAULT)
+					)
+				)
+			)]
+		)
+	)]
+-
+
 &FN_MAXWIDTH [v(JOB_VA)]=last(sort(map(map_maxwidth,%0,|,%b),n))
 -
 
@@ -3071,6 +3097,21 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 &FOREACH_COLORPIE [v(JOB_VA)]=setq(p,edit(%qp,%[%0,%]))
 -
 
+&FOREACH_LEFTOVER [v(JOB_VA)]=
+	%b[inc(switch(%0,
+		#,default(%#/JOBSWIDTH_#,8),
+		A,default(%#/JOBSWIDTH_A,16),
+		B,default(%#/JOBSWIDTH_B,5),
+		C,default(%#/JOBSWIDTH_C,8),
+		D,default(%#/JOBSWIDTH_D,8),
+		F,default(%#/JOBSWIDTH_F,4),
+		M,default(%#/JOBSWIDTH_M,8),
+		O,default(%#/JOBSWIDTH_O,16),
+		S,default(%#/JOBSWIDTH_S,8),
+		0
+	))]
+-
+
 &HEADER_# [v(JOB_VA)]=u(FN_STRTRUNC,ljust(DB#,default(%#/JOBSWIDTH_#,8)),default(%#/JOBSWIDTH_#,8))
 -
 
@@ -3098,7 +3139,14 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 &HEADER_S [v(JOB_VA)]=u(FN_STRTRUNC,ljust(Status,default(%#/JOBSWIDTH_S,8)),default(%#/JOBSWIDTH_S,8))
 -
 
-&HEADER_T [v(JOB_VA)]=u(FN_STRTRUNC,ljust(Title,default(%#/JOBSWIDTH_T,30)),default(%#/JOBSWIDTH_T,30))
+&HEADER_T [v(JOB_VA)]=
+	u(%va/FN_STRTRUNC,
+		ljust(
+			Title,
+			default(%#/JOBSWIDTH_T,u(%va/FN_LEFTOVER))
+		),
+		default(%#/JOBSWIDTH_T,u(%va/FN_LEFTOVER))
+	)
 -
 
 &IS_HIDDEN [v(JOB_VA)]=udefault(%0/HIDDEN,0)
@@ -3131,29 +3179,12 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 &JOBS_DEFAULT [v(JOB_VA)]=BTDAS
 -
 
-&JOBS_HEADER [v(JOB_VA)]=ulocal(%va/JOBS_HEADER2,%0)
--
-
-&JOBS_HEADER2 [v(JOB_VA)]=
-	[u(FN_HEADER)]%r
-	[setq(1,
-		[secure(
-			switch(
-				u(%va/FN_HASATTRP,%0,JOBS),
-				1,lcstr(mid(get(%0/JOBS),0,20)),
-				u(JOBS_DEFAULT)
-			)
-		)]
-	)]
-	[ansi(hc,*%b%b
-		[ljust(Job#,5)]
-		[iter(
-			lnum(strlen(%q1)),
-			u(HEADER_[mid(%q1,##,1)])
-		)]
-	)]%r
-	[u(FN_BREAK)]
--
+#
+# Unused, delete
+#
+# &JOBS_HEADER [v(JOB_VA)]
+# &JOBS_HEADER2 [v(JOB_VA)]
+#
 
 &LIST_ACTIONS [v(JOB_VA)]=
 	ADD Player input|
@@ -3280,6 +3311,9 @@ think [ansi(hc,ANOMALY JOBS:)] Setting controlling attributes.
 		[ansi(v(COLORGRAPH_%q9),[repeat(%q7,%q5)])],
 		[repeat(%b,%q5)]
 	)]
+-
+
+&MAP_INDENT2 [v(JOB_VA)]=%b%b%0
 -
 
 &MAP_INFIX2POSTFIX [v(JOB_VA)]=
@@ -3452,7 +3486,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 					%q0,
 					[center(u(%va/fn_strtrunc,name(##),2),2)]
 				)]
-				%r%r[center([ucstr(%0)] Actions by Bucket,79)]
+				%r%r[center([ucstr(%0)] Actions by Bucket,u(%va/FN_FLEXWIDTH,79))]
 		)]
 	)]
 -
@@ -3473,7 +3507,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 	[iter(%q1,[mid(##,2,1)]%b)]
 	%r
 	%r
-	[center(%q0 Actions Performed Since [v(INSTALL_DATE)],79)]
+	[center(%q0 Actions Performed Since [v(INSTALL_DATE)],u(%va/FN_FLEXWIDTH,79))]
 -
 
 &REPORT_ARTS [v(JOB_VA)]=
@@ -3505,7 +3539,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 		11
 	)]%b
 	[ansi(hy,Total ART)]%r
-	[center(Average Resolution Times by Bucket,79)]
+	[center(Average Resolution Times by Bucket,u(%va/FN_FLEXWIDTH,79))]
 -
 
 &REPORT_ARTSGRAPH [v(JOB_VA)]=
@@ -3531,7 +3565,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 		%q1,
 		mid([name(##)]%B,0,2)
 	)]%r%r
-	[center(Average Resolution Time by Bucket %(in days%),79)]
+	[center(Average Resolution Time by Bucket %(in days%),u(%va/FN_FLEXWIDTH,79))]
 -
 
 &REPORT_BACT [v(JOB_VA)]=
@@ -3541,7 +3575,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 		[setq(0,u(%va/FN_FIND-BUCKET,%0))]
 		[ifelse(
 			isdbref(%q0),
-			[ulocal(FN_BARGRAPH,map(MAP_ACTIONS,get(%q0/LIST_STATS)),15,1,	16,#)]%r
+			[ulocal(FN_BARGRAPH,map(MAP_ACTIONS,get(%q0/LIST_STATS)),15,1,16,#)]%r
 			[space(4)]
 			[setq(1,
 				map(MAP_ACTIONS2,sort(get(%q0/LIST_STATS)))
@@ -3560,7 +3594,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 				%q1,
 				mid(##,2,1)
 			)]%r%r
-			[center(Number of Actions Performed on Bucket [name(%q0)],79)],
+			[center(Number of Actions Performed on Bucket [name(%q0)],u(%va/FN_FLEXWIDTH,79))],
 			That is not a valid bucket name. See '+buckets' for a list of valid buckets.
 		)]
 	)]
@@ -3580,7 +3614,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 		sortby(SORTBY_NAME,lcon(%vc)),
 		mid([name(##)]%b,0,2)
 	)]%r%r
-	[center(# of Jobs in Buckets,79)]
+	[center(# of Jobs in Buckets,u(%va/FN_FLEXWIDTH,79))]
 -
 
 &REPORT_CLOSURE [v(JOB_VA)]=
@@ -3605,9 +3639,9 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 -
 
 &REPORT_CODES [v(JOB_VA)]=
-	[center(List of Action Codes:,79)]%r%r
+	[center(List of Action Codes:,u(%va/FN_FLEXWIDTH,79))]%r%r
 	[setq(0,sort(get(%va/LIST_ACTIONS),b,|,|))]
-	[u(%va/fn_columns,%q0,25,|,2)]%r
+	[table(map(%va/MAP_INDENT2,%q0,|,|),25,u(%va/FN_FLEXWIDTH,78),|)]%r
 -
 
 &REPORT_ESC [v(JOB_VA)]=
@@ -3623,7 +3657,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 	)]
 	[u(FN_EASYPIE,10,@Gg:%q1:Green|#Yy:%q2:Yellow|.Rr:%q3:Red,|,16,45)]
 	%r%r
-	[center(Job Escalation Colors,79)]%r
+	[center(Job Escalation Colors,u(%va/FN_FLEXWIDTH,79))]%r
 -
 
 &REPORT_JACT [v(JOB_VA)]=
@@ -3654,7 +3688,7 @@ think [ansi(hc,ANOMALY JOBS:)] Installing reports.
 				)],
 				No actions recorded for this job.
 			)]%r%r
-			[center(Actions Performed on [name(%q0)],79)],
+			[center(Actions Performed on [name(%q0)],u(%va/FN_FLEXWIDTH,79))],
 			That is not a valid job.%r
 		)]
 	)]
