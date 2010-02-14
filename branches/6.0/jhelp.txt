@@ -972,21 +972,25 @@
 
 & logging
 
-  Job logging cannot occur unless the log already exists on the server. You
-  must have access to your shell account to create these files, and you must
-  know the <filename> of the bucket's log that you need to create. The 
-  <filename> is located at:
+  Jobs can be logged to files on the shell account. In TinyMUSH and PennMUSH,
+  logs are stored in existing game logs. For MUX and RhostMUSH, a separate log
+  file may be designated.  Lognames for supported servers are:
+
+    TinyMUSH:  game/netmush.log
+    PennMUSH:  game/log/command.log
+    RhostMUSH: game/<logfile>_manual.log
+    MUX:       game/logs/M-<logfile>.log   (Note: file must exist)
   
-       game/logs/M-<filename>.log
-             
-  To create the logs, you can use touch, for example:
+  The default <logfile> is 'reqlog' for the REQ bucket and 'joblog' for all
+  other buckets.
+  
+  In MUX, logging cannot occur unless the log already exists on the server. 
+  You must have access to your shell account to create these files.  To create
+  the logs, you can use touch, for example:
   
        > cd logs
        > touch M-joblog.log
-       
-  The default <filename> is 'reqlog' for the REQ bucket and 'joblog' for all
-  other buckets. You can change where the <filename> logs to, but keep in mind
-  that the system already takes into account 'game/logs/M-' and '.log'.
+     
 
 & tagging
 
