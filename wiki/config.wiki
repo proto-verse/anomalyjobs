@@ -2,7 +2,7 @@
 
 = Config =
 
-==access  ==
+==access==
 Access parameters to the Jobs system. 
 
   Anomaly Jobs has a tiered access structure. By changing who has access to
@@ -251,32 +251,6 @@ The 'add-to-job' trigger.
   through the BLETTER process (see 'bletter'). If %0 is not a DB#, it will
   broadcast whatever you send to it.
 
-===trig_create===
-The job-creation trigger.    
-
-  Sometimes it is necessary to engage the TRIG_CREATE trigger from within
-  your own code in order to create a new job.
-{{{  
-    @trigger <Job Database>/TRIG_CREATE=<%0>,<%1>,<%2>,<%3>,<%4>,[%5],[%6],[%7]
-}}}  
-  It accepts the following arguments:
-{{{
-       %0=Person who opened the job.
-       %1=Bucket DB#
-       %2=Priority
-       %3=Title (truncated to 30 characters)
-       %4=Opening Comment (truncate to 8000 for MUX and 4000 for MUSH3)
-       %5=Player List for Opened_By (if different from %0)
-       %6=Assigned_To (null if you don't want to assign anyone)
-       %7=Hook to run
-}}}       
-  Only 1-4 are required, and the others are optional.
-       
-  You should not have to worry about passing %7. If it is '1', then that
-  means the job will run HOOK_CRE (+job/create), and any other value 
-  indicates that HOOK_OTH is to be run. Since you are using code other than
-  +job/create to create the job, you should leave it blank.
-
 ==baccess ==
 Setting bucket access parameters.                
 
@@ -337,23 +311,26 @@ Basic bucket configuration.
           automatically upon creation.
 
 ==logging ==
-How to set up job logging.                       
-
-  Job logging cannot occur unless the log already exists on the server. You
-  must have access to your shell account to create these files, and you must
-  know the `<filename>` of the bucket's log that you need to create. The 
-  `<filename>` is located at:
+  Jobs can be logged to files on the shell account. In TinyMUSH and PennMUSH,
+  logs are stored in existing game logs. For MUX and RhostMUSH, a separate log
+  file may be designated.  Lognames for supported servers are:
+{{{
+    TinyMUSH:  game/netmush.log
+    PennMUSH:  game/log/command.log
+    RhostMUSH: game/<logfile>_manual.log
+    MUX:       game/logs/M-<logfile>.log   (Note: file must exist)
+}}}  
+  The default `<logfile>` is 'reqlog' for the REQ bucket and 'joblog' for all
+  other buckets.
   
-       `game/logs/M-<filename>.log`
-             
-  To create the logs, you can use touch, for example:
+  In MUX, logging cannot occur unless the log already exists on the server. 
+  You must have access to your shell account to create these files.  To create
+  the logs, you can use touch, for example:
+
 {{{  
        > cd logs
        > touch M-joblog.log
 }}}       
-  The default `<filename>` is 'reqlog' for the REQ bucket and 'joblog' for all
-  other buckets. You can change where the `<filename>` logs to, but keep in mind
-  that the system already takes into account 'game/logs/M-' and '.log'.
 
 ==uconfig ==
 How to configure your personal jobs experience.  

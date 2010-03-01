@@ -1,11 +1,10 @@
 #summary How to use boolean logic to select jobs in the list.
-{{{
-  +jobs/select <expression>
-}}}
+  <pre>+jobs/select <expression></pre>
 
-  In the simplest cases, +jobs/select `<text>` returns the same list of jobs
-  as the equivalent +jobs/`<text>` command, such as:
+  In the simplest cases, `+jobs/select <text>` returns the same list of jobs
+  as the equivalent `+jobs/<text>` command, such as:
 {{{
+    +jobs/select all         (same as +jobs/all)
     +jobs/select new         (same as +jobs/new)
     +jobs/select mine        (same as +jobs/mine)
     +jobs/select overdue     (same as +jobs/overdue)
@@ -27,12 +26,13 @@
   several using the Boolean logic operators AND, OR, or NOT (&, |, or !), 
   along with parentheses if needed, such as:
 {{{
-  	+jobs/select (new | overdue) & ! who=none
+    +jobs/select (new | overdue) & ! who=none
 }}}
   which would list jobs that are either new or overdue, and not unassigned.
   
   Job selection criteria include the following:
 {{{
+  all - all jobs
   new - new jobs (same criteria as +jobs/new)
   mine - jobs assigned to or tagged for you (same as +jobs/mine)
   overdue - jobs past their due date 
@@ -96,8 +96,8 @@
   This would add jobs from "mine" to the existing list of monitored buckets
   for that player's +jobs command.
 
-  Players may also store expressions using &JOBSELECT_`<name>` me=`<expression>`
-  and then simply use +jobs/select `<name>`.  For example, if a player entered:
+  Players may also store expressions using `&JOBSELECT_<name> me=<expression>`
+  and then simply use `+jobs/select <name>`.  For example, if a player entered:
 {{{
     &JOBSELECT_IMMINENT me=bucket=REQ & due<=36h & ! overdue
 }}}    
@@ -107,10 +107,11 @@
 }}}
       - which would return REQ bucket jobs coming due in the next 36 hours.
       
-  Players may override the default +jobs/new, +jobs/mine, and +jobs/overdue
-  lists by defining &JOBSELECT_NEW, &JOBSELECT_MINE, and &JOBSELECT_OVERDUE.
+  Players may override the default +jobs/all, +jobs/new, +jobs/mine, and 
+  +jobs/overdue lists by defining &JOBSELECT_ALL, &JOBSELECT_NEW, 
+  &JOBSELECT_MINE, and &JOBSELECT_OVERDUE.
 
-  A game's code staff may add additional criteria by adding &SEL_`<criteria>` 
-  attributes to the Job Database `<JD>` object. These functions take %0 (list
-  of all job dbrefs) and %1 (argument) and return a filtered list of job 
-  dbrefs meeting that selection criteria.
+  A game's code staff may add additional criteria by adding `&SEL_<criteria>`
+  attributes to the Job Database `<JD>` object. These functions are called by
+  filter() and take %0 (a job dbref) and %qa (the argument) and return 1
+  if the job meets that selection criteria.
