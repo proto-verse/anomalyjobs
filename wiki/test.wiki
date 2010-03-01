@@ -1,7 +1,0 @@
-# test page to see how ansi is rendered with pre tags
-
-<pre>
-
-  [1m+job <#>[0m
-  
-</pre>
