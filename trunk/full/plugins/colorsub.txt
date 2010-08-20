@@ -1,6 +1,6 @@
 #
-# Color Substitutions Patch
-# Planned for incorporation into 6.1
+# Color Substitutions Patch For Jobs 6.0/6.1
+# NOTE: This code may be superceded by planned changes to skin structure.
 # 
 # Author: Minion@Crossroads
 #
