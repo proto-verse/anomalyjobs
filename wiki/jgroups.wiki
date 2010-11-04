@@ -35,11 +35,6 @@
   This permanently removes `<jgroup>`. 
 
 {{{
-  +jgroup/info <jgroup>
-}}}  
-  This command shows the description of the +jgroup and a list of all members.
-
-{{{
   +jgroup/member <player>=<jgroup>
 }}}
   
