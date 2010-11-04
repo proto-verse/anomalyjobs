@@ -38,21 +38,6 @@
   +jgroup/info <jgroup>
 }}}  
   This command shows the description of the +jgroup and a list of all members.
-{{{  
-  +jgroup/create <jgroup>=<description>
-}}}
-  
-  This command creates `<jgroup>` with the `<description>` you provide. Jgroup 
-  names must begin with +, e.g., +TPStaff, +Coders, etc.  The ISMEMBER 
-  attribute is used to determine membership in the group and defaults
-  to checking the MEMBERLIST attribute. The ISMEMBER attribute may be changed
-  to reference other tests of group membership.
-
-  This is a wizard-only command.
-{{{
-  +jgroup/delete <jgroup>
-}}}
-  This command destroys `<jgroup>`. Wizard only.
 
 {{{
   +jgroup/member <player>=<jgroup>
