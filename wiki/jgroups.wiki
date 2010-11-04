@@ -22,21 +22,11 @@
 }}}  
   This command toggles membership in `<jgroup>` to the named `<player>`.  This has
   no effect if the ISMEMBER attribute does not reference MEMBERLIST.
-
-{{{
+{{{  
   +jgroup/info <jgroup>
 }}}
-  
   This command displays the description and membership of `<jgroup>`. 
 {{{
   +jgroup/delete <jgroup>
 }}}
-  
-  This permanently removes `<jgroup>`. 
-
-{{{
-  +jgroup/member <player>=<jgroup>
-}}}
-  
-  This command toggles membership in `<jgroup>` to the named `<player>`.  This has
-  no effect if the ISMEMBER attribute does not reference MEMBERLIST.
+  This permanently removes `<jgroup>`.
